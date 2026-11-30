@@ -74,7 +74,9 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
 
 ## Phase 5: self-improvement loop
 - 5.1 Weekly tuner: refit weights on rolling truth, held-out test, publish as a data file only if better on 2+ sources
-  with the scoring test and expectations passing; changelog line; automatic rollback. doing (branch tuner, Nov 30: shadow mode first).
+  with the scoring test and expectations passing; changelog line; automatic rollback. doing: shadow mode running from Nov 30 (pipeline/tuner.py, weekly; first run: photos gain held out,
+  webcams 10 days, no proposal). Left: app reads feed/weights.json; publish gated on the scoring test and expect.py;
+  leave shadow ~Dec 10 once webcams have 20+ days and forward checks agree.
 - 5.2 Calibration on/off per region and model, extended to mid/high cloud and ensembles. todo
 - 5.3 Staleness monitor: re-run or flag jobs whose status is older than expected. todo
 - 5.4 Weekly one-page report (accuracy by source, changes, rollbacks): Eric's only review. todo

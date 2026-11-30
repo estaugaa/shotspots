@@ -25,6 +25,7 @@ All of these run on GitHub Actions against the live site. Run one with
 | Forecast vs reality (cloud at sunrise/sunset, nationwide) | job=skill -> feed/calib.json `skill` | daily |
 | Prediction log: live site ranks the next sunrise/sunset for 8 places (top 20, layers, sky inputs), and the sky model at ~540 webcams | `tools/scoretest.py --live` -> data/archive/predictions, predcams | nightly (regress.yml) |
 | Predictions vs truth (webcam colour, airport low cloud and fog; Spearman, spot and night level; webcam points by camera, event, lead time) | diag.yml `tools/predeval.py [days]` -> branch `diag-predeval` | weekly, once windows are over |
+| Weekly tuner (weights from app.js, held-out fit recovers known weights, 2+ sources rule, forward check) | `pytest tests/test_tuner.py` | with the unit tests |
 | Archive (append, de-dup, monthly files, readers' windows, old-file migration) | `pytest tests/test_archive.py` | every pipeline push |
 | Starter-spot cleaning (control towers, park rides, borrowed Wikidata fame; clean() in place and idempotent) | `pytest tests/test_seedclean.py` | every pipeline push |
 
