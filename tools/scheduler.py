@@ -16,9 +16,10 @@ JOBS = [
     ("image rating", 13, ("status", "imagerate"), ["job.yml", "-f", "job=imagerate"]),   # ~3,000 golden-hour photos a day, after photo weather
     ("commons photos", 7, ("status", "commonsphotos"), ["job.yml", "-f", "job=commonsphotos"]),   # bulk validation history; chains itself
     ("terrain horizons", 12, ("status", "deepnat"), ["job.yml", "-f", "job=deepnat"]),   # horizons for starter spots with photo evidence; chains itself, then only new spots
-    ("starter clean", 14, ("status", "seedclean"), ["job.yml", "-f", "job=seedclean"]),   # current rules on the starter tiles (control towers, borrowed fame); newly seeded states too
+    ("starter clean", 14, ("status", "seedclean"), ["job.yml", "-f", "job=seedclean"]),
+    ("weekly tuner", 15, ("status", "tuner"), ["job.yml", "-f", "job=tuner"]),   # sky weights vs webcam/photo truth, held out by day (shadow)   # current rules on the starter tiles (control towers, borrowed fame); newly seeded states too
 ]
-EVERY_DAYS = {"commons photos": 30, "starter clean": 30}   # jobs not run daily: due again this many days after their last run
+EVERY_DAYS = {"commons photos": 30, "starter clean": 30, "weekly tuner": 7}   # jobs not run daily: due again this many days after their last run
 def last_run(kind, ref):
     try:
         if kind == "history":
