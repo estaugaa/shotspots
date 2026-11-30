@@ -458,3 +458,4 @@ details>summary{padding-top:10px;padding-bottom:10px}
 .seascells i.cur{box-shadow:0 4px 0 0 var(--river)}
 .seasticks{flex:1;position:relative;height:12px;color:var(--muted)}
 .seasticks b{position:absolute;font-weight:400}
+.rvbox{margin:0 0 12px}.rvsrc li{margin:0 0 10px}.stalebox{margin:0 0 10px}
