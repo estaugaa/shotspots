@@ -51,7 +51,7 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
   aurora watch; one per kind, up to 4, in the alert line and alerts sheet; outside coverage the line used to be off.
   Checked in the scoring-test replay: Washougal moon + rainbow at Multnomah Falls, Grand Canyon and Yosemite moon.)
   Left: push notifications still come from the pipeline's home-area alerts; grading the moments (4.1).
-- 1.5 Terrain horizons for every spot with photo evidence; light.json split into tiles loaded on demand. claimed (branch claude/horizons-light-tiles)
+- 1.5 Terrain horizons for every spot with photo evidence; light.json split into tiles loaded on demand. built (branch claude/horizons-light-tiles): deepnat now covers every starter spot with Commons photographers (about 9,650 more than the ~10.5k done; not hotspots, refuges, caves) and is scheduled daily until done; light in 1-degree tiles, same data and rankings as the whole file on the live site (Washougal, Moab, Cannon Beach), Washougal fetches 9 tiles instead of 1.38 MB. Left: the first deepnat/light runs on Actions and a load profile after publishing.
 
 ## Phase 2: forecast accuracy
 - 2.1 Ensemble cloud forecasts: chance of a gap toward the sun and of colour; confidence by lead time. todo
