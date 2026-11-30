@@ -9,7 +9,8 @@ of the next night on live weather (tools/expect.py).
 Fixtures: tests/score/responses.json.gz (every response the page needed, keyed by URL) and tests/score/cases.json (the
 fixed time). App code (any path that exists under app/) always comes from the working copy: that is what is tested.
 Compared: the top 10 (names, scores, score after each layer for the top 5) and the score of every ranked spot.
-Each case runs twice; differing runs fail as unstable (the ranking must not depend on load order).
+Each case runs twice (SCORETEST_RUNS, or [scoretest:runs=N] in a branch commit); differing runs fail as unstable (the
+ranking must not depend on load order).
 Nov 18: the app's forecast caches key on time plus version (wxVer), so a replaced forecast is never missed under the
 frozen clock; the baseline was re-recorded then (8 far spots changed, every top 10 unchanged).
 
@@ -40,9 +41,14 @@ CASES = [
 
 RANK = """(async ([kind]) => {
   for (let i = 0; i < 120 && !WX; i++) await new Promise(r => setTimeout(r, 250));
+  // and the eager feeds, as the app's first list does (Nov 24: a capture ranked before spotphotos arrived in one run)
+  for (let i = 0; i < 120 && typeof FEED !== "undefined" && !FEED.eager; i++) await new Promise(r => setTimeout(r, 250));
   if (!WX) return { err: "no forecast loaded" };
   const all = allWindows(LOC, PLAN_HOURS), want = laYMD(new Date(Date.now() + 864e5));
   const w = all.find(x => winDay(x) === want && x.kind === kind); if (!w) return { err: "no " + kind + " window" };
+  // road times for this window's own candidates, as opening it in the app would fetch (the app routes the window on
+  // screen; ranking another one read straight-line estimates: North Rim spots looked 45 min from the South Rim, Nov 23)
+  for (let i = 0; i < 3; i++) { if (typeof loadDrives !== "function" || drivesFetched()) break; if (!(await loadDrives(rankFor(w).slice(0, 150).map(x => x.s.id)))) break; }
   const R = rankFor(w);
   return { top: R.slice(0, 10).map((x, i) => {
     const o = { name: x.s.name, score: x.f.n };
@@ -71,6 +77,8 @@ SKY_PICK = """const pick = k => k && { q: k.q, cc: k.cc, low: k.low, mid: k.mid,
 
 LIVE_RANK = """(async ([kinds]) => {
   for (let i = 0; i < 120 && !WX; i++) await new Promise(r => setTimeout(r, 250));
+  // and the eager feeds, as the app's first list does (Nov 24: a capture ranked before spotphotos arrived in one run)
+  for (let i = 0; i < 120 && typeof FEED !== "undefined" && !FEED.eager; i++) await new Promise(r => setTimeout(r, 250));
   if (!WX) return { err: "no forecast loaded" };
   const iso = d => d && new Date(d).toISOString(), labels = SCORE_LAYERS.map(l => l[0]), out = [];
   """ + SKY_PICK + """
