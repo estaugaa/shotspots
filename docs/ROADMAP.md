@@ -33,7 +33,10 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
   baselines and runs daily (job_daily, ~30 s). Next: after the Nov 24 rebuild, re-record the scoring-test data, then
   switch phototime.js to the per-event baseline with shrinkage (tested Nov 23 on the old data: changes small, but the
   old data can't judge it). Lift: an 'urban only' rule (300-1,000 photographers within 5 km) put Crystal Springs
-  Rhododendron Garden first at sunrise and sunset, so it was not shipped; to be fitted on data (5.1). todo
+  Rhododendron Garden first at sunrise and sunset, so it was not shipped; to be fitted on data (5.1).
+  Nov 24: per-event baseline (sunrise 5%, sunset 20%) with shrinkage shipped; #1 unchanged in all 6 scoring-test cases
+  (Mather Point sunrise 90->99, Multnomah 39->44; sunset boosts shrink: Tunnel View 77->70). Scoring test now waits for
+  the eager feeds (a capture had ranked before spotphotos arrived). Lift: still open (5.1). done
 - 1.2 Curate spots by data (non-photo places out; birding hotspots to the Wildlife filter only). done Nov 23 (claude/gifted-sanderson-3f3abb):
   of 75,346 starter spots, 19 control towers and 13 park-ride towers dropped, 785 lose fame borrowed from another Wikidata item
   (job=seedclean, monthly); Denver sunset top 8 all views on the same forecast (was a ride tower #1). Birding hotspots unchanged
@@ -43,7 +46,11 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
   (metar.py 5-degree obsnow tiles). Satellite gap grid: GOES-19 (East) added east of 105W, grid now 130W-65W, 24N-50N (was
   the West only); falls back to the western grid if the East scan fails (tested with stand-in data; first real run on
   the next GOES job). Left: fog model trained per region; eBird (key).
-- 1.4 Alerts per area for every user, not per home. todo
+- 1.4 Alerts per area for every user, not per home. done in the app (Nov 24: app/moments.js finds moments in the next
+  48 h from the app's own ranking, anywhere: rainbow chance, above the fog, fresh snow on a peak, moon on the horizon,
+  aurora watch; one per kind, up to 4, in the alert line and alerts sheet; outside coverage the line used to be off.
+  Checked in the scoring-test replay: Washougal moon + rainbow at Multnomah Falls, Grand Canyon and Yosemite moon.)
+  Left: push notifications still come from the pipeline's home-area alerts; grading the moments (4.1).
 - 1.5 Terrain horizons for every spot with photo evidence; light.json split into tiles loaded on demand. todo
 
 ## Phase 2: forecast accuracy
