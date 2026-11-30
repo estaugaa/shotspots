@@ -32,7 +32,7 @@ function lightReset() { LT.idx = undefined; LT.idxP = null; LT.got.clear(); LT.l
 const lightTile = s => Math.floor(s.lat) + "_" + Math.floor(s.lon);
 async function lightFor(ss) {   // resolves to the number of tiles newly merged
   if (LT.idx === undefined) await (LT.idxP = LT.idxP || fetch("feed/light/index.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { LT.idx = j || null; }));
-  if (!LT.idx) { if (FEED.d.light || !FEED.m || !FEED.m.files.includes("light.json") || !nearResearched()) return 0;   // as before: the whole file only near researched spots return (await feedGet("light")) ? 1 : 0; }
+  if (!LT.idx) { if (FEED.d.light || !FEED.m || !FEED.m.files.includes("light.json") || !nearResearched()) return 0; /* as before: the whole file only near researched spots */ return (await feedGet("light")) ? 1 : 0; }
   const want = [...new Set(ss.map(lightTile))].filter(k => LT.idx[k] && !LT.got.has(k));
   const got = await Promise.all(want.map(k => { if (!LT.loading.has(k)) LT.loading.set(k, fetch(`feed/light/${k}.json`, { cache: "no-cache" }).then(r => r.ok ? r.json() : null)
     .catch(e => noteErr("light tile", e)).then(j => { LT.loading.delete(k); if (!j || !j.spots) return 0; LT.got.add(k);
