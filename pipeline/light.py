@@ -16,6 +16,26 @@ LA = ZoneInfo("America/Los_Angeles")
 STEP = 120  # seconds
 
 
+def tile_of(lat, lon):
+    return f"{math.floor(lat)}_{math.floor(lon)}"
+
+
+def write_tiles(out, where):
+    """The app's copy: feed/light/<lat>_<lon>.json (1-degree tiles, as feed/seed) and index.json {tile: spots}, so a visit
+    parses only the tiles around it instead of the whole 1.2 MB file (roadmap 1.5). Alpenglow (5 peaks) goes in every tile."""
+    from .common import FEED
+    import os, glob
+    tiles = {}
+    for sid, k in where.items():
+        t = tiles.setdefault(k, {"gen": out["gen"], "step": out["step"], "t0": out["t0"], "days": out["days"], "spots": {}, "alpen": out["alpen"], "elev": {}})
+        t["spots"][sid] = out["spots"][sid]; t["elev"][sid] = out["elev"][sid]
+    for f in glob.glob(str(FEED / "light" / "*_*.json")):   # tiles no longer holding a spot
+        if os.path.basename(f)[:-5] not in tiles: os.remove(f)
+    for k, t in tiles.items(): write_json(f"light/{k}.json", t)
+    write_json("light/index.json", {k: len(t["spots"]) for k, t in sorted(tiles.items())})
+    return tiles
+
+
 def _runs(mask):
     """Start/stop indices of True runs."""
     m = np.concatenate([[False], mask, [False]]).astype(np.int8)
@@ -69,6 +89,7 @@ def daily(days=14):
             rows.append([int(u[am[0][0]] // 60) if am else None, int(u[am[0][1]] // 60) if am else None,
                          int(u[pm[-1][0]] // 60) if pm else None, int(u[pm[-1][1]] // 60) if pm else None])
         out["alpen"][lm["name"]] = rows
+    where = {}
     for s in spots(deep=True):
         h = H.get(s["id"])
         if not h:
@@ -114,7 +135,9 @@ def daily(days=14):
             })
         out["spots"][s["id"]] = rows
         out["elev"][s["id"]] = h["elev"]
-    write_json("light.json", out)
+        where[s["id"]] = tile_of(lat, lon)
+    write_json("light.json", out)   # pipeline jobs (alerts, hrrr, snow, deepspots) read the whole file
+    write_tiles(out, where)
     return f"{len(out['spots'])} spots x {days} days; terrain-aware sun, moon and Milky Way core"
 
 

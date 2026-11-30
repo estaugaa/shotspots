@@ -15,15 +15,38 @@ async function loadFeed() { try { return await _loadFeed(); } finally { FEED.eag
 async function _loadFeed() {
   FEED.m = await fetch("feed/manifest.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : noteErr("feed manifest", "HTTP " + r.status)).catch(e => noteErr("feed manifest", e));
   if (!FEED.m) return false;
-  for (const k of [...EAGER, ...REGIONAL, ...LAZY, "verify_obs"]) delete FEED.d[k];
-  await Promise.all(EAGER.concat(nearResearched() ? REGIONAL : []).filter(n => FEED.m.files.includes(n + ".json")).map(feedGet));
+  for (const k of [...EAGER, ...REGIONAL, ...LAZY, "verify_obs", "light"]) delete FEED.d[k]; lightReset();
+  await Promise.all(EAGER.concat(nearResearched() ? REGIONAL : []).filter(n => FEED.m.files.includes(n + ".json")).map(feedGet).concat(lightNear()));
   return true;
 }
-/* hrrr + light are per-spot forecasts for the researched spots (Pacific Northwest): about 1 MB, so only fetched near them */
-const REGIONAL = ["hrrr", "light"];
+/* hrrr is a per-spot forecast for the researched spots (Pacific Northwest): about 1 MB, so only fetched near them */
+const REGIONAL = ["hrrr"];
 function nearResearched() { return typeof LOC !== "undefined" && SPOTS.some(s => !s.seed && km(LOC, s) < 250); }
-function regionalFeeds() { if (!FEED.m || !nearResearched() || REGIONAL.every(n => FEED.d[n] || FEED.loading[n])) return;
+function regionalFeeds() { lightNear().then(n => n && render()); if (!FEED.m || !nearResearched() || REGIONAL.every(n => FEED.d[n] || FEED.loading[n])) return;
   Promise.all(REGIONAL.filter(n => FEED.m.files.includes(n + ".json")).map(feedGet)).then(() => render()); }
+/* light (terrain sun/moon times, pipeline/light.py) comes in 1-degree tiles, feed/light/<lat>_<lon>.json: only the tiles of
+   spots in range, and of a spot whose page is opened, are fetched and merged into fd("light") (it was one 1.2 MB file parsed
+   on every visit; roadmap 1.5). Until the tiles are published, the whole feed/light.json as before. */
+const LT = { idx: undefined, idxP: null, got: new Set(), loading: new Map(), key: "" };
+function lightReset() { LT.idx = undefined; LT.idxP = null; LT.got.clear(); LT.loading.clear(); LT.key = ""; }
+const lightTile = s => Math.floor(s.lat) + "_" + Math.floor(s.lon);
+async function lightFor(ss) {   // resolves to the number of tiles newly merged
+  if (LT.idx === undefined) await (LT.idxP = LT.idxP || fetch("feed/light/index.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { LT.idx = j || null; }));
+  if (!LT.idx) { if (FEED.d.light || !FEED.m || !FEED.m.files.includes("light.json") || !nearResearched()) return 0; /* as before: the whole file only near researched spots */ return (await feedGet("light")) ? 1 : 0; }
+  const want = [...new Set(ss.map(lightTile))].filter(k => LT.idx[k] && !LT.got.has(k));
+  const got = await Promise.all(want.map(k => { if (!LT.loading.has(k)) LT.loading.set(k, fetch(`feed/light/${k}.json`, { cache: "no-cache" }).then(r => r.ok ? r.json() : null)
+    .catch(e => noteErr("light tile", e)).then(j => { LT.loading.delete(k); if (!j || !j.spots) return 0; LT.got.add(k);
+      let L = FEED.d.light; if (!L || L.gen !== j.gen) { if (L) LT.got = new Set([k]); L = FEED.d.light = { ...j, spots: {}, elev: {} }; }
+      Object.assign(L.spots, j.spots); Object.assign(L.elev, j.elev || {}); return 1; })); return LT.loading.get(k); }));
+  return got.reduce((a, b) => a + b, 0);
+}
+function lightNear() {   // tiles for every spot in range; cheap when nothing changed
+  if (typeof LOC === "undefined" || !LOC) return Promise.resolve(0);
+  const k = LOC.lat + "," + LOC.lon + "|" + maxTravel() + "|" + SPOTS.length; if (k === LT.key) return Promise.resolve(0); LT.key = k;
+  const lim = maxTravel() * 1.5; return lightFor(SPOTS.filter(s => driveMin(s) <= lim));   // margin: road times replace straight-line estimates later
+}
+const _renderLt = render;
+render = function () { _renderLt(); if (FEED.m) lightNear().then(n => n && _renderLt()); };
 const fd = n => FEED.d[n] || null;
 const ST = n => (FEED.m && FEED.m.status && FEED.m.status[n]) || null;
 const KIND_TAG = { MEASURED: "measured", MODELED: "modeled", ESTIMATED: "estimate" };
@@ -180,6 +203,7 @@ const FIELDCRAFT = {
 };
 async function sheetFeed(s) {
   if (!FEED.m) return; await Promise.all(["wildlife", "planner", "originality"].map(feedGet));
+  await lightFor([s]);
   const body = $("#sheetBody"); if (!body || body.querySelector(".feedbox")) return; let h = "";
   const d = lightDay(s.id, new Date()), d2 = lightDay(s.id, new Date(Date.now() + 864e5)), el = spotElev(s.id);
   if (d) {

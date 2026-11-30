@@ -7,18 +7,29 @@ and gardens excluded) get:
   * which way it faces (east/west sectors open to the low sun)
   * the walk from the nearest parking (OpenStreetMap), distance, climb and effort
   * a short tip built from those
-Output: feed/deep/<tile>.json {gen, v, spots: {id: card}} and feed/deep/index.json. Tiles are done most-photographed
-first; each run has a time budget and queues the next (.more) until every tile is done. Re-done when VERSION changes.
+Since Nov 30 (roadmap 1.5) every other starter spot with photo evidence (distinct Commons photographers > 0 in
+feed/spotphotos.json; not birding hotspots, refuges or caves, which are areas or underground) gets the horizon and facing
+too. Existing cards are kept; only missing spots are worked out, and spots with no elevation data are listed in the tile's
+"miss" so they aren't retried every run.
+Output: feed/deep/<tile>.json {gen, v, spots: {id: card}, miss: [ids]} and feed/deep/index.json. Tiles are done
+most-photographed first; each run has a time budget, saves finished spots as it goes and queues the next (.more) until
+every tile is done. Re-done when VERSION changes.
 """
 import json, math, time, glob, os
 from .common import FEED, DATA, read_json, log, iso, utcnow
 from .deepspots import _quality, _sector_open, SKIP
 
 TOP_PER_TILE, VERSION = 15, 1
+PHOTO_SKIP = {"hotspot", "refuge", "cave"}
 OD = FEED / "deep"
 
 
+PHOTOS = {}
+
+
 def _tiles_ranked():
+    global PHOTOS
+    PHOTOS = (read_json(FEED / "spotphotos.json", {}) or {}).get("spots", {})   # [who, ...]: distinct Commons photographers at the spot
     tiles = []
     for f in glob.glob(str(FEED / "seed" / "*_*.json")):
         k = os.path.basename(f)[:-5]
@@ -33,7 +44,9 @@ def _tiles_ranked():
             if any(abs(x["lat"] - y["lat"]) < 0.002 and abs(x["lon"] - y["lon"]) < 0.0025 for y in pick): continue
             pick.append(x); out.append((q, x))
             if len(pick) >= TOP_PER_TILE: break
-        if out: tiles.append((sum(q for q, _ in out), k, [x for _, x in out]))
+        seen = {x["id"] for x in pick}
+        extra = [x for x in tile.get("spots", []) if x["id"] not in seen and x.get("kind") not in PHOTO_SKIP and (PHOTOS.get(x["id"]) or [0])[0] > 0]
+        if out or extra: tiles.append((sum(q for q, _ in out), k, [x for _, x in out] + extra))
     tiles.sort(key=lambda t: -t[0])
     return tiles
 
@@ -110,43 +123,52 @@ def _quick_overpass(lat, lon):
 
 
 def run(budget_min=120):
-    from . import terrain, trails
+    from . import terrain
     OD.mkdir(parents=True, exist_ok=True)
     t0 = time.time(); ranked = _tiles_ranked()
     done = {k for k in (read_json(OD / "index.json", []) or [])}
-    todo = [(q, k, ss) for q, k, ss in ranked if k not in done or (read_json(OD / f"{k}.json", {}) or {}).get("v") != VERSION]
-    nt = ns = 0; trail_fails = 0
-    for q, k, ss in todo:
-        if time.time() - t0 > budget_min * 60:
-            open(".more", "w").write("1"); break
+    todo = []
+    for q, k, ss in ranked:
+        j = (read_json(OD / f"{k}.json", {}) or {}) if k in done else {}
+        old = (j.get("spots") or {}) if j.get("v") == VERSION else {}
+        miss = set(j.get("miss") or []) if j.get("v") == VERSION else set()
+        need = [s for s in ss if s["id"] not in old and s["id"] not in miss]
+        if need or k not in done: todo.append((k, need, old, miss))
+    nt = ns = 0; stop = False
+    from concurrent.futures import ThreadPoolExecutor
+    def grids(s):   # elevation downloads, 6 at a time (the slow part)
+        try: return s["id"], terrain.spot_grids(s["lat"], s["lon"], s["id"])
+        except Exception as e: log.warning("deepnat dem %s: %s", s["id"], e); return s["id"], None
+    def save(k, cards, miss):
+        (OD / f"{k}.json").write_text(json.dumps({"gen": iso(utcnow()), "v": VERSION, "spots": cards, "miss": sorted(miss)}, separators=(",", ":")))
+        done.add(k); (OD / "index.json").write_text(json.dumps(sorted(done)))
+    for k, need, cards, miss in todo:
+        if time.time() - t0 > budget_min * 60: stop = True; break
         la, lo = map(int, k.split("_"))
         try:
             far = terrain.far_for(la + 0.5, lo + 0.5, f"tile_{k}", terrain.far_grid() if terrain.in_far(la + 0.5, lo + 0.5) else None)
         except Exception as e:
             log.warning("deepnat far %s: %s", k, e); far = None
-        cards = {}; over = False
-        from concurrent.futures import ThreadPoolExecutor
-        def grids(s):   # elevation downloads for the whole tile, 6 at a time (the slow part)
-            try: return s["id"], terrain.spot_grids(s["lat"], s["lon"], s["id"])
-            except Exception as e: log.warning("deepnat dem %s: %s", s["id"], e); return s["id"], None
-        with ThreadPoolExecutor(6) as ex: G = dict(ex.map(grids, ss))
-        for s in ss:
-            if not G.get(s["id"]): continue
-            try:
-                near, mid = G[s["id"]]
-                alt, bd, h0 = terrain.horizon(s["lat"], s["lon"], [g for g in (near, mid, far) if g is not None], edge=True)
-            except Exception as e:
-                log.warning("deepnat terrain %s: %s", s["id"], e); continue
-            tr = None   # walking routes are added by routes() (job deeproutes): the map service is too slow to wait on here
-            if time.time() - t0 > budget_min * 60: over = True; break
-            cards[s["id"]] = _card(s, [float(x) for x in alt], h0, tr); ns += 1
-        if over:   # a half-done tile is redone next run
-            open(".more", "w").write("1"); break
-        (OD / f"{k}.json").write_text(json.dumps({"gen": iso(utcnow()), "v": VERSION, "spots": cards}, separators=(",", ":")))
-        done.add(k); nt += 1
-        (OD / "index.json").write_text(json.dumps(sorted(done)))
-        for f in glob.glob(str(terrain.CACHE / "dem" / "*.npy")):   # DEM cache would fill the runner's disk
-            if "far_full" not in f: os.remove(f)
+        cards = dict(cards)
+        for i in range(0, len(need), 30):   # batches, saved as they finish: a big city tile can hold hundreds
+            if time.time() - t0 > budget_min * 60: stop = True; break
+            batch = need[i:i + 30]
+            with ThreadPoolExecutor(6) as ex: G = dict(ex.map(grids, batch))
+            for s in batch:
+                if not G.get(s["id"]): miss.add(s["id"]); continue
+                try:
+                    near, mid = G[s["id"]]
+                    alt, bd, h0 = terrain.horizon(s["lat"], s["lon"], [g for g in (near, mid, far) if g is not None], edge=True)
+                except Exception as e:
+                    log.warning("deepnat terrain %s: %s", s["id"], e); miss.add(s["id"]); continue
+                cards[s["id"]] = _card(s, [float(x) for x in alt], h0, None); ns += 1   # walking routes: routes() (job deeproutes)
+            save(k, cards, miss)
+            for f in glob.glob(str(terrain.CACHE / "dem" / "*.npy")):   # DEM cache would fill the runner's disk
+                if "far_full" not in f: os.remove(f)
+        if not need: save(k, cards, miss)
+        if stop: break
+        nt += 1
+    if stop: open(".more", "w").write("1")
     left = len(todo) - nt
     mins = (time.time() - t0) / 60
-    return f"{nt} tiles ({ns} spots) researched this run in {mins:.0f} min ({mins / max(1, nt):.1f} min a tile); {len(done)} of {len(ranked)} tiles done, {left} left"
+    return f"{nt} tiles ({ns} spots) researched this run in {mins:.0f} min; {len(ranked) - left} of {len(ranked)} tiles done, {left} left"
