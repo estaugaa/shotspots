@@ -55,7 +55,10 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
 
 ## Phase 2: forecast accuracy
 - 2.1 Ensemble cloud forecasts: chance of a gap toward the sun and of colour; confidence by lead time. todo
-- 2.2 Lead-time grading: nightly day-ahead forecasts at camera and airport points, graded; best model per region/lead. todo
+- 2.2 Lead-time grading: nightly day-ahead forecasts at camera and airport points, graded; best model per region/lead. doing (claude/leadgrade):
+  job=leadgrade nightly 6 PM PT saves 4 models x 1-3 day leads at ~600 airports + ~600 webcams (data/archive/leadfc), grades
+  low/mid cloud, rain (Brier), fog hits, webcam grey/warm (feed/leadgrade.json); app/modelpick.js swaps in a model only where
+  it is clearly better (paired, day-bootstrapped; none yet). Left: first picks after ~2 weeks of graded events (~Dec 15).
 - 2.3 0-3 h satellite nowcast nationwide incl. cloud-top height (cirrus vs low deck). todo
 - 2.4 Fog model out of shadow wherever it beats climatology (PNW now: Brier 0.116 vs 0.152). todo
 
