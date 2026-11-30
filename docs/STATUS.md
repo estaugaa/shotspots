@@ -1,6 +1,7 @@
 # Status (update at the end of every work session)
 
 ## Running
+- 2026-11-30 Moments this week (app/moments.js, roadmap 4.2): 7-day timeline under the list on Now, one moment per kind per day, confidence high/medium/low by lead time and model agreement, MODELED. Branch checks: loadprofile-branch.yml (load profile --local + tools/momprobe.py) -> diag-loadprofile-branch.
 - 2026-11-30 Weekly tuner (job.yml job=tuner; scheduler, every 7 days at 15 UTC), SHADOW: refits the sky weights on webcams + rated photos held out by day; feed/tune.json, data/tune/log.jsonl, data/tune/changelog.txt (one line a week). Nothing is published. Leave shadow once webcams have 20+ days (about Dec 10) and 2+ forward checks agree; that needs the app to read feed/weights.json and the workflow to gate it on the scoring test (#1 unchanged) and tools/expect.py.
 - 2026-11-23 Starter clean (job.yml job=seedclean; scheduler, every 30 days): drops control towers and amusement-park ride towers from the live tiles and removes fame borrowed from another Wikidata item (measured: 19 + 13 dropped, 785 lose fame). First run after merge; check data/seedclean.json, then the Denver and Hood River expectations. (Nov 16 weak spots: Denver's Stapleton tower; Hood River's hatchery had already left the top 20 under v2.)
 - 2026-11-23 Spot photographers (job.yml job=spotphotos, ~20 min, rerun when a new Commons dump is extracted): feed/spotphotos.json drives spot quality and the photo-timing layer.
