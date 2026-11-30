@@ -45,7 +45,7 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
   notable + counts in tiles (needs an EBIRD_KEY secret, Eric). doing (main, Nov 24). Airport reports: already national
   (metar.py 5-degree obsnow tiles). Satellite gap grid: GOES-19 (East) added east of 105W, grid now 130W-65W, 24N-50N (was
   the West only); falls back to the western grid if the East scan fails (tested with stand-in data; first real run on
-  the next GOES job). Left: fog model trained per region; eBird (key).
+  the next GOES job). Left: eBird (key). Fog model per region: doing (claude/fog-national, Nov 30), see 2.4.
 - 1.4 Alerts per area for every user, not per home. done in the app (Nov 24: app/moments.js finds moments in the next
   48 h from the app's own ranking, anywhere: rainbow chance, above the fog, fresh snow on a peak, moon on the horizon,
   aurora watch; one per kind, up to 4, in the alert line and alerts sheet; outside coverage the line used to be off.
@@ -57,7 +57,10 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
 - 2.1 Ensemble cloud forecasts: chance of a gap toward the sun and of colour; confidence by lead time. todo
 - 2.2 Lead-time grading: nightly day-ahead forecasts at camera and airport points, graded; best model per region/lead. todo
 - 2.3 0-3 h satellite nowcast nationwide incl. cloud-top height (cirrus vs low deck). todo
-- 2.4 Fog model out of shadow wherever it beats climatology (PNW now: Brier 0.116 vs 0.152). todo
+- 2.4 Fog model out of shadow wherever it beats climatology (PNW now: Brier 0.116 vs 0.152). doing (claude/fog-national, Nov 30):
+  pipeline/fognat.py, 11 regions x ~20 airports, held-out dawns from 2025-09; a region goes live only after it also beats
+  climatology and the visibility rule on >= 300 live shadow dawns (the rule can't be backtested: no free archive of
+  day-ahead visibility). App hook in skyAt (fogModelAt) is inert until a region is live.
 
 ## Phase 3: one data-fitted scoring model
 - 3.1 Unified feature model (cloud by level, sun gap, rain/clearing, sun breaks, fog vs height, snow, wind; spot facts as

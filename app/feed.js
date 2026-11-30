@@ -2,7 +2,7 @@
    Every number shown from the feed carries its provenance (MEASURED / MODELED / ESTIMATED). */
 "use strict";
 const FEED = { m: null, d: {}, loading: {} };
-const EAGER = ["spotphotos", "spots_extra", "deep", "research_status", "alerts", "goes", "climo", "flow", "sounding", "sentinel", "darksky", "access", "calibration", "phenology", "snow", "access_rules", "weekend", "trails", "reports", "photos", "obs", "birds", "fogabove", "photostats", "nwsfog", "goes_grid", "darkgrid", "hours", "nps"];
+const EAGER = ["spotphotos", "spots_extra", "deep", "research_status", "alerts", "goes", "climo", "flow", "sounding", "sentinel", "darksky", "access", "calibration", "phenology", "snow", "access_rules", "weekend", "trails", "reports", "photos", "obs", "birds", "fogabove", "photostats", "nwsfog", "goes_grid", "darkgrid", "hours", "nps", "fognat"];
 const LAZY = ["planner", "wildlife", "originality", "report", "verify_positions", "solves", "outcomes_public"];
 async function feedGet(name) {
   if (FEED.d[name]) return FEED.d[name];
@@ -89,6 +89,20 @@ function climoWeek(s, t, ev) {
 }
 // "r" / "s" if t is within 90 min of sunrise / sunset at s
 function climoEvent(s, t) { const e = dayEvents(s, laYMD(t)); for (const [k, x] of [["r", e.sunrise], ["s", e.sunset]]) if (x && Math.abs(t - x) <= 90 * 6e4) return k; return null; }
+/* Dawn fog model (pipeline/fognat.py). fognat.json lists next-dawn chances only for regions whose measured skill beat
+   climatology (held-out) and both climatology and the visibility rule (live shadow record). Nearest station within 30 km. */
+let __fogIdx = null, __fogGen = null;
+function fogModelAt(pt, w) {
+  const F = fd("fognat"); if (!F || !F.stations || !pt || pt.lat == null) return null;
+  if (__fogGen !== F.gen) { __fogIdx = {}; __fogGen = F.gen;
+    for (const [id, v] of Object.entries(F.stations)) { const k = Math.floor(v[0]) + "_" + Math.floor(v[1]); (__fogIdx[k] = __fogIdx[k] || []).push([id, v]); } }
+  let best = null, bd = 30; const la = Math.floor(pt.lat), lo = Math.floor(pt.lon);
+  for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const [id, v] of __fogIdx[`${la + a}_${lo + b}`] || []) { const d = km(pt, { lat: v[0], lon: v[1] }); if (d < bd) { bd = d; best = [id, v, d]; } }
+  if (!best) return null; const [id, v, d] = best;
+  if (Math.abs(w.peak - new Date(v[3])) > 2.5 * 36e5) return null;   // only for the dawn it was made for
+  const R = (F.regions || {})[v[4]] || {}; if (R.status !== "live") return null;
+  return { p: v[2], id, km: d, region: v[4], thr: R.thr || 0.5 };
+}
 const __climoSt = {};
 function climoFor(s, t) {
   const ev = climoEvent(s, t), nat = ev && climoWeek(s, t, ev);
