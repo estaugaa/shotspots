@@ -458,7 +458,14 @@ details>summary{padding-top:10px;padding-bottom:10px}
 .seascells i.cur{box-shadow:0 4px 0 0 var(--river)}
 .seasticks{flex:1;position:relative;height:12px;color:var(--muted)}
 .seasticks b{position:absolute;font-weight:400}
+.rvbox{margin:0 0 12px}.rvsrc li{margin:0 0 10px}.stalebox{margin:0 0 10px}
 /* moments this week (moments.js) */
 .momweek .momday{margin:12px 0 0}
 .mconf{align-self:center;font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
 .mconf.c-high{border-color:var(--moss);color:var(--moss)} .mconf.c-medium{border-color:var(--river);color:var(--river)}
+/* how sure a pick is (sure.js): one word before the category, same line, so the card height never changes */
+.sure{display:inline-block;font-size:11px;font-weight:600;line-height:1.2;padding:0 5px;border-radius:7px;margin-right:6px;border:1px solid currentColor;vertical-align:baseline}
+.sure sup{font-size:8px;font-weight:500;margin-left:1px;vertical-align:super;line-height:0}
+.sure-2{color:#2e7d32}.sure-1{color:#8a6d00}.sure-0{color:#b23b3b}
+.pick small.cat{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sureline{font-size:14px}

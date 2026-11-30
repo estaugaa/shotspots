@@ -45,19 +45,25 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
   notable + counts in tiles (needs an EBIRD_KEY secret, Eric). doing (main, Nov 24). Airport reports: already national
   (metar.py 5-degree obsnow tiles). Satellite gap grid: GOES-19 (East) added east of 105W, grid now 130W-65W, 24N-50N (was
   the West only); falls back to the western grid if the East scan fails (tested with stand-in data; first real run on
-  the next GOES job). Left: fog model trained per region; eBird (key).
+  the next GOES job). Left: eBird (key). Fog model per region: doing (claude/fog-national, Nov 30), see 2.4.
 - 1.4 Alerts per area for every user, not per home. done in the app (Nov 24: app/moments.js finds moments in the next
   48 h from the app's own ranking, anywhere: rainbow chance, above the fog, fresh snow on a peak, moon on the horizon,
   aurora watch; one per kind, up to 4, in the alert line and alerts sheet; outside coverage the line used to be off.
   Checked in the scoring-test replay: Washougal moon + rainbow at Multnomah Falls, Grand Canyon and Yosemite moon.)
   Left: push notifications still come from the pipeline's home-area alerts; grading the moments (4.1).
-- 1.5 Terrain horizons for every spot with photo evidence; light.json split into tiles loaded on demand. todo
+- 1.5 Terrain horizons for every spot with photo evidence; light.json split into tiles loaded on demand. built (branch claude/horizons-light-tiles): deepnat now covers every starter spot with Commons photographers (about 9,650 more than the ~10.5k done; not hotspots, refuges, caves) and is scheduled daily until done; light in 1-degree tiles, same data and rankings as the whole file on the live site (Washougal, Moab, Cannon Beach), Washougal fetches 9 tiles instead of 1.38 MB. Left: the first deepnat/light runs on Actions and a load profile after publishing.
 
 ## Phase 2: forecast accuracy
 - 2.1 Ensemble cloud forecasts: chance of a gap toward the sun and of colour; confidence by lead time. todo
-- 2.2 Lead-time grading: nightly day-ahead forecasts at camera and airport points, graded; best model per region/lead. todo
+- 2.2 Lead-time grading: nightly day-ahead forecasts at camera and airport points, graded; best model per region/lead. doing (claude/leadgrade):
+  job=leadgrade nightly 6 PM PT saves 4 models x 1-3 day leads at ~600 airports + ~600 webcams (data/archive/leadfc), grades
+  low/mid cloud, rain (Brier), fog hits, webcam grey/warm (feed/leadgrade.json); app/modelpick.js swaps in a model only where
+  it is clearly better (paired, day-bootstrapped; none yet). Left: first picks after ~2 weeks of graded events (~Dec 15).
 - 2.3 0-3 h satellite nowcast nationwide incl. cloud-top height (cirrus vs low deck). todo
-- 2.4 Fog model out of shadow wherever it beats climatology (PNW now: Brier 0.116 vs 0.152). todo
+- 2.4 Fog model out of shadow wherever it beats climatology (PNW now: Brier 0.116 vs 0.152). doing (claude/fog-national, Nov 30):
+  pipeline/fognat.py, 11 regions x ~20 airports, held-out dawns from 2025-09; a region goes live only after it also beats
+  climatology and the visibility rule on >= 300 live shadow dawns (the rule can't be backtested: no free archive of
+  day-ahead visibility). App hook in skyAt (fogModelAt) is inert until a region is live.
 
 ## Phase 3: one data-fitted scoring model
 - 3.1 Unified feature model (cloud by level, sun gap, rain/clearing, sun breaks, fog vs height, snow, wind; spot facts as
@@ -78,12 +84,12 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
   webcams 10 days, no proposal). Left: app reads feed/weights.json; publish gated on the scoring test and expect.py;
   leave shadow ~Dec 10 once webcams have 20+ days and forward checks agree.
 - 5.2 Calibration on/off per region and model, extended to mid/high cloud and ensembles. todo
-- 5.3 Staleness monitor: re-run or flag jobs whose status is older than expected. todo
-- 5.4 Weekly one-page report (accuracy by source, changes, rollbacks): Eric's only review. todo
+- 5.3 Staleness monitor: re-run or flag jobs whose status is older than expected. done (Nov 30, claude/staleness-weekly-report: pipeline/staleness.py after every GOES run -> feed/staleness.json; scheduler re-starts one stale job a pass; Settings shows the list. Dry run on the Nov 30 data: nothing stale)
+- 5.4 Weekly one-page report (accuracy by source, changes, rollbacks): Eric's only review. done (Nov 30, claude/staleness-weekly-report: pipeline/review.py at the end of Monday's weekly run -> feed/review.json; Settings > Weekly review or #review. First real one Dec 7)
 - 5.5 One-tap outing rating after each sunrise/sunset (colour + fog) for spots opened or saved that day, sent only on tap through the outcome form, so real outcomes reach the tuner. done (Nov 30: app/rateout.js; checked in a local preview; first real rows to read once Eric logs some)
 
 ## Phase 6: UI
-- 6.1 Confidence label per pick (lead time, ensemble spread, data depth). todo
+- 6.1 Confidence label per pick (lead time, ensemble spread, data depth). doing (claude/confidence-label)
 - 6.2 Scores calibrated so 80+ means what it says (v2 reads low). todo
 - 6.3 Conditions and moments on the map. todo
 - 6.4 No API keys for users anywhere. todo
