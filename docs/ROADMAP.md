@@ -81,7 +81,7 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
 - 5.5 One-tap outing rating after each sunrise/sunset (colour + fog) for spots opened or saved that day, sent only on tap through the outcome form, so real outcomes reach the tuner. done (Nov 30: app/rateout.js; checked in a local preview; first real rows to read once Eric logs some)
 
 ## Phase 6: UI
-- 6.1 Confidence label per pick (lead time, ensemble spread, data depth). todo
+- 6.1 Confidence label per pick (lead time, ensemble spread, data depth). doing (claude/confidence-label)
 - 6.2 Scores calibrated so 80+ means what it says (v2 reads low). todo
 - 6.3 Conditions and moments on the map. todo
 - 6.4 No API keys for users anywhere. todo
