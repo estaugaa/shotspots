@@ -70,7 +70,7 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
 - 4.1 Daily per-tile list of the week's moments with chance, confidence and the source that grades it: alignments behind
   peaks/landmarks, above-the-fog sunrises, bird gatherings, rainbow windows, aurora, meteor showers / Milky Way, fresh
   snow then clearing, fall colour and wildflower peaks. todo
-- 4.2 'Moments near you' 7-day timeline in the app; push alerts by area. todo
+- 4.2 'Moments near you' 7-day timeline in the app; push alerts by area. doing (moments-7day)
 
 ## Phase 5: self-improvement loop
 - 5.1 Weekly tuner: refit weights on rolling truth, held-out test, publish as a data file only if better on 2+ sources
