@@ -57,3 +57,15 @@ def test_choose_needs_a_clear_paired_gain():
     assert leadgrade.choose(noise)["pick"] is None
     few = dict(list(clear.items())[:100])
     assert leadgrade.choose(few)["pick"] is None   # under 200 pairs
+
+
+def test_calibration_switches_on_only_when_held_out_error_falls():
+    rnd = random.Random(5)
+    days = [f"2026-11-{d:02d}" for d in range(1, 29)]
+    # forecast always 20 points too high: calibration fixes it on the held-out days
+    biased = [(f, max(0, f - 20), rnd.choice(days)) for f in (rnd.choice(range(20, 101, 5)) for _ in range(1200))]
+    c = leadgrade.calibrate(biased)
+    assert c["on"] and c["err_cal"] < c["err_raw"] - 1 and c["n_test"] >= 200
+    honest = [(f, f, rnd.choice(days)) for f in (rnd.choice(range(0, 101, 5)) for _ in range(1200))]
+    assert not leadgrade.calibrate(honest)["on"]
+    assert not leadgrade.calibrate(biased[:150])["on"]   # too few held-out pairs
