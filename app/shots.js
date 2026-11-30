@@ -188,7 +188,7 @@ document.addEventListener("click", async e => {
   const b = e.target.closest("[data-ql]"); if (!b) return; const box = b.closest(".quicklog"), k = box.dataset.qk, q = quickLogWindow();
   QLOG.push(k); store.set("quicklog", QLOG.slice(-60)); box.remove(); if (b.dataset.ql === "skip" || !q) return;
   const s = SPOTS.filter(x => !x.seed || x.deep).reduce((a, x) => !a || km(LOC, x) < km(LOC, a) ? x : a, null) || SPOTS[0];
-  const o = { spot: s.id, t: String(q.w.peak.getTime()), kind: q.w.kind, rating: "", keepers: "0", sky: "", fog: "", color: b.dataset.ql, species: "", ebird: "", sqm: "",
+  const o = { spot: s.id, t: String(q.w.peak.getTime()), kind: q.w.kind, rating: "", keepers: "", sky: "", fog: "", color: b.dataset.ql, species: "", ebird: "", sqm: "",
     notes: `quick check-in from about ${Math.round(km(LOC, s) * 10) / 10} km away` };
   try { o.pred = JSON.stringify(predBundle(s, q.w.peak)); } catch (err) { }
   OUTQ.push(o); store.set("outq", OUTQ); const left = await flushOutcomes(); toast(left ? "Saved; will send when online" : "Thanks: sent for checking");
