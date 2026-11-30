@@ -67,7 +67,9 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
 
 ## Phase 3: one data-fitted scoring model
 - 3.1 Unified feature model (cloud by level, sun gap, rain/clearing, sun breaks, fog vs height, snow, wind; spot facts as
-  inputs), fitted on sun-facing ridge cams + road cams + rated sky photos, held out by day/region; shadow, then switch. doing (branch unified, Nov 30: shadow fit first).
+  inputs), fitted on sun-facing ridge cams + road cams + rated sky photos, held out by day/region; shadow, then switch. doing: shadow from Nov 30 (pipeline/unified.py, in the weekly tuner
+  job; first run photos 0.29 vs formula 0.191 held out, webcams 10 days). Left: truth for fog/snow cover/wind/spot facts;
+  switch once better on 2+ sources (~Dec 10+): table as a data file the app reads, gated on the scoring test.
 - 3.2 Event models with their own truth: rainbows (Commons 'rainbow' photos), fog (airports), fresh snow (SNODAS),
   aurora (OVATION), wildlife gatherings (eBird counts vs normal). todo
 - 3.3 Night and Wildlife scoring onto measured truth (v1 today). todo
