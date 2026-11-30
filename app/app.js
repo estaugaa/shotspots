@@ -375,9 +375,14 @@ function skyCalc(p, w, pt, sp, probePt) {
   // reports at sunrise (tools/fogrule.py, Nov 19, 12 days, 75 stations): same day this caught 67% of fog with 60% of
   // calls right; the old rule's "humid and calm" half added mostly false alarms (51% right). A day ahead no rule had
   // skill (15% caught, 26% right), so later fog is only mentioned, never scored.
-  const fogWx = AMK.has(w.kind) && c.vis < 3000, fogNear = (w.peak - Date.now()) / 36e5 <= FOG_LEAD_H;
+  // Where the dawn fog model (pipeline/fognat.py, feed fognat.json) has beaten both climatology and this rule in its
+  // region, on held-out and live dawns, its yes/no call replaces the rule for that dawn (fogModelAt, app/feed.js).
+  const fm = AMK.has(w.kind) && typeof fogModelAt === "function" ? fogModelAt(p, w) : null;
+  const fogWx = AMK.has(w.kind) && (fm ? fm.p >= fm.thr : c.vis < 3000), fogNear = (w.peak - Date.now()) / 36e5 <= FOG_LEAD_H;
   const fog = fogWx && fogNear;
   const why = [];
+  if (fm && fogNear) { if (fog) why.push(`fog model: ${Math.round(fm.p * 100)}% chance of fog at dawn (${fm.id} airport, ${Math.round(fm.km)} km; tested better than the visibility forecast here)`);
+    else if (c.vis < 3000) why.push(`fog model: only ${Math.round(fm.p * 100)}% chance of fog at dawn, although visibility is forecast low (the model has done better here)`); }
   if (fogWx && !fogNear) why.push("fog possible (fog forecasts this far ahead often miss)");
   if (c.pop >= 60) why.push(`${c.pop}% chance of rain`);
   else {
