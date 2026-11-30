@@ -28,6 +28,7 @@
 
 ## Next
 - Fog: rule changed Nov 19 (visibility only, scored up to 18 h ahead). Re-run tools/fogrule.py in ~2 weeks: the evening snapshot (data/fc_archive_eve.json) then shows how fog does ~12 h ahead, which decides FOG_LEAD_H. Low-cloud calibration turns itself on when the forecast check shows skill (~Nov 24); fog model out of shadow (~Dec 7).
+- 2026-11-30 Quick outing rating live after publish (app/rateout.js): one card after each sunrise/sunset for spots opened or saved that day; ratings reach data/outcomes.json through the normal outcome form. Check after a few outings that rows with notes 'quick rating' arrive with pred.when='open'.
 - Check nowcast against outing logs (verify_outcomes) as more come in; Eric's first log (Nov 16, Steamboat Landing): partly cloudy, no colour; forecast said 97% low cloud, KPDX said few low/broken mid.
 - Spot research (weekly Sunday 1:23 AM scheduled task) still uses the old Netlify app address in its prompt; harmless but update when convenient.
 - Widen deep research nationally once the test regions improve.
