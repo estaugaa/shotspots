@@ -32,7 +32,7 @@ jobs:
           python -u tools/loadprofile.py --local 38.573 -109.550 && cp ux/loadprofile.txt out/moab.txt
       - name: Moments this week (tools/momprobe.py)
         if: always()
-        run: python -u tools/momprobe.py; mkdir -p out; cp ux/moments.txt ux/moments_*.png out/ 2>/dev/null || true
+        run: python -u tools/momprobe.py; mkdir -p out; cp ux/moments.txt ux/moments_*.png ux/map_*.png out/ 2>/dev/null || true
       - name: Output to the diag-loadprofile-branch branch
         if: always()
         run: |

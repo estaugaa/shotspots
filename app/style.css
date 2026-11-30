@@ -469,3 +469,6 @@ details>summary{padding-top:10px;padding-bottom:10px}
 .sure-2{color:#2e7d32}.sure-1{color:#8a6d00}.sure-0{color:#b23b3b}
 .pick small.cat{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sureline{font-size:14px}
+/* moments on the map (mapmoments.js) */
+.mommark{background:none;border:0}
+.mommark span{display:inline-block;white-space:nowrap;font-size:15px;line-height:20px;padding:0 3px;border-radius:10px;background:var(--paper);box-shadow:0 1px 3px rgba(0,0,0,.35)}

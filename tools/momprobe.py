@@ -48,6 +48,12 @@ async def place(b, base, name, lat, lon, out):
     out.append(f"page errors: {errs[:4]}  soft errors: {json.dumps(r['soft'])[:400]}")
     el = await pg.query_selector("#v-now .momweek")
     if el: await el.scroll_into_view_if_needed(); await el.screenshot(path=f"ux/moments_{name}.png")
+    # Map view (mapmoments.js): moment markers, satellite grid, legend
+    await pg.evaluate("show('map')"); await pg.wait_for_timeout(4000)
+    mp = await pg.evaluate("""() => ({ marks: document.querySelectorAll('#map .mommark').length, grid: !!document.querySelector('#map img.satgrid'),
+      legend: (document.querySelector('#mapLegend') || {}).innerText || '', soft: typeof SOFT_ERRS === 'object' ? Object.keys(SOFT_ERRS) : [] })""")
+    out.append(f"map: {mp['marks']} moment markers, satellite grid {'shown' if mp['grid'] else 'not shown'}; legend: {mp['legend']}; soft error keys: {mp['soft']}")
+    await pg.screenshot(path=f"ux/map_{name}.png")
     await c.close()
     return 1 if r["week"] else 0
 
