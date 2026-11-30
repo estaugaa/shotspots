@@ -74,7 +74,7 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
 
 ## Phase 5: self-improvement loop
 - 5.1 Weekly tuner: refit weights on rolling truth, held-out test, publish as a data file only if better on 2+ sources
-  with the scoring test and expectations passing; changelog line; automatic rollback. todo
+  with the scoring test and expectations passing; changelog line; automatic rollback. doing (branch tuner, Nov 30: shadow mode first).
 - 5.2 Calibration on/off per region and model, extended to mid/high cloud and ensembles. todo
 - 5.3 Staleness monitor: re-run or flag jobs whose status is older than expected. todo
 - 5.4 Weekly one-page report (accuracy by source, changes, rollbacks): Eric's only review. todo
