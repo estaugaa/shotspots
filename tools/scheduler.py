@@ -46,3 +46,26 @@ for name, hour, (kind, ref), cmd in JOBS:
         print(f"{name}: due since {due:%m-%d %H:%M}Z, last ran {last}; starting"); subprocess.run(["gh", "workflow", "run", *cmd], check=False)
     else:
         print(f"{name}: ran {last:%m-%d %H:%M}Z, next due {(due + dt.timedelta(days=1)):%m-%d %H:%M}Z")
+
+# Staleness monitor (pipeline/staleness.py, written by the GOES run just before this): re-start one stale job a pass
+# whose workflow this script doesn't already own, unless that workflow has a run started in the last 12 h (queued,
+# running or finished), so a job that is slow rather than dropped isn't piled up. Failing jobs are only flagged.
+def restart_stale():
+    try:
+        probs = json.load(open("feed/staleness.json")).get("problems", [])
+    except Exception as e:
+        print(f"staleness: no list ({type(e).__name__})"); return
+    seen = set()
+    for p in probs:
+        cmd = p.get("rerun")
+        if p.get("problem") != "stale" or not cmd or cmd[0] in seen:
+            if p.get("problem") != "stale" or not cmd: print(f"staleness: {p['job']} {p['problem']}: {p.get('note', '')} (flagged)")
+            continue
+        seen.add(cmd[0])
+        runs = json.loads(subprocess.run(["gh", "run", "list", "-w", cmd[0], "--json", "createdAt,status", "-L", "10"], capture_output=True, text=True).stdout or "[]")
+        recent = [r for r in runs if NOW - dt.datetime.fromisoformat(r["createdAt"].replace("Z", "+00:00")) < dt.timedelta(hours=12)]
+        if recent:
+            print(f"staleness: {p['job']} stale ({p['note']}); {cmd[0]} already started {recent[0]['createdAt']} ({recent[0]['status']})"); continue
+        print(f"staleness: {p['job']} stale ({p['note']}); starting {' '.join(cmd)}"); subprocess.run(["gh", "workflow", "run", *cmd], check=False)
+        return   # one a pass: the shared queue holds a single waiting run
+restart_stale()
