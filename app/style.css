@@ -459,3 +459,7 @@ details>summary{padding-top:10px;padding-bottom:10px}
 .seasticks{flex:1;position:relative;height:12px;color:var(--muted)}
 .seasticks b{position:absolute;font-weight:400}
 .rvbox{margin:0 0 12px}.rvsrc li{margin:0 0 10px}.stalebox{margin:0 0 10px}
+/* moments this week (moments.js) */
+.momweek .momday{margin:12px 0 0}
+.mconf{align-self:center;font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.mconf.c-high{border-color:var(--moss);color:var(--moss)} .mconf.c-medium{border-color:var(--river);color:var(--river)}
