@@ -42,10 +42,10 @@ function spName(n) { return SPN[n] || n; }
 const HRRR_KM = 12, __hrNear = new Map();
 function hrrrId(s) {
   const h = fd("hrrr"); if (!h || !s) return null; if (h.spots[s.id]) return s.id; if (s.cats && s.cats.includes("mountain")) return null;
-  const k = s.id + "|" + h.gen; if (__hrNear.has(k)) return __hrNear.get(k); let best = null, bd = HRRR_KM;
+  const k = s.id + "|" + h.gen + "|" + SPOTS.length; if (__hrNear.has(k)) return __hrNear.get(k); let best = null, bd = HRRR_KM;
   const cl = Math.cos(s.lat * Math.PI / 180) * 111.32;   // flat-earth distance: fine at 12 km and leaves km()'s memo alone
   for (const id in h.spots) { const o = byId[id]; if (!o) continue; const d = Math.hypot((o.lat - s.lat) * 110.57, (o.lon - s.lon) * cl); if (d < bd) { bd = d; best = id; } }
-  __hrNear.set(k, best); return best;
+  if (__hrNear.size > 200000) __hrNear.clear(); __hrNear.set(k, best); return best;   // keyed on the spot count: scouted spots load late (scoring test, Nov 30)
 }
 function hrrrRow(id, t) {
   const h = fd("hrrr"); if (!h || !h.spots[id]) return null; const tm = t.getTime() / 60000; let bi = -1, bd = 1e9;
