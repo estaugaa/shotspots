@@ -1,7 +1,8 @@
 """Forecast vs reality, every day, nationwide: did the sky at sunrise and sunset look like the forecast said?
 
 For every US airport (ASOS, Iowa Environmental Mesonet archive) and each sunrise/sunset in the last day:
-  observed  = low cloud (< 6,500 ft) and mid cloud (6,500-12,000 ft) from the report nearest the event (within 30 min)
+  observed  = low cloud (< 6,500 ft) and mid cloud (6,500-12,000 ft) from the report nearest the event (within 30 min);
+              also its visibility (o_vis, miles) and rain/snow (o_wet), graded by leadgrade.py
   forecast  = the same hour's cloud cover as forecast the DAY BEFORE (saved by this job a day earlier, best_match and HRRR;
               Open-Meteo's previous-runs archive keeps no low/mid cloud)
 Pairs are kept indefinitely (data/archive/skill/<month>.csv.gz); the last 60 days are used. From them:
@@ -27,7 +28,7 @@ def _obs(sts, ets):
     rows = []
     for st in STATES:
         url = "https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py"
-        p = {"network": f"{st}_ASOS", "data": "skyc1,skyc2,skyc3,skyc4,skyl1,skyl2,skyl3,skyl4", "tz": "Etc/UTC", "format": "onlycomma",
+        p = {"network": f"{st}_ASOS", "data": "skyc1,skyc2,skyc3,skyc4,skyl1,skyl2,skyl3,skyl4,vsby,wxcodes", "tz": "Etc/UTC", "format": "onlycomma",
              "latlon": "yes", "missing": "M", "trace": "T", "report_type": "3", "sts": sts.strftime("%Y-%m-%dT%H:%MZ"), "ets": ets.strftime("%Y-%m-%dT%H:%MZ")}
         for i in range(3):
             try:
@@ -56,6 +57,19 @@ def _layers(r):
         elif base < 12000: mid = max(mid or 0, cov)
     if not any_: return None
     return (low or 0, mid or 0)
+
+
+def _vis(r):
+    v = (r.get("vsby") or "M").strip()
+    if v in ("M", ""): return None
+    try: return float(v)
+    except ValueError: return None   # odd entries ('T') are not visibilities
+
+
+def _wet(r):
+    w = (r.get("wxcodes") or "M").strip()
+    if w == "M": return 0 if (r.get("vsby") or "M").strip() not in ("M", "") else None   # no weather group with a report: dry
+    return 1 if any(x in w for x in ("RA", "SN", "DZ", "PL", "GR", "GS", "UP")) else 0
 
 
 def _capture(stations):
@@ -124,7 +138,7 @@ def collect():
             continue
         lay = _layers(r)
         if lay is None: continue
-        by.setdefault(r["station"], {"pos": (round(lat, 3), round(lon, 3)), "obs": []})["obs"].append((t, lay))
+        by.setdefault(r["station"], {"pos": (round(lat, 3), round(lon, 3)), "obs": []})["obs"].append((t, lay, _vis(r), _wet(r)))
     events = []   # (sid, kind, event time, observed)
     for sid, d in by.items():
         lat, lon = d["pos"]
@@ -134,26 +148,26 @@ def collect():
             for kind, ev in zip(("sunrise", "sunset"), st):
                 if not ev or not (sts <= ev <= ets): continue
                 best = min(d["obs"], key=lambda o: abs((o[0] - ev).total_seconds()))
-                if abs((best[0] - ev).total_seconds()) <= 1800: events.append((sid, kind, ev, best[1]))
-    pts = {sid: by[sid]["pos"] for sid, _, _, _ in events}
+                if abs((best[0] - ev).total_seconds()) <= 1800: events.append((sid, kind, ev, best[1], best[2], best[3]))
+    pts = {sid: by[sid]["pos"] for sid, *_ in events}
     stored = _stored()
     fc = {(k.split("|")[0], k.split("|")[1]): v for k, v in stored.items()}
     n_cap = _capture({sid: d["pos"] for sid, d in by.items()})
     log.info("skill: %d stored day-ahead forecasts, %d captured for tomorrow", len(stored), n_cap)
     SKD.mkdir(parents=True, exist_ok=True)
     rows = []
-    for sid, kind, ev, (ol, om) in events:
+    for sid, kind, ev, (ol, om), ov, ow in events:
         hr = ev.replace(minute=0) + (dt.timedelta(hours=1) if ev.minute >= 30 else dt.timedelta(0))
         f = fc.get((sid, hr.strftime("%Y-%m-%dT%H")))
         if not f: continue
         lat, lon = pts[sid]
         for m, (fl, fm) in f.items():
-            rows.append([ev.date().isoformat(), sid, lat, lon, kind, m, fl, fm if fm is not None else "", ol, om])
+            rows.append([ev.date().isoformat(), sid, lat, lon, kind, m, fl, fm if fm is not None else "", ol, om, "" if ov is None else ov, "" if ow is None else ow])
     _archive([dict(zip(FIELDS, r)) for r in rows])
     return len(by), len(events), len(rows)
 
 
-FIELDS = ["date", "sid", "lat", "lon", "kind", "model", "f_low", "f_mid", "o_low", "o_mid"]
+FIELDS = ["date", "sid", "lat", "lon", "kind", "model", "f_low", "f_mid", "o_low", "o_mid", "o_vis", "o_wet"]   # o_vis miles, o_wet 1 = rain/snow/drizzle reported
 
 
 def _archive(rows):
