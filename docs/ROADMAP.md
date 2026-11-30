@@ -12,7 +12,7 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
 - 0.1 Alert settings KeyError 'aurora_kp' (swallowed each run). done (Nov 23: a key missing from an older form keeps its default)
 - 0.2 Forecast check: airport 'M' values logged as errors. done (Nov 23: cover without a height skipped quietly, as before)
 - 0.3 App: 26 empty catches -> noteErr() (CLAUDE.md rule). done (Nov 23: 12 that guard work now noteErr; storage/vibrate ones stay silent on purpose; scoring test 6/6)
-- 0.4 Smoke test: find the HTTP 429 source (WebKit). doing (Nov 23: smoke.py now logs failed URLs; read diag-smoke next run)
+- 0.4 Smoke test: find the HTTP 429 source (WebKit). done (Nov 30: api.open-meteo.com/v1/forecast, 3 a load in webkit and chromium; Open-Meteo's free limit is per IP and GitHub's runners share IPs with the pipeline's own calls. The app already falls back to the forwarder (omFetch), so smoke.py now counts 429s and forwarder answers and flags only 'forecast unavailable')
 - 0.5 Nightly expectation 'Acadia sunrise: Cadillac near the top' failed Nov 23: weather or regression? done (Nov 23: weather. Nov 24
   sunrise overcast: 'flat light' gives surf beaches 30, summits 16; the failing run predates the 1.1 change. Also: the
   name match hit the eBird hotspot 'Acadia NP: Cadillac Mountain' (rank 16), not the summit (rank 19); see 1.1 issues)
@@ -69,7 +69,7 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
 - 3.1 Unified feature model (cloud by level, sun gap, rain/clearing, sun breaks, fog vs height, snow, wind; spot facts as
   inputs), fitted on sun-facing ridge cams + road cams + rated sky photos, held out by day/region; shadow, then switch. todo
 - 3.2 Event models with their own truth: rainbows (Commons 'rainbow' photos), fog (airports), fresh snow (SNODAS),
-  aurora (OVATION), wildlife gatherings (eBird counts vs normal). todo
+  aurora (OVATION), wildlife gatherings (eBird counts vs normal). doing (claude/event-models; wildlife waits on EBIRD_KEY)
 - 3.3 Night and Wildlife scoring onto measured truth (v1 today). todo
 
 ## Phase 4: moments engine + Moments view

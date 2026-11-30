@@ -26,8 +26,17 @@ async def main():
             await c.add_init_script(WATCH)
             pg = await c.new_page(); errs = []
             pg.on("pageerror", lambda e: errs.append("PAGEERROR " + str(e)[:300]))
-            pg.on("console", lambda m: errs.append("console." + m.type + " " + m.text[:200]) if m.type == "error" else None)
-            pg.on("response", lambda r: errs.append(f"HTTP {r.status} {r.url.split('?')[0][:120]}") if r.status >= 400 else None)   # which server said 429 (Nov 23: unnamed)
+            pg.on("console", lambda m: errs.append("console." + m.type + " " + m.text[:200]) if m.type == "error" and "status of 429" not in m.text else None)
+            om = {"429": 0, "fwd_ok": 0, "fwd_bad": 0}
+            def resp(r):
+                u = r.url.split("?")[0]
+                # Open-Meteo's free limit is per IP, and GitHub's runners share IPs with our own pipeline's Open-Meteo calls, so
+                # it answers 429 here (Nov 30: every run, webkit and chromium). The app then asks the forwarder (omFetch, /om),
+                # so count both: a 429 only matters if the forwarder failed too.
+                if "api.open-meteo.com" in u and r.status == 429: om["429"] += 1; return
+                if "/om" in u and "workers.dev" in u: om["fwd_ok" if r.status < 400 else "fwd_bad"] += 1
+                if r.status >= 400: errs.append(f"HTTP {r.status} {u[:120]}")
+            pg.on("response", resp)
             await pg.goto(URL); await pg.wait_for_timeout(10500)
             j = await pg.evaluate("window.__jumps"); out.append(f"{eng} first load: jumps={j['n']} cls={j['cls']} paints={await pg.evaluate('window.__paints')} {' ; '.join(j['log'][:6])}")
             for i in range(2):
@@ -42,6 +51,8 @@ async def main():
             scripts = await pg.evaluate("[...document.scripts].map(s=>s.src.split('/').pop()).join(' ')")
             out.append(f"{eng} scripts: {scripts}")
             out.append(f"{eng} errors: " + " | ".join(errs[:10]))
+            out.append(f"{eng} open-meteo: {om['429']} answered 429 (shared runner IP); forwarder answered {om['fwd_ok']}, failed {om['fwd_bad']}"
+                       + (" <- forecast unavailable" if om["429"] and not om["fwd_ok"] else ""))
             await b.close()
     print("\n".join(out))
     bad = [l for l in out if "after tap" in l and l.split("UI.day=")[1].split(" ")[0] != l.split("want ")[1].rstrip(")")]
