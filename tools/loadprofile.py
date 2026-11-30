@@ -6,11 +6,28 @@ new or gone, moved more than 8 px), page height jumps, layout shifts with the el
 and when the forecast and the list's "core data" arrive. Output: ux/loadprofile.txt (diag.yml pushes ux/ to a branch)
 
     python tools/loadprofile.py [lat lon]        default Washougal
+    python tools/loadprofile.py --local [lat lon]  this checkout's app/ with feed/ from the data branch (linked in by
+        .github/actions/data), served on 127.0.0.1: profiles a branch before it is merged. No service worker there
+        (the app registers it on https only), so the warm load is a plain reload.
 """
 # (a run is also started by any push that changes this file or its workflow)
-import asyncio, json, os, re, sys, time, urllib.request
+import asyncio, http.server, json, os, pathlib, re, sys, threading, time, urllib.request
 from playwright.async_api import async_playwright
 URL = "https://estaugaa.github.io/shotspots/"
+LOCAL = "--local" in sys.argv
+if LOCAL: sys.argv.remove("--local")
+
+
+def serve_local():
+    root = pathlib.Path(__file__).resolve().parents[1]
+    class H(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+        def translate_path(self, path):   # /feed/... from the data branch, everything else from app/
+            q = path.split("?")[0].split("#")[0].lstrip("/")
+            return str((root if q.startswith("feed/") else root / "app") / (q or "index.html"))
+    s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=s.serve_forever, daemon=True).start()
+    return f"http://127.0.0.1:{s.server_address[1]}/"
 SECS = 30
 os.makedirs("ux", exist_ok=True)
 
@@ -128,11 +145,13 @@ async def profile(p, lat, lon):
 
 async def main():
     lat, lon = (float(sys.argv[1]), float(sys.argv[2])) if len(sys.argv) > 2 else (45.582, -122.353)
+    global URL
+    if LOCAL: URL = serve_local()
     async with async_playwright() as p:
         try:   # which build is live (the service-worker version is a hash of the app files), so a report names what it measured
             ver = re.search(r'const V\s*=\s*"([^"]+)"', urllib.request.urlopen(URL + "sw.js?v=" + str(int(time.time())), timeout=20).read().decode()).group(1)
         except Exception as e: ver = f"unknown ({str(e)[:60]})"
-        out = [f"Load profile {URL} (live build {ver}) at {lat},{lon}: Chromium, 150 ms RTT, 1.6 Mbit/s, CPU x4, 375x812"] + await profile(p, lat, lon)
+        out = [f"Load profile {URL} ({'local checkout' if LOCAL else 'live'} build {ver}) at {lat},{lon}: Chromium, 150 ms RTT, 1.6 Mbit/s, CPU x4, 375x812"] + await profile(p, lat, lon)
     txt = "\n".join(out)
     open("ux/loadprofile.txt", "w", encoding="utf-8").write(txt + "\n")
     print(txt.encode("ascii", "replace").decode())

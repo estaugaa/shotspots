@@ -1,0 +1,40 @@
+name: Load profile (branch, before merging)
+# tools/loadprofile.py --local on any branch push that changes the app: this branch's app/ with the data branch's feed/,
+# same phone profile as the live run (slow 4G, CPU x4). Washougal and Moab. Output: branch diag-loadprofile-branch.
+on:
+  push:
+    branches-ignore: [main]
+    paths: ["app/**", "tools/loadprofile.py", ".github/workflows/loadprofile-branch.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: loadprofile-branch-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  profile:
+    runs-on: ubuntu-24.04   # Playwright can't install its browser deps on 26.04 yet
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/data
+        with:
+          mode: setup
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install Chromium
+        timeout-minutes: 12
+        run: pip install -q playwright && python -m playwright install --with-deps chromium
+      - run: |
+          mkdir -p out
+          python -u tools/loadprofile.py --local && cp ux/loadprofile.txt out/washougal.txt
+          python -u tools/loadprofile.py --local 38.573 -109.550 && cp ux/loadprofile.txt out/moab.txt
+      - name: Output to the diag-loadprofile-branch branch
+        if: always()
+        run: |
+          mkdir -p out && ls out/*.txt >/dev/null 2>&1 || echo "load profile did not run" > out/failed.txt
+          echo "${{ github.ref_name }} ${{ github.sha }}" > out/build.txt
+          cd out && git init -q && git checkout -q -b diag-loadprofile-branch && git add -A
+          git -c user.name=diag -c user.email=diag@users.noreply.github.com commit -qm "loadprofile ${{ github.ref_name }} ${{ github.sha }} ${{ job.status }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" diag-loadprofile-branch
