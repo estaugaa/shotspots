@@ -57,6 +57,8 @@ def test_review_writes_one_page(tmp_path, monkeypatch):
     (tmp_path / "data" / "outcomes.json").write_text(json.dumps({"a": {"t": ago(30)}, "b": {"t": ago(24 * 20)}}))
     (tmp_path / "data" / "test_history.jsonl").write_text(json.dumps({"at": ago(5), "passed": 17, "total": 18, "failed": ["Acadia"]}) + "\n")
     (tmp_path / "data" / "review_hist.jsonl").write_text(json.dumps({"at": ago(24 * 7), "values": {"webcams": 0.12}}) + "\n")
+    (tmp_path / "data" / "tune").mkdir()
+    (tmp_path / "data" / "tune" / "changelog.txt").write_text("2026-11-16 shadow no change: old\n2026-11-30 shadow no change: photos only\n")
     (tmp_path / "docs" / "DECISIONS.md").write_text("- 2026-11-28 New thing.\n- 2026-11-01 Old thing.\n", encoding="utf-8")
     assert common.run_module("review", review.run, "MEASURED")
     r = json.loads((tmp_path / "feed" / "review.json").read_text())
@@ -65,5 +67,5 @@ def test_review_writes_one_page(tmp_path, monkeypatch):
     assert by["outcomes"]["value"] == 1 and "2 in all" in by["outcomes"]["unit"]
     assert [d["date"] for d in r["decisions"]] == ["2026-11-28"]
     assert any("hrrr" in a for a in r["attention"]) and any("Publish checks 1/2" in a and "bbbbbbbb" in a and "cccccccc" in a for a in r["attention"]) and any("Acadia" in a for a in r["attention"])
-    assert r["tuner"] is None and "5.1" in r["tuner_note"]
+    assert r["tuner"] == [{"at": "2026-11-30", "change": "shadow no change: photos only", "rollback": False}]
     assert len((tmp_path / "data" / "review_hist.jsonl").read_text().splitlines()) == 2

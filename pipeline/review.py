@@ -2,8 +2,8 @@
 writes feed/review.json, shown in the app under Settings > Weekly review (app/review.js).
 
 One line per truth source with this week's number next to last week's (data/review_hist.jsonl keeps the numbers),
-what changed (docs/DECISIONS.md lines dated in the last 7 days; tuner changes and rollbacks once the tuner writes
-data/tuner_log.jsonl) and what is stale or failing (feed/staleness.json). Only numbers the files hold are reported;
+what changed (docs/DECISIONS.md lines dated in the last 7 days; the weekly tuner's lines in data/tune/changelog.txt,
+proposals and rollbacks included) and what is stale or failing (feed/staleness.json). Only numbers the files hold are reported;
 a source with nothing new says so."""
 import datetime as dt, json, re, subprocess
 from . import common
@@ -145,7 +145,14 @@ def changes(now):
                 out.append({"date": m.group(1), "text": t if len(t) <= 400 else t[:400].rsplit(" ", 1)[0] + " …"})
     except FileNotFoundError as e:
         soft_fail("review: DECISIONS.md", e)
-    tuner = [r for r in _jsonl(common.DATA / "tuner_log.jsonl") if (_when(r.get("at")) or now) > now - dt.timedelta(days=DAYS)]
+    tuner = []
+    try:   # pipeline/tuner.py: one line a run, "<date> [shadow] no change | would change ...: why; ... [-> ROLLBACK]"
+        for line in open(common.DATA / "tune" / "changelog.txt", encoding="utf-8"):
+            line = line.strip()
+            if line[:10] >= cut:
+                tuner.append({"at": line[:10], "change": line[11:][:500], "rollback": "ROLLBACK" in line})
+    except FileNotFoundError:
+        pass
     return sorted(out, key=lambda x: x["date"], reverse=True), tuner
 
 
@@ -175,7 +182,7 @@ def run():
             attention.append(f"Publish checks {s['value']} passed: {s.get('extra')}")
     out = {"gen": common.iso(now), "week_from": (now - dt.timedelta(days=DAYS)).date().isoformat(), "sources": srcs,
            "decisions": decided, "tuner": tuner or None,
-           "tuner_note": None if tuner else "The weekly tuner (roadmap 5.1) isn't running yet: no weight changes or rollbacks.",
+           "tuner_note": None if tuner else "The weekly tuner (pipeline/tuner.py) logged no run this week: no weight changes or rollbacks.",
            "stale": probs, "attention": attention}
     common.write_json("review.json", out, compact=False)
     hist.append({"at": common.iso(now), "values": {s["id"]: s.get("value") for s in srcs}})

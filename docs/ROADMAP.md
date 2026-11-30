@@ -70,11 +70,13 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
 - 4.1 Daily per-tile list of the week's moments with chance, confidence and the source that grades it: alignments behind
   peaks/landmarks, above-the-fog sunrises, bird gatherings, rainbow windows, aurora, meteor showers / Milky Way, fresh
   snow then clearing, fall colour and wildflower peaks. todo
-- 4.2 'Moments near you' 7-day timeline in the app; push alerts by area. todo
+- 4.2 'Moments near you' 7-day timeline in the app; push alerts by area. doing (moments-7day)
 
 ## Phase 5: self-improvement loop
 - 5.1 Weekly tuner: refit weights on rolling truth, held-out test, publish as a data file only if better on 2+ sources
-  with the scoring test and expectations passing; changelog line; automatic rollback. todo
+  with the scoring test and expectations passing; changelog line; automatic rollback. doing: shadow mode running from Nov 30 (pipeline/tuner.py, weekly; first run: photos gain held out,
+  webcams 10 days, no proposal). Left: app reads feed/weights.json; publish gated on the scoring test and expect.py;
+  leave shadow ~Dec 10 once webcams have 20+ days and forward checks agree.
 - 5.2 Calibration on/off per region and model, extended to mid/high cloud and ensembles. todo
 - 5.3 Staleness monitor: re-run or flag jobs whose status is older than expected. done (Nov 30, claude/staleness-weekly-report: pipeline/staleness.py after every GOES run -> feed/staleness.json; scheduler re-starts one stale job a pass; Settings shows the list. Dry run on the Nov 30 data: nothing stale)
 - 5.4 Weekly one-page report (accuracy by source, changes, rollbacks): Eric's only review. done (Nov 30, claude/staleness-weekly-report: pipeline/review.py at the end of Monday's weekly run -> feed/review.json; Settings > Weekly review or #review. First real one Dec 7)

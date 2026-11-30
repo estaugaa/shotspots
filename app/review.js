@@ -20,7 +20,7 @@ function reviewHtml(r) {
     <b>${rvVal(s, s.value)}</b> ${esc(s.unit || "")}${s.prev != null ? ` <span class="muted">(last week ${rvVal(s, s.prev)})</span>` : ""}${s.n != null ? ` <span class="muted">· n=${esc(String(s.n))}</span>` : ""}
     ${s.extra ? `<br><small class="muted">${esc(s.extra)}</small>` : ""}</li>`).join("")}</ul>`;
   h += `<p class="label">What changed</p>${r.decisions && r.decisions.length ? `<ul class="plain">${r.decisions.map(d => `<li><small class="muted">${esc(d.date)}</small> ${esc(d.text)}</li>`).join("")}</ul>` : `<p class="muted">No decisions logged this week.</p>`}`;
-  h += r.tuner && r.tuner.length ? `<ul class="plain">${r.tuner.map(t => `<li>${esc(t.at || "")} ${esc(t.change || t.note || JSON.stringify(t))}</li>`).join("")}</ul>` : `<p class="muted">${esc(r.tuner_note || "")}</p>`;
+  h += r.tuner && r.tuner.length ? `<ul class="plain">${r.tuner.map(t => `<li><small class="muted">${esc(t.at || "")}</small> ${t.rollback ? "<b>Rolled back:</b> " : ""}Tuner: ${esc(t.change || "")}</li>`).join("")}</ul>` : `<p class="muted">${esc(r.tuner_note || "")}</p>`;
   h += `<p class="label">Stale or failing</p>${rvProbs(r.stale)}`;
   return h;
 }
