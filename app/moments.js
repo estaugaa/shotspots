@@ -53,3 +53,50 @@ function computeMoments() {
   out.sort((a, b) => new Date(a.at) - new Date(b.at));
   return out.slice(0, 4);
 }
+
+/* 7-day timeline (roadmap 4.2): the same moments for the whole week, one per kind per day, under the list on Now.
+   It reads the top 25 of each window that the planner already ranks for the day tabs (windowTops, filled in slices
+   after data settles), so it costs no extra ranking; days not ranked yet say so. Below the list, so filling in late
+   can't move the picks. Confidence falls with lead time (high within a day, medium to 3 days, low after: days 3-7 use
+   fewer forecast models) and drops a step when the weather models disagree about cloud then (confidence.js). */
+const MOM_CONF = ["low", "medium", "high"];
+function momentConf(w) {
+  const lead = (w.peak.getTime() - Date.now()) / 36e5; let lvl = lead <= 24 ? 2 : lead <= 72 ? 1 : 0;
+  const c = typeof confAt === "function" ? confAt(w.peak) : null;
+  if (c && (c.lvl === "disagree" || (c.lvl === "mixed" && lvl === 2))) lvl--;
+  return MOM_CONF[Math.max(0, lvl)];
+}
+function weekMoments(all) {
+  const now = Date.now(), out = [], had = new Set(), R = typeof __topsR !== "undefined" ? __topsR : [];
+  let pending = 0;
+  try {
+    all.forEach((w, i) => {
+      if (w.end.getTime() < now) return;
+      const r = R[i]; if (!r) { pending++; return; } if (!r.length) return;
+      const floor = Math.max(35, 0.7 * r[0].f.n), day = winDay(w);
+      for (const [kind, re, label] of MOMENT_KINDS) {
+        if (had.has(day + kind)) continue;
+        const x = r.find(y => y.f.n >= floor && (y.f.why || []).some(t => re.test(t))); if (!x) continue;
+        had.add(day + kind);
+        out.push({ w, day, kind, label, x, reason: x.f.why.find(t => re.test(t)), conf: momentConf(w) });
+      }
+    });
+  } catch (e) { noteErr("week moments", e); }
+  return { list: out.sort((a, b) => a.w.peak - b.w.peak), pending };
+}
+function weekMomentsHtml() {
+  const all = allWindows(LOC, PLAN_HOURS), { list, pending } = weekMoments(all);
+  const days = [...new Set(list.map(m => m.day))];
+  const rows = days.map(d => `<p class="label momday">${dayTab(d)}</p>` + list.filter(m => m.day === d).map(m =>
+    `<button class="lrow momrow" data-spot="${m.x.s.id}"><span><b>${esc(m.label)}: ${esc(m.x.s.name)}</b><small>${esc(wTitle(m.w))} ${fmtT(m.w.peak)} · score ${m.x.f.n} · ${esc(m.reason)}</small></span><span class="mconf c-${m.conf}">${m.conf}</span></button>`).join("")).join("");
+  const none = !list.length ? `<p class="muted">${pending ? "Checking the week…" : "No rainbow, above-the-fog, fresh-snow, moon-on-the-horizon or aurora moments at well-scoring spots you can reach in the next 7 days."}</p>` : "";
+  const wait = list.length && pending ? `<p class="muted" style="font-size:13px">Still checking ${pending} more window${pending > 1 ? "s" : ""} of the week…</p>` : "";
+  return `<div class="sect momweek"><h3>Moments this week <span class="prov p-modeled" title="From the forecast and the same reasons the scores use; not yet checked against what happened">modeled</span></h3>${rows}${none}${wait}
+    <p class="muted" style="font-size:12px;margin-top:6px">One per kind per day: the best-scoring spot with it (within 70% of that window's top score). Confidence: high within a day, medium to 3 days, low after, one step lower when the weather models disagree about cloud.</p></div>`;
+}
+const _renderNowMom = renderNow;
+renderNow = function () {
+  _renderNowMom(); const v = $("#v-now"); if (!v || (typeof __listOk !== "undefined" && !__listOk) || !LOC || !WX) return;
+  try { const n = v.querySelector(".scorenote"), h = weekMomentsHtml(); (n || v).insertAdjacentHTML(n ? "afterend" : "beforeend", h); }
+  catch (e) { noteErr("week moments", e); }
+};

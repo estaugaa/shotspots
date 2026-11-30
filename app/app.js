@@ -726,16 +726,16 @@ function winDay(w) { return laYMD(w.kind === "night" ? w.start : w.peak); }
 function dayTab(ymd) { const y = laYMD(new Date()); if (ymd === y) return "Today"; if (ymd === addDays(y, 1)) return "Tomorrow";
   return new Date(ymd + "T12:00:00").toLocaleDateString("en-US", { weekday: "short" }); }
 const TOPS_QUIET_MS = 3000;
-let __tops3 = [], __topsKey = "", __tops = [], __topsJob = 0, __topsDone = new Set(), __topsOne = null;
+let __tops3 = [], __topsKey = "", __tops = [], __topsJob = 0, __topsDone = new Set(), __topsOne = null, __topsR = [];   // __topsR: each window's top 25 (moments.js week timeline reads it, no second ranking)
 function windowTops(all) {   // best spot per window, cached per forecast/feed state
   const k = all.length + "|" + SPOTS.length + "|" + (all[0] && all[0].start.getTime()) + "|" + wxVer() + "|" + (window.FEED && FEED.m ? FEED.m.gen : "") + "|" + Object.keys(SAVED).length + "|" + LOC.lat + "|" + UI.group + "|" + PREFS.travel + maxTravel() + "|" + (HZN ? HZN.at : 0);
   if (k !== __topsKey) {
     // The day you're looking at is ranked now; the rest of the week fills in, in slices of ~30 ms between frames,
     // then one redraw. A full week in one go (~50 rankings) froze a phone for 2-8 s each time data arrived.
     const same = __tops.length === all.length, old = __tops, old3 = __tops3;
-    __tops = all.map((x, i) => same ? old[i] : null); __tops3 = all.map((x, i) => same ? old3[i] || 0 : 0); __topsKey = k;
+    __tops = all.map((x, i) => same ? old[i] : null); __tops3 = all.map((x, i) => same ? old3[i] || 0 : 0); const oldR = __topsR; __topsR = all.map((x, i) => same ? oldR[i] || null : null); __topsKey = k;
     __topsDone = new Set();
-    const one = __topsOne = i => { __topsDone.add(i); const r = rankFor(all[i]); __tops3[i] = r.length ? Math.round(r.slice(0, 3).reduce((a, y) => a + y.f.n, 0) / Math.min(3, r.length)) : 0; __tops[i] = r[0] || null; };
+    const one = __topsOne = i => { __topsDone.add(i); const r = rankFor(all[i]); __tops3[i] = r.length ? Math.round(r.slice(0, 3).reduce((a, y) => a + y.f.n, 0) / Math.min(3, r.length)) : 0; __tops[i] = r[0] || null; __topsR[i] = r.slice(0, 25); };
     const day = UI.day || winDay(all[clamp(UI.focus, 0, all.length - 1)]), rest = [];
     all.forEach((w, i) => { if (i === UI.focus || winDay(w) === day) one(i); else rest.push(i); });
     // the rest of the week starts 3 s after data stops arriving (each arrival used to restart it: ~1 s a window on

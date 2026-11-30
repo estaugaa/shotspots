@@ -1,10 +1,10 @@
 name: Load profile (branch, before merging)
 # tools/loadprofile.py --local on any branch push that changes the app: this branch's app/ with the data branch's feed/,
-# same phone profile as the live run (slow 4G, CPU x4). Washougal and Moab. Output: branch diag-loadprofile-branch.
+# same phone profile as the live run (slow 4G, CPU x4). Washougal and Moab; then tools/momprobe.py. Output: branch diag-loadprofile-branch.
 on:
   push:
     branches-ignore: [main]
-    paths: ["app/**", "tools/loadprofile.py", ".github/workflows/loadprofile-branch.yml"]
+    paths: ["app/**", "tools/loadprofile.py", "tools/momprobe.py", ".github/workflows/loadprofile-branch.yml"]
   workflow_dispatch:
 permissions:
   contents: write
@@ -30,6 +30,9 @@ jobs:
           mkdir -p out
           python -u tools/loadprofile.py --local && cp ux/loadprofile.txt out/washougal.txt
           python -u tools/loadprofile.py --local 38.573 -109.550 && cp ux/loadprofile.txt out/moab.txt
+      - name: Moments this week (tools/momprobe.py)
+        if: always()
+        run: python -u tools/momprobe.py; mkdir -p out; cp ux/moments.txt ux/moments_*.png out/ 2>/dev/null || true
       - name: Output to the diag-loadprofile-branch branch
         if: always()
         run: |
