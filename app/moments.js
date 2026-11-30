@@ -60,6 +60,9 @@ function computeMoments() {
    can't move the picks. Confidence falls with lead time (high within a day, medium to 3 days, low after: days 3-7 use
    fewer forecast models) and drops a step when the weather models disagree about cloud then (confidence.js). */
 const MOM_CONF = ["low", "medium", "high"];
+// "fresh snow on <peak> (N cm in 2 days)" is snow that has fallen up to now (extras.js freshSnowOn), not a forecast for
+// that day: past 48 h it repeated the same figure on later days (Mt. Hood 47 cm on Sat and Sun, Nov 30), so it counts only then
+const SNOW_SO_FAR = /cm in 2 days/;
 function momentConf(w) {
   const lead = (w.peak.getTime() - Date.now()) / 36e5; let lvl = lead <= 24 ? 2 : lead <= 72 ? 1 : 0;
   const c = typeof confAt === "function" ? confAt(w.peak) : null;
@@ -76,9 +79,10 @@ function weekMoments(all) {
       const floor = Math.max(35, 0.7 * r[0].f.n), day = winDay(w);
       for (const [kind, re, label] of MOMENT_KINDS) {
         if (had.has(day + kind)) continue;
-        const x = r.find(y => y.f.n >= floor && (y.f.why || []).some(t => re.test(t))); if (!x) continue;
+        const ok = t => re.test(t) && !(SNOW_SO_FAR.test(t) && w.peak.getTime() - now > 48 * 36e5);
+        const x = r.find(y => y.f.n >= floor && (y.f.why || []).some(ok)); if (!x) continue;
         had.add(day + kind);
-        out.push({ w, day, kind, label, x, reason: x.f.why.find(t => re.test(t)), conf: momentConf(w) });
+        out.push({ w, day, kind, label, x, reason: x.f.why.find(ok), conf: momentConf(w) });
       }
     });
   } catch (e) { noteErr("week moments", e); }
