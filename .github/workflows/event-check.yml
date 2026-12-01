@@ -15,6 +15,8 @@ jobs:
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: ./.github/actions/data
         with:
           mode: setup
@@ -24,8 +26,11 @@ jobs:
       - run: pip install -r requirements.lock
       - run: |
           mkdir -p ux
+          # only the tools this push changed (the rainbow check alone takes ~70 min of archive calls); all of them by hand
+          changed=$(git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" 2>/dev/null || true)
           for t in rainbowtruth snowtruth auroratruth; do
             [ -f tools/$t.py ] || continue
+            if [ "${{ github.event_name }}" = "push" ] && [ -n "$changed" ] && ! echo "$changed" | grep -q "tools/$t.py"; then continue; fi
             echo "=== $t" ; python -u tools/$t.py 2>&1 | tail -n 400 > ux/$t.log || echo "$t failed" >> ux/$t.log
           done
       - name: Push outputs to the diag-eventcheck branch

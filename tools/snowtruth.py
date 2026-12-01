@@ -23,14 +23,20 @@ RISE_MM = 30
 
 
 def get(url, tries=5, timeout=120):
+    last = None
     for i in range(tries):
         try:
             with urllib.request.urlopen(url, timeout=timeout) as r:
                 return r.read()
         except Exception as e:
-            if getattr(e, "code", None) == 404:
-                return None
-            time.sleep(5 * (i + 1))
+            last = e
+            if getattr(e, "code", None) in (400, 404):
+                try:
+                    return e.read()   # the API's error text, so the caller can say why
+                except Exception:
+                    return None
+            time.sleep((20 if getattr(e, "code", None) == 429 else 5) * (i + 1))
+    print(f"gave up: {url[:100]} ({last})", flush=True)
     return None
 
 
@@ -40,7 +46,10 @@ def snodas_depths(day):
     raw = get(url)
     if not raw:
         return None
-    tf = tarfile.open(fileobj=io.BytesIO(raw))
+    try:
+        tf = tarfile.open(fileobj=io.BytesIO(raw))
+    except Exception:
+        return None   # an error page, not a tar
     names = tf.getnames()
     dat = next((n for n in names if "ssmv11036" in n and n.endswith(".dat.gz")), None)
     hdr = next((n for n in names if "ssmv11036" in n and (n.endswith(".txt.gz") or n.endswith(".Hdr.gz"))), None)
@@ -72,24 +81,30 @@ def snodas_depths(day):
 
 
 def model_snow(d0, d1):
-    """{peak: {date: cm of snowfall in the 48 h before 06 UTC that day}} from the historical-forecast API"""
-    q = urllib.parse.urlencode({"latitude": ",".join(str(p[1]) for p in PEAKS), "longitude": ",".join(str(p[2]) for p in PEAKS),
-                                "start_date": (d0 - dt.timedelta(days=3)).isoformat(), "end_date": d1.isoformat(), "hourly": "snowfall", "timezone": "GMT"})
-    raw = get("https://historical-forecast-api.open-meteo.com/v1/forecast?" + q, timeout=180)
-    j = json.loads(raw); j = j if isinstance(j, list) else [j]
-    out = {}
-    for (name, _, _), x in zip(PEAKS, j):
-        t, s = x["hourly"]["time"], x["hourly"]["snowfall"]
+    """{peak: {date: cm of snowfall in the 48 h before 06 UTC that day}} from the historical-forecast API, one peak a call
+    (one call for all 22 failed on Actions for Oct-Nov 2026: empty answer). Peaks that still fail are left out and counted."""
+    out, failed = {}, []
+    for name, lat, lon in PEAKS:
+        q = urllib.parse.urlencode({"latitude": lat, "longitude": lon, "start_date": (d0 - dt.timedelta(days=3)).isoformat(),
+                                    "end_date": d1.isoformat(), "hourly": "snowfall", "timezone": "GMT"})
+        raw = get("https://historical-forecast-api.open-meteo.com/v1/forecast?" + q, timeout=120)
+        time.sleep(1)
+        try:
+            x = json.loads(raw)
+            t, sf = x["hourly"]["time"], x["hourly"]["snowfall"]
+        except Exception as e:
+            failed.append(f"{name}: {type(e).__name__} {(raw or b'')[:120]!r}"); out[name] = {}; continue
         idx = {v: i for i, v in enumerate(t)}
-        m = {}
-        d = d0
+        m, d = {}, d0
         while d <= d1:
             i = idx.get(f"{d.isoformat()}T06:00")
             if i is not None and i >= 48:
-                w = [v for v in s[i - 48:i] if v is not None]
+                w = [v for v in sf[i - 48:i] if v is not None]
                 m[d] = sum(w) if len(w) >= 40 else None
             d += dt.timedelta(days=1)
         out[name] = m
+    if failed:
+        print(f"model snowfall missing for {len(failed)} peaks {d0}..{d1}: " + "; ".join(failed[:5]), flush=True)
     return out
 
 
