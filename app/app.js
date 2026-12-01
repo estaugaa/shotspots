@@ -344,7 +344,12 @@ function hzBlock(p, w) {
   // Within 3 h of the event, blend in the latest GOES scan along the same path (western US only)
   const g = typeof fd === "function" && fd("goes_grid"), lead = (w.peak - Date.now()) / 36e5; let sat = null;
   if (g && g.d9 && lead > -0.5 && lead < 3 && Date.now() - new Date(g.obs) < 50 * 60000) {
-    const cell = q => { const x = Math.floor((q.lon - g.w) / g.d), y = Math.floor((g.n - q.lat) / g.d); return x < 0 || y < 0 || x >= g.nx || y >= g.ny ? null : +g.d9[y * g.nx + x] * 10 + 5; };
+    // 0-3 h nowcast (pipeline/nowcast.py): once moving the grid along its measured cloud motion has beaten leaving it
+    // still (graded against airport reports), look upstream by the time from the scan to the event
+    const lh = (w.peak - new Date(g.obs)) / 36e5, mvOn = g.advect && g.mv && lh > 0;
+    const cell = q => { let x = (q.lon - g.w) / g.d, y = (g.n - q.lat) / g.d;
+      if (mvOn) { const b = g.mv_block || 16, r = g.mv[Math.floor(y / b)], v = r && r[Math.floor(x / b)]; if (v) { x -= v[0] * lh; y -= v[1] * lh; } }
+      x = Math.floor(x); y = Math.floor(y); return x < 0 || y < 0 || x >= g.nx || y >= g.ny ? null : +g.d9[y * g.nx + x] * 10 + 5; };
     const v = HZ_KM.map(k => cell(dest(best, best.az, k))); if (v.every(x => x != null)) sat = Math.round(Math.max(...v.map((x, i) => HZ_KM[i] >= 190 ? x * 0.6 : x)));
   }
   if (sat != null) { const wS = lead < 1 ? 0.7 : 0.5; return { block: Math.round(wS * sat + (1 - wS) * block), worst, sat, fc: Math.round(block) }; }

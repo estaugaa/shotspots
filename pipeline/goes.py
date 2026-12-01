@@ -114,20 +114,29 @@ def run():
         LO2, LA2 = np.meshgrid(glon, glat)
         def gap(mm, hh_, b_, t_):
             my, mx = to_index(mm, LA2.ravel(), LO2.ravel()); ty, tx = to_index(hh_, LA2.ravel(), LO2.ravel())
-            return ((b_[my, mx] == 1) & (t_[ty, tx] < 4000)).reshape(ny, sub, nx, sub).mean(axis=(1, 3))
-        blk = gap(m, h, bcm, ht)
+            cl, tp = b_[my, mx] == 1, t_[ty, tx]
+            return ((cl & (tp < 4000)).reshape(ny, sub, nx, sub).mean(axis=(1, 3)), (cl & (tp >= 6000)).reshape(ny, sub, nx, sub).mean(axis=(1, 3)))
+        blk, hi = gap(m, h, bcm, ht)
         if east:
             try:
                 cell_lon = G["w"] + (np.arange(nx) + 0.5) * G["d"]
-                blk = np.where(cell_lon[None, :] < SPLIT_LON, blk, gap(*east))
+                eb, eh = gap(*east)
+                blk, hi = np.where(cell_lon[None, :] < SPLIT_LON, blk, eb), np.where(cell_lon[None, :] < SPLIT_LON, hi, eh)
                 G["sats"] = f"GOES-18 west of {SPLIT_LON:g}, GOES-19 east"
             except Exception as e:
                 soft_fail("goes: GOES-East grid (western cells only)", e)
                 keep = int((-100.0 - G["w"]) / G["d"])
-                G.update({"s": 30.0, "e": -100.0}); nx, ny = keep, int((50.0 - 30.0) / G["d"]); blk = blk[:ny, :nx]
+                G.update({"s": 30.0, "e": -100.0}); nx, ny = keep, int((50.0 - 30.0) / G["d"]); blk, hi = blk[:ny, :nx], hi[:ny, :nx]
         digits = "".join(str(min(9, int(v * 9.99))) for v in blk.ravel())
-        write_json("goes_grid.json", {"gen": iso(utcnow()), "obs": tstamp, **G, "nx": nx, "ny": ny, "rows": "north to south", "d9": digits,
-                                      "note": "tenths of each cell with cloud topping below 4 km (blocks low sun)"})
+        hdigits = "".join(str(min(9, int(v * 9.99))) for v in hi.ravel())
+        extra = {}
+        try:   # 0-3 h nowcast: motion vectors and their grade against airports (pipeline/nowcast.py)
+            from . import nowcast
+            extra = nowcast.update({**G, "nx": nx, "ny": ny}, digits, tstamp)
+        except Exception as e:
+            soft_fail("goes: nowcast motion/grade", e)
+        write_json("goes_grid.json", {"gen": iso(utcnow()), "obs": tstamp, **G, "nx": nx, "ny": ny, "rows": "north to south", "d9": digits, "h9": hdigits,
+                                      "note": "d9: tenths of each cell with cloud topping below 4 km (blocks low sun); h9: topping at 6 km or higher (high cloud, a colour canvas). mv: cloud motion per block, cells/hour (x east, y south); advect: true once moving the grid beats leaving it, graded against airport reports", **extra})
     except Exception as e:
         log.warning("gap grid: %s", e)
     write_json("goes.json", {"gen": iso(utcnow()), "obs": tstamp, "cols": ["cloud_pct", "lowcloud_pct", "top_m"], "spots": out,
