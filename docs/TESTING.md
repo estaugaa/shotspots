@@ -21,17 +21,20 @@ All of these run on GitHub Actions against the live site. Run one with
 | Why a spot ranks where it does | diag.yml `tools/whyprobe.py <place words>` -> branch `diag-whyprobe` | debugging |
 | Smoke (site up, page doesn't jump while loading) | smoke.yml | every 30 min |
 | Webcam truth: real sunrise/sunset colour vs the sky formula | camtruth.yml (after every GOES run) -> feed/camtruth.json | continuous |
+| Satellite nowcast (motion, upstream sampling, airport grade, no double counting) | `pytest tests/test_nowcast.py` | with the unit tests |
 | Fog model (labels in the dawn window, features, ETS, the live gate) | `pytest tests/test_fognat.py` | with the unit tests |
 | Sky climatology aggregation (report nearest sunrise/sunset, week of year, sky classes) | `pytest tests/test_climonat.py` | with the unit tests |
 | Forecast vs reality (cloud at sunrise/sunset, nationwide) | job=skill -> feed/calib.json `skill` | daily |
-| Forecasts 1-3 days ahead by model and region (low/mid cloud MAE, rain Brier, fog hits, webcam grey/warm rho) and model picks | job=leadgrade -> feed/leadgrade.json (`grades`, `tests`, `pick`); tests/test_leadgrade.py | daily |
+| Forecasts 1-3 days ahead by model and region (low/mid cloud MAE, rain Brier, fog hits, webcam grey/warm rho) and model picks | job=leadgrade -> feed/leadgrade.json (`grades`, `tests`, `pick`, `cal` on/off with held-out error); tests/test_leadgrade.py | daily |
 | Prediction log: live site ranks the next sunrise/sunset for 8 places (top 20, layers, sky inputs), and the sky model at ~540 webcams | `tools/scoretest.py --live` -> data/archive/predictions, predcams | nightly (regress.yml) |
 | Predictions vs truth (webcam colour, airport low cloud and fog; Spearman, spot and night level; webcam points by camera, event, lead time) | diag.yml `tools/predeval.py [days]` -> branch `diag-predeval` | weekly, once windows are over |
+| Unified sky model (features, beats the formula only where the truth isn't the formula, thin sources not judged) | `pytest tests/test_unified.py` | with the unit tests |
 | Weekly tuner (weights from app.js, held-out fit recovers known weights, 2+ sources rule, forward check) | `pytest tests/test_tuner.py` | with the unit tests |
 | Archive (append, de-dup, monthly files, readers' windows, old-file migration) | `pytest tests/test_archive.py` | every pipeline push |
 | Staleness monitor (age rules, failing, repeated skipped errors counted once a run) and weekly review page | `pytest tests/test_staleness_review.py`; live: feed/staleness.json, feed/review.json | every pipeline push; review weekly |
 | Starter-spot cleaning (control towers, park rides, borrowed Wikidata fame; clean() in place and idempotent) | `pytest tests/test_seedclean.py` | every pipeline push |
 | Horizons for photographed spots (deepnat keeps cards, skips hotspots, doesn't retry no-data spots) and light tiles | `pytest tests/test_horizons_tiles.py` | every pipeline push |
+| Moments engine (Kp need by latitude, summit on the skyline, steady crossings, grading against airport cloud and Kp) | `pytest tests/test_moments.py` | every pipeline push |
 
 Weights: open the app with `#tune` for sliders (this device only; Reset restores defaults).
 Score math: open the app with `#math` at the end of the URL to show the breakdown on every card (again to hide it).
@@ -44,6 +47,7 @@ Rules
 - Judge ranking changes on the same forecast (scorecmp), not on runs from different days.
 
 ## Latest results
+- 2026-12-01: moments engine run locally on 8 tiles (Gorge, Rainier, Moab, Grand Canyon, Denver): 15 alignments in 5 of them, all with plausible geometry (e.g. December sunrise at 121.5 deg behind Mount Waas from Balanced Rock); first version listed grazing rise/set pairs minutes apart and the same alignment 5-7 days running (fixed, test added). In the live app with the tiles served: rows appear under 'Moments this week' at Moab, Grand Canyon and Washougal, no page errors.
 - 2026-11-30: light tiles on the live site (tiles built from that day's light.json, served in place): 0 differences from the whole file and identical top 10s for Washougal, Moab and Cannon Beach; opening a far spot loads its tile. Washougal fetched 9 tiles, 756 KB (one of them for the opened far spot), instead of 1.38 MB. Note: the spot page's light/forecast box can be missing on the first open (also with the live code); calling it again shows it.
 - 2026-11-24: seedclean ran on Actions (data/seedclean.json: 32 towers and rides dropped, 795 lose fame). whyprobe on the live site: Denver sunset (90 min) top 6 are bridges, passes and a lake plus a fire training tower (#6, now a rule); no control tower in SPOTS; Hood River sunrise led by Bridge of the Gods, the hatchery #39. Same forecast, live site with the hrrrId change served in place: Cannon Beach sunset Haystack Rock #1 61 vs Ecola 49 (was 61 vs Seaside 56), sunrise Tillamook Rock Light #1 -> #7; Moab and Denver unchanged (no hand-spot model rows), Washougal and Hood River seed spots now take the model too (257 and 109 borrow).
 - 2026-11-23: scoring test stable: 6 runs per case agree on current main (scoretest-stress, run 45269821758), and every scoretest run since Nov 19 passed. The Nov 17-19 "unstable" failures (far Mt St Helens spots 2 points apart) came from late data: drive times and forecasts replayed by exact URL (now per point), HRRR/calibration applied only if something else redrew (now redraws when it lands), summit-cloud not refetched for peaks from late tiles (now refetched), and too short a settle wait. app-publish's one retry could hide a flake, so a retry now posts a warning and diag-publish keeps `history.txt` (one line per check: first try / RETRIED).
