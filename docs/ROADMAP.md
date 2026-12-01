@@ -72,7 +72,7 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
 
 ## Phase 3: one data-fitted scoring model
 - 3.1 Unified feature model (cloud by level, sun gap, rain/clearing, sun breaks, fog vs height, snow, wind; spot facts as
-  inputs), fitted on sun-facing ridge cams + road cams + rated sky photos, held out by day/region; shadow, then switch. todo
+  inputs), fitted on sun-facing ridge cams + road cams + rated sky photos, held out by day/region; shadow, then switch. doing (branch unified, Nov 30: shadow fit first).
 - 3.2 Event models with their own truth: rainbows (Commons 'rainbow' photos), fog (airports), fresh snow (SNODAS),
   aurora (OVATION), wildlife gatherings (eBird counts vs normal). todo
 - 3.3 Night and Wildlife scoring onto measured truth (v1 today). todo
