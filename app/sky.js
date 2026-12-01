@@ -136,9 +136,9 @@ function nightEligible(s) {
   return s.cats.some(c => ["mountain", "vista", "reflection", "coast", "geology"].includes(c)) && spotSqm(s) >= 20.8;
 }
 function nightCloud(s, w) {
-  const pt = nearestPt(s, 60); if (!pt) return null; const span = w.dark && w.dark.e > Date.now() ? w.dark : { s: w.start, e: w.end }; let sum = 0, n = 0, pop = 0;
-  for (let t = Math.max(span.s.getTime(), Date.now() - 30 * 60000); t <= span.e.getTime(); t += 36e5) { const c = hourAt(pt, new Date(t)); if (c) { sum += c.cc; n++; pop = Math.max(pop, c.pop); } }
-  return n ? { cc: sum / n, pop } : null;
+  const pt = nearestPt(s, 60); if (!pt) return null; const span = w.dark && w.dark.e > Date.now() ? w.dark : { s: w.start, e: w.end }; let sum = 0, n = 0, pop = 0, lm = 0, hi = 0;
+  for (let t = Math.max(span.s.getTime(), Date.now() - 30 * 60000); t <= span.e.getTime(); t += 36e5) { const c = hourAt(pt, new Date(t)); if (c) { sum += c.cc; n++; pop = Math.max(pop, c.pop); lm += Math.max(c.low || 0, c.mid || 0); hi += c.high || 0; } }
+  return n ? { cc: sum / n, pop, lowmid: lm / n, high: hi / n } : null;
 }
 const _fitSky = fitFor;
 fitFor = function (s, w) {
@@ -146,13 +146,19 @@ fitFor = function (s, w) {
   if (s.closed) return null; const road = roadStatus(s, w.peak); if (road && road.level === "closed") return null;
   const city = s.cats.includes("city"); if (!city && !nightEligible(s)) return null;
   const why = [], c = nightCloud(s, w), q = spotSqm(s), b = bortle(q);
-  const clearF = !c ? 0.5 : c.cc <= 10 ? 1 : c.cc <= 30 ? 0.8 : c.cc <= 50 ? 0.5 : c.cc <= 70 ? 0.25 : 0.06;
+  // Clear factor. Measured (pipeline/nightcal.py, roadmap 3.3): the share of airport reports clear below 12,000 ft through
+  // the dark hours for this forecast low/mid cloud, used only once it beat the old step rule on held-out nights; high
+  // cloud, which airports can't see, keeps the old step (forecast only).
+  const step = x => x <= 10 ? 1 : x <= 30 ? 0.8 : x <= 50 ? 0.5 : x <= 70 ? 0.25 : 0.06, NC = typeof fd === "function" && fd("nightcal");
+  const meas = c && NC && NC.live && NC.curve && c.lowmid != null ? NC.curve.reduce((v, [x, y], i, a) => i && c.lowmid <= x && c.lowmid >= a[i - 1][0] ? a[i - 1][1] + (y - a[i - 1][1]) * (c.lowmid - a[i - 1][0]) / (x - a[i - 1][0]) : v, NC.curve[NC.curve.length - 1][1]) : null;
+  const clearF = !c ? 0.5 : meas != null ? meas * step(c.high) : step(c.cc);
   let n;
   if (city) { n = 50 + (c && c.pop >= 50 ? 8 : 0); why.push(c && c.pop >= 50 ? "wet night: reflections of the lights" : "city lights at night"); }
   else {
     const hrs = w.dark ? (w.dark.e - w.dark.s) / 36e5 : 0, moonF = hrs >= 3 ? 1 : hrs >= 1 ? 0.8 : w.illum >= 0.7 ? 0.5 : 0.7;
     n = 100 * clearF * skyF(q) * moonF;
     why.push(c ? (c.cc <= 15 ? "clear" : c.cc <= 40 ? `some cloud (${Math.round(c.cc)}%)` : `cloudy (${Math.round(c.cc)}%)`) : (typeof wxMiss === "function" ? wxMiss() : "forecast loading"));
+    if (meas != null) why.push(`clear below 12,000 ft on ${Math.round(meas * 100)}% of nights with this forecast (airport reports)`);
     why.push(`${bortleLabel(q)} sky`);
     if (w.dark) why.push(`moon-free ${fmtT(w.dark.s)}–${fmtT(w.dark.e)}`); else why.push(`${Math.round(w.illum * 100)}% moon up`);
     if (!w.dark && w.illum >= 0.6 && clearF >= 0.8 && s.cats.some(k => ["mountain", "waterfall", "vista", "coast", "reflection"].includes(k))) { const v = 58 * clearF * (0.75 + 0.25 * skyF(q)); if (v > n) { n = v; why.unshift("bright moon: moonlit landscape with stars"); } }

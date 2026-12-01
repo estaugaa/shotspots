@@ -21,6 +21,7 @@ All of these run on GitHub Actions against the live site. Run one with
 | Why a spot ranks where it does | diag.yml `tools/whyprobe.py <place words>` -> branch `diag-whyprobe` | debugging |
 | Smoke (site up, page doesn't jump while loading) | smoke.yml | every 30 min |
 | Webcam truth: real sunrise/sunset colour vs the sky formula | camtruth.yml (after every GOES run) -> feed/camtruth.json | continuous |
+| Night clear-sky calibration (clear reports, dark-hours window, monotone curve, held-out score) | `pytest tests/test_nightcal.py` | with the unit tests |
 | Satellite nowcast (motion, upstream sampling, airport grade, no double counting) | `pytest tests/test_nowcast.py` | with the unit tests |
 | Fog model (labels in the dawn window, features, ETS, the live gate) | `pytest tests/test_fognat.py` | with the unit tests |
 | Sky climatology aggregation (report nearest sunrise/sunset, week of year, sky classes) | `pytest tests/test_climonat.py` | with the unit tests |

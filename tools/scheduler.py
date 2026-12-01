@@ -20,9 +20,10 @@ JOBS = [
     ("terrain horizons", 12, ("status", "deepnat"), ["job.yml", "-f", "job=deepnat"]),   # horizons for starter spots with photo evidence; chains itself, then only new spots
     ("moments", 16, ("status", "moments"), ["job.yml", "-f", "job=moments"]),   # the week's moments per tile + grading (roadmap 4.1)
     ("starter clean", 14, ("status", "seedclean"), ["job.yml", "-f", "job=seedclean"]),
+    ("night cloud calibration", 17, ("status", "nightcal"), ["job.yml", "-f", "job=nightcal"]),   # monthly: night clear-sky curve vs airports (roadmap 3.3)
     ("weekly tuner", 15, ("status", "tuner"), ["job.yml", "-f", "job=tuner"]),   # sky weights vs webcam/photo truth, held out by day (shadow)   # current rules on the starter tiles (control towers, borrowed fame); newly seeded states too
 ]
-EVERY_DAYS = {"commons photos": 30, "starter clean": 30, "weekly tuner": 7}   # jobs not run daily: due again this many days after their last run
+EVERY_DAYS = {"night cloud calibration": 30, "commons photos": 30, "starter clean": 30, "weekly tuner": 7}   # jobs not run daily: due again this many days after their last run
 def last_run(kind, ref):
     try:
         if kind == "history":
