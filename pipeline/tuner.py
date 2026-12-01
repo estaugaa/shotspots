@@ -73,7 +73,7 @@ def load_webcams(today):
         if r.get("mv") != str(MV): continue
         v = {k: _num(r.get(k)) for k in ("low", "mid", "high", "pop", "p_low", "p_mid", "sky_warm", "sky_blue", "sky_grey")}
         if None in (v["low"], v["mid"], v["high"], v["sky_warm"]) or (v["sky_blue"] or 0) + (v["sky_grey"] or 0) < 25: continue
-        v.update(cam=r["cam"], h=r.get("h"), day=r["date"], region=r.get("src") or "?", face=_num(r.get("face")))
+        v.update(cam=r["cam"], h=r.get("h"), day=r["date"], region=r.get("src") or "?", face=_num(r.get("face")), event=r.get("event"), min=_num(r.get("min")))
         rows.append(v); seen[(v["cam"], v["h"])] = seen.get((v["cam"], v["h"]), 0) + 1
     rows = [v for v in rows if seen[(v["cam"], v["h"])] == 1]   # a frame seen twice is a frozen or dead feed
     per = {}
@@ -100,7 +100,7 @@ def load_camvivid(today):
         if not a or skyp < SKY_MIN: continue
         v = {k: _num(a.get(k)) for k in ("low", "mid", "high", "pop", "p_low", "p_mid")}
         if None in (v["low"], v["mid"], v["high"]): continue
-        rows.append(dict(v, y=float(r["vivid"]) / skyp, day=r["date"], region=a.get("src") or "?"))
+        rows.append(dict(v, y=float(r["vivid"]) / skyp, day=r["date"], region=a.get("src") or "?", face=_num(a.get("face")), event=r["event"], min=_num(r.get("min"))))
     return rows
 
 
@@ -121,7 +121,8 @@ def load_photos():
         low, mid, high, prc, snow, code, prev = w
         rain = prc >= 0.2 or code in (61, 63, 65, 80, 81, 82, 95)
         rows.append({"low": low, "mid": mid, "high": high, "pop": 100 if rain else 0, "p_low": None, "p_mid": None,
-                     "y": float(r["vivid"]) / max(skyp, 1e-6), "day": r["date"], "region": r["cell"]})
+                     "y": float(r["vivid"]) / max(skyp, 1e-6), "day": r["date"], "region": r["cell"],
+                     "event": {"r": "sunrise", "s": "sunset"}.get(r["event"], r["event"]), "prev": prev, "snow": snow})
     return rows
 
 
