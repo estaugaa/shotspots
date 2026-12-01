@@ -73,7 +73,7 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
 - 3.3 Night and Wildlife scoring onto measured truth (v1 today). todo
 
 ## Phase 4: moments engine + Moments view
-- 4.1 Daily per-tile list of the week's moments with chance, confidence and the source that grades it: alignments behind
+- 4.1 [claimed: branch claude/moments-engine] Daily per-tile list of the week's moments with chance, confidence and the source that grades it: alignments behind
   peaks/landmarks, above-the-fog sunrises, bird gatherings, rainbow windows, aurora, meteor showers / Milky Way, fresh
   snow then clearing, fall colour and wildflower peaks. todo
 - 4.2 'Moments near you' 7-day timeline in the app; push alerts by area. done (Nov 30: 'Moments this week' under the list on Now at every place, from the planner's own week ranking; confidence by lead time and model agreement; scoring test unchanged, no added layout shift (branch load profile, Washougal and Moab); timeline shown at 4 of 4 test places. Push alerts by area not done: left for later)
