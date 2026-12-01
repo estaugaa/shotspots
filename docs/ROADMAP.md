@@ -69,7 +69,7 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
 - 3.1 Unified feature model (cloud by level, sun gap, rain/clearing, sun breaks, fog vs height, snow, wind; spot facts as
   inputs), fitted on sun-facing ridge cams + road cams + rated sky photos, held out by day/region; shadow, then switch. todo
 - 3.2 Event models with their own truth: rainbows (Commons 'rainbow' photos), fog (airports), fresh snow (SNODAS),
-  aurora (OVATION), wildlife gatherings (eBird counts vs normal). doing (claude/event-models; wildlife waits on EBIRD_KEY)
+  aurora (OVATION), wildlife gatherings (eBird counts vs normal). done for rainbow, snow, aurora (Dec 1: rainbow rule 1.8x usual on 447 Commons rainbows; fresh snow 83% caught, 69% confirmed by SNODAS; aurora: Commons too thin, 191 photographer-nights; no score change, reasons labelled modeled with the skill). Wildlife waits on EBIRD_KEY
 - 3.3 Night and Wildlife scoring onto measured truth (v1 today). todo
 
 ## Phase 4: moments engine + Moments view
