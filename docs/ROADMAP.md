@@ -77,7 +77,11 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
   switch once better on 2+ sources (~Dec 10+): table as a data file the app reads, gated on the scoring test.
 - 3.2 Event models with their own truth: rainbows (Commons 'rainbow' photos), fog (airports), fresh snow (SNODAS),
   aurora (OVATION), wildlife gatherings (eBird counts vs normal). todo
-- 3.3 Night and Wildlife scoring onto measured truth (v1 today). todo
+- 3.3 Night and Wildlife scoring onto measured truth (v1 today). doing (claude/night-33, Dec 1), Night part: pipeline/nightcal.py
+  measures how often night skies were clear (airport reports through the dark hours, below 12,000 ft) for each same-day
+  forecast low/mid cloud amount, ~88 airports in 11 regions since 2025-03, held out from 2026-03; app/sky.js uses the curve
+  in place of the old step only if it beats it on held-out nights (feed nightcal.json live). High cloud stays forecast
+  only; darkness (VIIRS) and the moon are physics/model. Wildlife half waits on EBIRD_KEY (Eric).
 
 ## Phase 4: moments engine + Moments view
 - 4.1 Daily per-tile list of the week's moments with chance, confidence and the source that grades it: alignments behind
