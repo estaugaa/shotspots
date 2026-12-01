@@ -1,6 +1,6 @@
 name: Load profile (branch, before merging)
 # tools/loadprofile.py --local on any branch push that changes the app: this branch's app/ with the data branch's feed/,
-# same phone profile as the live run (slow 4G, CPU x4). Washougal and Moab; then tools/momprobe.py. Output: branch diag-loadprofile-branch.
+# same phone profile as the live run (slow 4G, CPU x4). Washougal and Moab; then tools/momprobe.py. Output: branch diag-lp-<branch> (one per branch, so runs don't overwrite each other).
 on:
   push:
     branches-ignore: [main]
@@ -33,11 +33,11 @@ jobs:
       - name: Moments this week (tools/momprobe.py)
         if: always()
         run: python -u tools/momprobe.py; mkdir -p out; cp ux/moments.txt ux/moments_*.png ux/map_*.png out/ 2>/dev/null || true
-      - name: Output to the diag-loadprofile-branch branch
+      - name: Output to the diag-lp-<branch> branch
         if: always()
         run: |
           mkdir -p out && ls out/*.txt >/dev/null 2>&1 || echo "load profile did not run" > out/failed.txt
           echo "${{ github.ref_name }} ${{ github.sha }}" > out/build.txt
-          cd out && git init -q && git checkout -q -b diag-loadprofile-branch && git add -A
+          cd out && git init -q && git checkout -q -b "diag-lp-${{ github.ref_name }}" && git add -A
           git -c user.name=diag -c user.email=diag@users.noreply.github.com commit -qm "loadprofile ${{ github.ref_name }} ${{ github.sha }} ${{ job.status }}"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" diag-loadprofile-branch
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "diag-lp-${{ github.ref_name }}"
