@@ -25,7 +25,7 @@ All of these run on GitHub Actions against the live site. Run one with
 | Fog model (labels in the dawn window, features, ETS, the live gate) | `pytest tests/test_fognat.py` | with the unit tests |
 | Sky climatology aggregation (report nearest sunrise/sunset, week of year, sky classes) | `pytest tests/test_climonat.py` | with the unit tests |
 | Forecast vs reality (cloud at sunrise/sunset, nationwide) | job=skill -> feed/calib.json `skill` | daily |
-| Forecasts 1-3 days ahead by model and region (low/mid cloud MAE, rain Brier, fog hits, webcam grey/warm rho) and model picks | job=leadgrade -> feed/leadgrade.json (`grades`, `tests`, `pick`); tests/test_leadgrade.py | daily |
+| Forecasts 1-3 days ahead by model and region (low/mid cloud MAE, rain Brier, fog hits, webcam grey/warm rho) and model picks | job=leadgrade -> feed/leadgrade.json (`grades`, `tests`, `pick`, `cal` on/off with held-out error); tests/test_leadgrade.py | daily |
 | Prediction log: live site ranks the next sunrise/sunset for 8 places (top 20, layers, sky inputs), and the sky model at ~540 webcams | `tools/scoretest.py --live` -> data/archive/predictions, predcams | nightly (regress.yml) |
 | Predictions vs truth (webcam colour, airport low cloud and fog; Spearman, spot and night level; webcam points by camera, event, lead time) | diag.yml `tools/predeval.py [days]` -> branch `diag-predeval` | weekly, once windows are over |
 | Weekly tuner (weights from app.js, held-out fit recovers known weights, 2+ sources rule, forward check) | `pytest tests/test_tuner.py` | with the unit tests |

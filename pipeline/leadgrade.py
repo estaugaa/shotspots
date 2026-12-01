@@ -17,6 +17,13 @@ by model, lead day and region (west/east of 100 W) -> feed/leadgrade.json.
 Model choice ("pick"): for a region and lead day, a model replaces the app's default (best_match) only where it had the
 lower low-cloud error on the same airport events, by at least 1 point, with 200+ paired events, and a paired bootstrap
 (day blocks) puts the gain above zero in 95% of resamples. Otherwise nothing changes. app/modelpick.js reads the picks.
+
+Calibration (ROADMAP 5.2), per model, region, lead day and layer (low, mid; airports report cloud up to 12,000 ft, so
+high cloud has no truth here): forecast in 10% bins -> observed mean, fitted on even days and tested on odd (or the reverse,
+whichever is larger). It is switched on ("on": true) only where the held-out error by GATE falls by at least GATE_MIN with
+200+ test pairs; refitted nightly, so it switches itself off again when it stops helping. GATE is "mae" (the forecast
+check's rule, skill.py); whether low cloud should be gated on squared error instead is Eric's decision (STATUS), and
+the app applies low-cloud calibration from feed/calib.json until then (app/modelpick.js applies mid only).
 """
 import csv, datetime as dt, json, math, random, statistics, time, zlib
 import requests
@@ -29,6 +36,7 @@ VARS = ("cloud_cover_low", "cloud_cover_mid", "cloud_cover_high", "precipitation
 FIELDS = ["date", "pt", "kind", "lat", "lon", "hour", "made", "lead", "model", "low", "mid", "high", "pop", "vis"]
 MAX_AIR, MAX_CAM, DAYS_PTS = 600, 600, 14
 MIN_PAIRS, MIN_GAIN = 200, 1.0
+GATE, GATE_MIN, CAL_MIN = "mae", 1.0, 200
 
 
 def _num(v):
@@ -156,7 +164,7 @@ def grade(days=60, now=None):
     fc = [r for r in archive.read("leadfc", since, "date")
           if dt.datetime.strptime(r["hour"], "%Y-%m-%dT%H").replace(tzinfo=dt.timezone.utc) < now - dt.timedelta(hours=3)]
     air, cam = truth(since)
-    stats, paired = {}, {}
+    stats, paired, calp = {}, {}, {}
     for r in fc:
         lo, mi, hi = _num(r["low"]), _num(r["mid"]), _num(r["high"])
         if lo is None: continue
@@ -168,7 +176,9 @@ def grade(days=60, now=None):
             o = air.get((pid, r["date"], r["kind"]))
             if not o or o["low"] is None: continue
             s["n"] += 1; s["low"].append(abs(lo - o["low"]))
-            if mi is not None and o["mid"] is not None: s["mid"].append(abs(mi - o["mid"]))
+            calp.setdefault(f"{r['model']}|{reg}|{r['lead']}|low", []).append((lo, o["low"], r["date"]))
+            if mi is not None and o["mid"] is not None:
+                s["mid"].append(abs(mi - o["mid"])); calp.setdefault(f"{r['model']}|{reg}|{r['lead']}|mid", []).append((mi, o["mid"], r["date"]))
             pop = _num(r["pop"])
             if pop is not None and o["wet"] is not None: s["brier"].append((pop / 100 - o["wet"]) ** 2)
             v = _num(r["vis"])
@@ -184,7 +194,8 @@ def grade(days=60, now=None):
             s["cam"].append((_total(lo, mi or 0, hi or 0), statistics.fmean(g for g, _ in fr), statistics.fmean(w for _, w in fr)))
     out = {"gen": iso(now), "days": days, "kind": "MEASURED truth vs MODELED forecasts",
            "note": "error of forecasts made 1, 2, 3 days ahead at airports (by region) and webcams (OR/CA road cameras)",
-           "grades": {}, "pick": {}, "tests": {}}
+           "grades": {}, "pick": {}, "tests": {}, "cal": {k: calibrate(v) for k, v in sorted(calp.items())},
+           "gate": {"metric": GATE, "min_gain": GATE_MIN, "min_test": CAL_MIN}}
     for key, s in sorted(stats.items()):
         if not s["n"]: continue
         g = {"n": s["n"]}
@@ -202,6 +213,27 @@ def grade(days=60, now=None):
         out["tests"][f"{reg}|{lead}"] = t
         if t.get("pick"): out["pick"][f"{reg}|{lead}"] = t["pick"]
     write_json("leadgrade.json", out)
+    return out
+
+
+def _err(ps, g, metric):
+    if metric == "rmse": return math.sqrt(sum((g(f) - o) ** 2 for f, o in ps) / len(ps))
+    return sum(abs(g(f) - o) for f, o in ps) / len(ps)
+
+
+def calibrate(pairs, metric=None):
+    """pairs: [(forecast, observed, date)]. Bins from the larger half of the days (even/odd day of month), error tested on
+    the other half; then refitted on all pairs for use. On only where it clearly lowers the held-out error."""
+    from .skill import _bins, _apply
+    metric = metric or GATE
+    even = [(f, o) for f, o, d in pairs if int(d[-2:]) % 2 == 0]; odd = [(f, o) for f, o, d in pairs if int(d[-2:]) % 2 == 1]
+    tr, te = (even, odd) if len(even) >= len(odd) else (odd, even)
+    out = {"n": len(pairs), "n_test": len(te), "metric": metric, "on": False}
+    if not te or not tr: return out
+    cal = _bins(tr)
+    raw, fit = _err(te, lambda f: f, metric), _err(te, lambda f: _apply(cal, f), metric)
+    out.update({"err_raw": round(raw, 1), "err_cal": round(fit, 1), "bins": _bins([(f, o) for f, o, _ in pairs]),
+                "on": len(te) >= CAL_MIN and fit <= raw - GATE_MIN})
     return out
 
 
@@ -240,4 +272,6 @@ def run():
         return f"{m}/{reg} low-cloud MAE " + ", ".join(xs) if xs else ""
     parts = [x for x in (line("best_match", "west"), line("best_match", "east")) if x]
     pk = ", ".join(f"{k}: {v}" for k, v in out["pick"].items()) or "none (default model everywhere)"
-    return f"{n_pts} points, {n_rows} forecasts saved; graded: {'; '.join(parts) or 'nothing over yet'}; picks: {pk}"
+    on = [k for k, c in out["cal"].items() if c.get("on")]
+    return (f"{n_pts} points, {n_rows} forecasts saved; graded: {'; '.join(parts) or 'nothing over yet'}; picks: {pk}; "
+            f"calibration on: {', '.join(on) if on else 'none'} of {len(out['cal'])}")

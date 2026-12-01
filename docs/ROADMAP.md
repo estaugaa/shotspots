@@ -88,7 +88,11 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
   with the scoring test and expectations passing; changelog line; automatic rollback. doing: shadow mode running from Nov 30 (pipeline/tuner.py, weekly; first run: photos gain held out,
   webcams 10 days, no proposal). Left: app reads feed/weights.json; publish gated on the scoring test and expect.py;
   leave shadow ~Dec 10 once webcams have 20+ days and forward checks agree.
-- 5.2 Calibration on/off per region and model, extended to mid/high cloud and ensembles. todo
+- 5.2 Calibration on/off per region and model, extended to mid/high cloud and ensembles. doing (claude/calib-auto): leadgrade.py
+  fits low and mid cloud per model, region and lead day nightly (even/odd days held out) and switches each on only where
+  held-out error falls 1+ point with 200+ test pairs (feed/leadgrade.json `cal`); app/modelpick.js applies mid where on.
+  High cloud: no truth (airports see to 12,000 ft). Low cloud stays on feed/calib.json until Eric picks the gate (STATUS).
+  Left: ensembles once 2.1 exists; first switch-ons need ~2 weeks of graded events (~Dec 15).
 - 5.3 Staleness monitor: re-run or flag jobs whose status is older than expected. done (Nov 30, claude/staleness-weekly-report: pipeline/staleness.py after every GOES run -> feed/staleness.json; scheduler re-starts one stale job a pass; Settings shows the list. Dry run on the Nov 30 data: nothing stale)
 - 5.4 Weekly one-page report (accuracy by source, changes, rollbacks): Eric's only review. done (Nov 30, claude/staleness-weekly-report: pipeline/review.py at the end of Monday's weekly run -> feed/review.json; Settings > Weekly review or #review. First real one Dec 7)
 - 5.5 One-tap outing rating after each sunrise/sunset (colour + fog) for spots opened or saved that day, sent only on tap through the outcome form, so real outcomes reach the tuner. done (Nov 30: app/rateout.js; checked in a local preview; first real rows to read once Eric logs some)
