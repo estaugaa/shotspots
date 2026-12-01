@@ -6,7 +6,8 @@
    - the week's moments (moments.js weekMoments: the 7-day list under Now) as markers on their spots, MODELED, with the
      day, time and confidence in the tooltip.
    On a phone the map draws only when opened; on desktop it draws beside Now, so both parts are cheap: the canvas is
-   reused until the next scan, and the moments come from rankings the planner has already done. */
+   reused until the next scan, and the moments come from rankings the planner has already done.
+   Checked with tools/momprobe.py (markers, grid, legend at 4 places). */
 "use strict";
 const MOM_ICON = { rainbow: "🌈", fogabove: "🌫️", snow: "❄️", moon: "🌙", aurora: "🌌" };
 let SATGRID = { obs: null, url: null }, SATGRID_LAYER = null, MOM_LAYER = null;

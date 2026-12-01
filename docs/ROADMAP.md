@@ -91,7 +91,7 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
 ## Phase 6: UI
 - 6.1 Confidence label per pick (lead time, ensemble spread, data depth). doing (claude/confidence-label)
 - 6.2 Scores calibrated so 80+ means what it says (v2 reads low). todo
-- 6.3 Conditions and moments on the map. doing (map-moments)
+- 6.3 Conditions and moments on the map. done (Nov 30: spots were already coloured by score for the chosen window; added lower-48 low cloud now from the GOES-18/19 grid (measured, under 90 min old) and the week's moments as markers (modeled). Shown at 4 of 4 test places with no page errors; first list unchanged (branch load profile))
 - 6.4 No API keys for users anywhere. todo
 
 ## Baseline (Nov 23) to measure against
