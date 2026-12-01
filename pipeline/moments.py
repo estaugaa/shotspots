@@ -72,12 +72,21 @@ def skyline_peaks(card, lat, lon, peaks):
     return out
 
 
-def crossings(alt, az, hz):
-    """Indices and kind ('rise'/'set') where a body crosses the terrain horizon, with the azimuth there."""
+HOLD = 20   # samples (min): a crossing counts only if the body stays on each side this long, so grazing the skyline
+            # (rise/set pairs minutes apart) and brief daytime passes behind a nearby summit are not moments
+
+
+def crossings(alt, az, hz, hold=HOLD):
+    """Indices and kind ('rise'/'set') where a body crosses the terrain horizon and stays across, with the azimuth there."""
     h = np.asarray(hz, dtype=float)[np.round(az).astype(int) % 360] / 10.0
     above = alt > h
-    i = np.where(above[1:] != above[:-1])[0]
-    return [(int(k) + 1, "rise" if above[k + 1] else "set", float(az[k + 1])) for k in i]
+    out = []
+    for k in np.where(above[1:] != above[:-1])[0]:
+        k = int(k) + 1
+        if k < hold or k + hold > len(above): continue
+        if (above[k - hold:k] == above[k]).any() or (above[k:k + hold] != above[k]).any(): continue   # not steady on both sides
+        out.append((k, "rise" if above[k] else "set", float(az[k])))
+    return out
 
 
 def align_events(card, lat, lon, peaks, G, mask_moon):
@@ -91,9 +100,12 @@ def align_events(card, lat, lon, peaks, G, mask_moon):
         alt = ephem.refract(alt)
         for k, ev, a in crossings(alt, az, card["hz"]):
             if body == "moon" and not mask_moon[k]: continue
-            for name, pid, paz, pang, d in sky:
-                if abs((a - paz + 180) % 360 - 180) <= AZ_TOL:
-                    out.append({"body": body, "ev": ev, "u": int(G["u"][k]), "peak": name, "peak_id": pid, "az": round(a, 1), "peak_az": paz,
+            near = [(abs((a - paz + 180) % 360 - 180), name, pid, paz, pang, d) for name, pid, paz, pang, d in sky]
+            near = [x for x in near if x[0] <= AZ_TOL]
+            if near:   # several named points on one ridge line: the one the body is closest to
+                off, name, pid, paz, pang, d = min(near)
+                if True:
+                    out.append({"off": round(off, 2), "body": body, "ev": ev, "u": int(G["u"][k]), "peak": name, "peak_id": pid, "az": round(a, 1), "peak_az": paz,
                                 "angle": pang, "km": d, "illum": round(float(G["illum"][k]) * 100) if body == "moon" else None})
     return out
 
@@ -172,15 +184,17 @@ def run():
         sun_alt_c, _ = ephem.altaz(*G["sun"][:2], G["gast"], clat, clon)
         moon_ok = (G["illum"] >= 0.4) & (sun_alt_c < 3)
         moments = []
-        # alignments: best spot (most photographers) per peak, body and day
+        # alignments: one per peak, body and rise/set in the week: the day the body is closest to the summit's azimuth,
+        # from the most photographed spot that sees it (near the solstices the sun sits at one azimuth for days)
         best = {}
         for sid, c in cards.items():
             s = seeds.get(sid)
             if not s or not peaks: continue
             for e in align_events(c, s["lat"], s["lon"], peaks, G, moon_ok):
                 day = dt.datetime.fromtimestamp(e["u"], dt.timezone.utc).strftime("%Y-%m-%d")
-                key = (e["peak_id"], e["body"], e["ev"], day); w = (photos.get(sid) or [0])[0]
-                if key not in best or w > best[key][0]: best[key] = (w, dict(e, spot=sid, spot_name=s["name"], lat=s["lat"], lon=s["lon"]))
+                key = (e["peak_id"], e["body"], e["ev"]); w = (photos.get(sid) or [0])[0]
+                rank = (round(e["off"] / 0.2), -w)   # azimuth first (0.2 deg steps), then photographers
+                if key not in best or rank < best[key][0]: best[key] = (rank, dict(e, spot=sid, spot_name=s["name"], lat=s["lat"], lon=s["lon"]))
         for _, e in best.values():
             when = dt.datetime.fromtimestamp(e["u"], dt.timezone.utc); morning = (when.hour + when.minute / 60 + e["lon"] / 15) % 24 < 12   # local solar time
             ch, st = clear_chance(climo, e["lat"], e["lon"], when, "r" if morning else "s")
