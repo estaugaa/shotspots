@@ -59,7 +59,12 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
   job=leadgrade nightly 6 PM PT saves 4 models x 1-3 day leads at ~600 airports + ~600 webcams (data/archive/leadfc), grades
   low/mid cloud, rain (Brier), fog hits, webcam grey/warm (feed/leadgrade.json); app/modelpick.js swaps in a model only where
   it is clearly better (paired, day-bootstrapped; none yet). Left: first picks after ~2 weeks of graded events (~Dec 15).
-- 2.3 0-3 h satellite nowcast nationwide incl. cloud-top height (cirrus vs low deck). todo
+- 2.3 0-3 h satellite nowcast nationwide incl. cloud-top height (cirrus vs low deck). doing (claude/nowcast-23, Nov 30):
+  goes_grid.json gains h9 (cloud topping >= 6 km, the colour canvas) beside d9 (below 4 km, blocks low sun), cloud motion
+  per 4-degree block from consecutive scans (pipeline/nowcast.py), and a grade of moved vs unmoved grids at 1/2/3 h against
+  every US airport report; the app's sun-path check looks upstream only once moving wins at every lead (>= 2,000 reports
+  each). On Nov 30 scans, moving cut the error vs the next scan by ~30% where motion was found. Left: h9 in the app's canvas
+  (needs its own grade, e.g. webcams), webcams as a second truth.
 - 2.4 Fog model out of shadow wherever it beats climatology (PNW now: Brier 0.116 vs 0.152). doing (claude/fog-national, Nov 30):
   pipeline/fognat.py, 11 regions x ~20 airports, held-out dawns from 2025-09; a region goes live only after it also beats
   climatology and the visibility rule on >= 300 live shadow dawns (the rule can't be backtested: no free archive of
