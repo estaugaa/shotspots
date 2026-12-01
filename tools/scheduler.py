@@ -18,6 +18,7 @@ JOBS = [
     ("image rating", 13, ("status", "imagerate"), ["job.yml", "-f", "job=imagerate"]),   # ~3,000 golden-hour photos a day, after photo weather
     ("commons photos", 7, ("status", "commonsphotos"), ["job.yml", "-f", "job=commonsphotos"]),   # bulk validation history; chains itself
     ("terrain horizons", 12, ("status", "deepnat"), ["job.yml", "-f", "job=deepnat"]),   # horizons for starter spots with photo evidence; chains itself, then only new spots
+    ("moments", 16, ("status", "moments"), ["job.yml", "-f", "job=moments"]),   # the week's moments per tile + grading (roadmap 4.1)
     ("starter clean", 14, ("status", "seedclean"), ["job.yml", "-f", "job=seedclean"]),
     ("weekly tuner", 15, ("status", "tuner"), ["job.yml", "-f", "job=tuner"]),   # sky weights vs webcam/photo truth, held out by day (shadow)   # current rules on the starter tiles (control towers, borrowed fame); newly seeded states too
 ]
