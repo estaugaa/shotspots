@@ -1,0 +1,30 @@
+Fresh snow on 22 peaks: model snowfall (48 h, Open-Meteo archived forecasts) vs SNODAS depth rise >= 3 cm in 48 h
+periods: 2024-12-01..2025-02-28, 2026-10-15..2026-11-27; peak-days 2814; SNODAS fresh-snow days 747 (27%)
+
+>= 1 cm: hit rate 0.884, precision 0.594 (false alarms 0.406), CSI 0.551  [660 hits, 451 false, 87 missed]
+>= 3 cm (app): hit rate 0.827, precision 0.691 (false alarms 0.309), CSI 0.604  [618 hits, 276 false, 129 missed]
+>= 5 cm: hit rate 0.751, precision 0.749 (false alarms 0.251), CSI 0.6  [561 hits, 188 false, 186 missed]
+>= 10 cm: hit rate 0.608, precision 0.83 (false alarms 0.17), CSI 0.54  [454 hits, 93 false, 293 missed]
+
+by peak (app rule): hits / rule fired / SNODAS events
+  Mt. Hood: 46 / 69 / 46
+  Mt. St. Helens: 51 / 73 / 51
+  Mt. Adams: 37 / 72 / 42
+  Mt. Jefferson: 44 / 62 / 45
+  Mt. Baker: 47 / 70 / 47
+  Glacier Peak: 47 / 63 / 49
+  Mt. Olympus: 52 / 69 / 53
+  South Sister: 44 / 59 / 46
+  Mt. Bachelor: 40 / 52 / 41
+  Mt. Shasta: 28 / 50 / 28
+  Lassen Peak: 26 / 49 / 26
+  Mt. Whitney: 17 / 26 / 22
+  Grand Teton: 42 / 52 / 54
+  Longs Peak: 9 / 12 / 31
+  Pikes Peak: 9 / 13 / 29
+  Mt. Blue Sky: 11 / 14 / 30
+  Mt. Timpanogos: 26 / 35 / 37
+  Humphreys Peak: 8 / 9 / 16
+  Wheeler Peak: 13 / 16 / 22
+  Mt. Washington: 19 / 27 / 29
+  Mt. Mitchell: 2 / 2 / 3

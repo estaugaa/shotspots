@@ -1,0 +1,151 @@
+{
+ "gen": "2026-12-01T02:01:27.875820Z",
+ "n": 2814,
+ "events": 747,
+ "rise_mm": 30,
+ "thresholds": {
+  "1": {
+   "hits": 660,
+   "false_alarms": 451,
+   "misses": 87,
+   "hit_rate": 0.884,
+   "far": 0.406,
+   "csi": 0.551,
+   "precision": 0.594
+  },
+  "3": {
+   "hits": 618,
+   "false_alarms": 276,
+   "misses": 129,
+   "hit_rate": 0.827,
+   "far": 0.309,
+   "csi": 0.604,
+   "precision": 0.691
+  },
+  "5": {
+   "hits": 561,
+   "false_alarms": 188,
+   "misses": 186,
+   "hit_rate": 0.751,
+   "far": 0.251,
+   "csi": 0.6,
+   "precision": 0.749
+  },
+  "10": {
+   "hits": 454,
+   "false_alarms": 93,
+   "misses": 293,
+   "hit_rate": 0.608,
+   "far": 0.17,
+   "csi": 0.54,
+   "precision": 0.83
+  }
+ },
+ "by_peak": {
+  "Mt. Hood": [
+   46,
+   69,
+   46
+  ],
+  "Mt. St. Helens": [
+   51,
+   73,
+   51
+  ],
+  "Mt. Adams": [
+   37,
+   72,
+   42
+  ],
+  "Mt. Jefferson": [
+   44,
+   62,
+   45
+  ],
+  "Mt. Baker": [
+   47,
+   70,
+   47
+  ],
+  "Glacier Peak": [
+   47,
+   63,
+   49
+  ],
+  "Mt. Olympus": [
+   52,
+   69,
+   53
+  ],
+  "South Sister": [
+   44,
+   59,
+   46
+  ],
+  "Mt. Bachelor": [
+   40,
+   52,
+   41
+  ],
+  "Mt. Shasta": [
+   28,
+   50,
+   28
+  ],
+  "Lassen Peak": [
+   26,
+   49,
+   26
+  ],
+  "Mt. Whitney": [
+   17,
+   26,
+   22
+  ],
+  "Grand Teton": [
+   42,
+   52,
+   54
+  ],
+  "Longs Peak": [
+   9,
+   12,
+   31
+  ],
+  "Pikes Peak": [
+   9,
+   13,
+   29
+  ],
+  "Mt. Blue Sky": [
+   11,
+   14,
+   30
+  ],
+  "Mt. Timpanogos": [
+   26,
+   35,
+   37
+  ],
+  "Humphreys Peak": [
+   8,
+   9,
+   16
+  ],
+  "Wheeler Peak": [
+   13,
+   16,
+   22
+  ],
+  "Mt. Washington": [
+   19,
+   27,
+   29
+  ],
+  "Mt. Mitchell": [
+   2,
+   2,
+   3
+  ]
+ }
+}
