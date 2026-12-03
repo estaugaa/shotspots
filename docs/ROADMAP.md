@@ -69,6 +69,9 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
   pipeline/fognat.py, 11 regions x ~20 airports, held-out dawns from 2025-09; a region goes live only after it also beats
   climatology and the visibility rule on >= 300 live shadow dawns (the rule can't be backtested: no free archive of
   day-ahead visibility). App hook in skyAt (fogModelAt) is inert until a region is live.
+  Dec 3 held-out (dawns from 2025-09, ~8,500 per region): the model beats climatology on Brier in 10 of 11 regions
+  (e.g. Upper Midwest 0.079 vs 0.093, Northeast 0.065 vs 0.078, Southwest 0.027 vs 0.034; AUC 0.80-0.92 vs 0.62-0.89);
+  Hawaii ties (fog on 1% of dawns). Live shadow: 3 dawns so far; no region is past the 300-dawn gate yet.
 
 ## Phase 3: one data-fitted scoring model
 - 3.1 Unified feature model (cloud by level, sun gap, rain/clearing, sun breaks, fog vs height, snow, wind; spot facts as

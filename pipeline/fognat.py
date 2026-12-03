@@ -157,6 +157,21 @@ def _write(path, obj):
     tmp.replace(path)
 
 
+def read_rows(p):
+    """A cached CSV, or None if it is missing, empty or unreadable (an empty file once failed the whole run, Dec 3)."""
+    import pandas as pd
+    if not p.exists():
+        return None
+    try:
+        d = pd.read_csv(p)
+        return d if len(d.columns) else None
+    except pd.errors.EmptyDataError:
+        return None
+    except Exception as e:
+        soft_fail(f"fognat: {p.name} unreadable", e)
+        return None
+
+
 def station_list(state):
     """Every station with a climo record (feed/climo tiles), with its state from the IEM network lists. Refreshed weekly."""
     cache = _read(DIR / "stations.json", {})
@@ -281,7 +296,13 @@ def build(state, stations, t_end):
     for reg, sts in pick(stations).items():
         for st in sts:
             p = DIR / "rows" / f"{st['id']}.csv.gz"
-            if p.exists() or st["id"] in state.get("failed", {}):
+            if st["id"] in state.get("failed", {}):
+                continue
+            if p.exists():
+                if read_rows(p) is not None:
+                    continue
+                p.unlink()                                   # an empty file from before Dec 3: no usable dawns
+                state.setdefault("failed", {})[st["id"]] = "no dawns with a label"
                 continue
             w = om_weight((d1 - START).days, 4)
             if time.time() > t_end:
@@ -308,6 +329,9 @@ def build(state, stations, t_end):
                 f = pd.concat(parts)
                 days = [START + dt.timedelta(days=i) for i in range(1, (d1 - START).days)]
                 rows = [r for r in dawn_rows(st, a[a.station == st["id"]] if "station" in a else a, f, days) if r["y"] is not None]
+                if not rows:
+                    state.setdefault("failed", {})[st["id"]] = "no dawns with a label"
+                    continue
                 p.parent.mkdir(parents=True, exist_ok=True)
                 pd.DataFrame(rows).to_csv(p, index=False, compression="gzip")
                 log.info("fognat: %s %s: %d dawns, fog %.3f", reg, st["id"], len(rows), np.mean([r["y"] for r in rows]) if rows else 0)
@@ -317,7 +341,10 @@ def build(state, stations, t_end):
                     state["om_used"] = OM_DAILY   # rate-limited: stop for today
                     return "budget"
                 soft_fail(f"fognat: build {st['id']}", e)
-                state.setdefault("failed", {})[st["id"]] = msg[:120]
+                tries = state.setdefault("tries", {})
+                tries[st["id"]] = tries.get(st["id"], 0) + 1
+                if tries[st["id"]] >= 3:                     # network trouble is retried on later runs; give up after 3
+                    state.setdefault("failed", {})[st["id"]] = msg[:120]
             _write(STATE, state)
     return None
 
@@ -328,47 +355,51 @@ def fit(state, stations, models):
     from sklearn.ensemble import HistGradientBoostingClassifier
     done = []
     for reg, sts in pick(stations).items():
-        files = [DIR / "rows" / f"{s['id']}.csv.gz" for s in sts]
-        if not sts or any(not p.exists() and s["id"] not in state.get("failed", {}) for p, s in zip(files, sts)):
-            continue
-        if reg in models and models[reg].get("v") == VERSION:
-            continue
-        D = pd.concat([pd.read_csv(p) for p in files if p.exists()], ignore_index=True) if any(p.exists() for p in files) else pd.DataFrame()
-        res = {"v": VERSION, "stations": int(D.st.nunique()) if len(D) else 0, "at": iso(utcnow())}
-        if len(D) < 500 or D.y.sum() < 30:
-            res["note"] = f"too little data ({len(D)} dawns, {int(D.y.sum()) if len(D) else 0} with fog)"
+        try:
+            files = [DIR / "rows" / f"{s['id']}.csv.gz" for s in sts]
+            if not sts or any(not p.exists() and s["id"] not in state.get("failed", {}) for p, s in zip(files, sts)):
+                continue
+            if reg in models and models[reg].get("v") == VERSION:
+                continue
+            parts = [d for d in (read_rows(p) for p in files) if d is not None]
+            D = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
+            res = {"v": VERSION, "stations": int(D.st.nunique()) if len(D) else 0, "at": iso(utcnow())}
+            if len(D) < 500 or D.y.sum() < 30:
+                res["note"] = f"too little data ({len(D)} dawns, {int(D.y.sum()) if len(D) else 0} with fog)"
+                models[reg] = res
+                done.append(reg)
+                continue
+            D["dawn_d"] = pd.to_datetime(D.dawn).dt.date
+            D["month"] = pd.to_datetime(D.dawn).dt.month
+            tr, te = D[D.dawn_d < HOLDOUT], D[D.dawn_d >= HOLDOUT]
+            if len(te) < 200 or te.y.sum() < 10 or len(tr) < 300:
+                res["note"] = f"too little data to hold out ({len(tr)} train, {len(te)} test dawns, {int(te.y.sum())} with fog)"
+                models[reg] = res
+                done.append(reg)
+                continue
+            gb = HistGradientBoostingClassifier(max_iter=300, learning_rate=0.05, max_leaf_nodes=31, l2_regularization=1.0, random_state=0)
+            gb.fit(tr[FEAT], tr.y)
+            pm = gb.predict_proba(te[FEAT])[:, 1]
+            # climatology: station-month rate from the training years, or the climo share scaled to this label on the training years
+            sm = tr.groupby(["st", "month"]).y.mean().to_dict()
+            c1 = np.array([sm.get((s, m), tr.y.mean()) for s, m in zip(te.st, te.month)])
+            k = tr.y.mean() / max(1e-6, tr.climo.mean())
+            c2 = np.clip(te.climo.fillna(tr.climo.mean()).to_numpy() * k, 0, 1)
+            b1, b2 = brier(c1, te.y), brier(c2, te.y)
+            pc = c1 if b1 <= b2 else c2
+            thr, e = best_threshold(pm, te.y)
+            res["heldout"] = {"n": int(len(te)), "fog": int(te.y.sum()), "rate": round(float(te.y.mean()), 4), "train_n": int(len(tr)),
+                              "brier_model": round(brier(pm, te.y), 4), "brier_clim": round(min(b1, b2), 4),
+                              "auc_model": round(auc(pm, te.y) or 0, 3), "auc_clim": round(auc(pc, te.y) or 0, 3),
+                              "thr": thr, "ets_model": round(e, 3), "clim_kind": "station-month rate" if b1 <= b2 else "climo share"}
+            res["model"] = HistGradientBoostingClassifier(max_iter=300, learning_rate=0.05, max_leaf_nodes=31, l2_regularization=1.0, random_state=0).fit(D[FEAT], D.y)
+            res["clim_k"] = float(D.y.mean() / max(1e-6, D.climo.mean()))
+            res["thr"] = thr
             models[reg] = res
             done.append(reg)
-            continue
-        D["dawn_d"] = pd.to_datetime(D.dawn).dt.date
-        D["month"] = pd.to_datetime(D.dawn).dt.month
-        tr, te = D[D.dawn_d < HOLDOUT], D[D.dawn_d >= HOLDOUT]
-        if len(te) < 200 or te.y.sum() < 10 or len(tr) < 300:
-            res["note"] = f"too little data to hold out ({len(tr)} train, {len(te)} test dawns, {int(te.y.sum())} with fog)"
-            models[reg] = res
-            done.append(reg)
-            continue
-        gb = HistGradientBoostingClassifier(max_iter=300, learning_rate=0.05, max_leaf_nodes=31, l2_regularization=1.0, random_state=0)
-        gb.fit(tr[FEAT], tr.y)
-        pm = gb.predict_proba(te[FEAT])[:, 1]
-        # climatology: station-month rate from the training years, or the climo share scaled to this label on the training years
-        sm = tr.groupby(["st", "month"]).y.mean().to_dict()
-        c1 = np.array([sm.get((s, m), tr.y.mean()) for s, m in zip(te.st, te.month)])
-        k = tr.y.mean() / max(1e-6, tr.climo.mean())
-        c2 = np.clip(te.climo.fillna(tr.climo.mean()).to_numpy() * k, 0, 1)
-        b1, b2 = brier(c1, te.y), brier(c2, te.y)
-        pc = c1 if b1 <= b2 else c2
-        thr, e = best_threshold(pm, te.y)
-        res["heldout"] = {"n": int(len(te)), "fog": int(te.y.sum()), "rate": round(float(te.y.mean()), 4), "train_n": int(len(tr)),
-                          "brier_model": round(brier(pm, te.y), 4), "brier_clim": round(min(b1, b2), 4),
-                          "auc_model": round(auc(pm, te.y) or 0, 3), "auc_clim": round(auc(pc, te.y) or 0, 3),
-                          "thr": thr, "ets_model": round(e, 3), "clim_kind": "station-month rate" if b1 <= b2 else "climo share"}
-        res["model"] = HistGradientBoostingClassifier(max_iter=300, learning_rate=0.05, max_leaf_nodes=31, l2_regularization=1.0, random_state=0).fit(D[FEAT], D.y)
-        res["clim_k"] = float(D.y.mean() / max(1e-6, D.climo.mean()))
-        res["thr"] = thr
-        models[reg] = res
-        done.append(reg)
-        log.info("fognat fit %s: %s", reg, res["heldout"])
+            log.info("fognat fit %s: %s", reg, res["heldout"])
+        except Exception as e:   # one region's failure must not stop the others or the nightly file
+            soft_fail(f"fognat: fit {reg}", e)
     return done
 
 
@@ -381,7 +412,9 @@ def predict(stations, models):
     sts = [s for s in stations if s["region"] in fitted]
     if not sts:
         return None
-    L = pd.read_csv(LOG) if LOG.exists() else pd.DataFrame(columns=["st", "region", "dawn", "p", "clim", "rule", "y"])
+    L = read_rows(LOG)
+    if L is None:
+        L = pd.DataFrame(columns=["st", "region", "dawn", "p", "clim", "rule", "y"])
     new = []
     for i in range(0, len(sts), 100):
         ch = sts[i:i + 100]
@@ -458,6 +491,9 @@ def run(budget_min=300):
     state = _read(STATE, {})
     if state.get("v") != VERSION:
         state = {"v": VERSION}
+    if not state.get("fix1"):   # Dec 3: network errors used to mark a station failed for good; let them retry
+        state["failed"] = {k: v for k, v in state.get("failed", {}).items() if v in ("no data", "no dawns with a label")}
+        state["fix1"] = True
     stations = station_list(state)
     if not stations:
         return "no stations (feed/climo missing?)"
@@ -465,7 +501,11 @@ def run(budget_min=300):
     L, new = None, []
     # tonight's predictions first (eastern dawns are ~9 h after the 03 UTC start), then training data and fits
     if 1 <= utcnow().hour <= 9 and state.get("predicted") != utcnow().date().isoformat():
-        res = predict(stations, models)
+        try:
+            res = predict(stations, models)
+        except Exception as e:
+            soft_fail("fognat: predict", e)
+            res = None
         if res:
             L, new = res
             state["predicted"] = utcnow().date().isoformat()
@@ -476,7 +516,7 @@ def run(budget_min=300):
         MODELS.write_bytes(pickle.dumps(models))
     out = {"gen": iso(utcnow()), "v": VERSION, "regions": {}, "stations": {}}
     if L is None and LOG.exists():
-        L = pd.read_csv(LOG)
+        L = read_rows(LOG)
     picked = pick(stations)
     for reg in REGIONS:
         m = models.get(reg, {})
