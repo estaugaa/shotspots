@@ -1,4 +1,4 @@
-"""Weekly one-page review (roadmap 5.4): Eric's only review. Mondays at the end of the weekly job (or job.yml job=review),
+"""Weekly one-page review (roadmap 5.4): Eric's only review. Started by tools/scheduler.py every 7 days (job.yml job=review),
 writes feed/review.json, shown in the app under Settings > Weekly review (app/review.js).
 
 One line per truth source with this week's number next to last week's (data/review_hist.jsonl keeps the numbers),

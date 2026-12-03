@@ -94,7 +94,6 @@ def job_weekly():
     run_module("darksky", viirs.run, "MODELED", "VIIRS Black Marble sky brightness")
     run_module("darkgrid", viirs.national, "MODELED", "VIIRS national sky-brightness grid (annual)")
     run_module("originality", flickr.run, "MEASURED", "Flickr geotagged photos")
-    job_review()   # last: the week's one-page review for Eric
 
 
 def job_review():

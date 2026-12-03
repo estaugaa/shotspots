@@ -22,8 +22,9 @@ JOBS = [
     ("starter clean", 14, ("status", "seedclean"), ["job.yml", "-f", "job=seedclean"]),
     ("night cloud calibration", 17, ("status", "nightcal"), ["job.yml", "-f", "job=nightcal"]),   # monthly: night clear-sky curve vs airports (roadmap 3.3)
     ("weekly tuner", 15, ("status", "tuner"), ["job.yml", "-f", "job=tuner"]),   # sky weights vs webcam/photo truth, held out by day (shadow)   # current rules on the starter tiles (control towers, borrowed fame); newly seeded states too
+    ("weekly review", 16, ("status", "review"), ["job.yml", "-f", "job=review"]),   # Eric's one-page review (pipeline/review.py), after the tuner
 ]
-EVERY_DAYS = {"night cloud calibration": 30, "commons photos": 30, "starter clean": 30, "weekly tuner": 7}   # jobs not run daily: due again this many days after their last run
+EVERY_DAYS = {"night cloud calibration": 30, "commons photos": 30, "starter clean": 30, "weekly tuner": 7, "weekly review": 7}   # jobs not run daily: due again this many days after their last run
 def last_run(kind, ref):
     try:
         if kind == "history":

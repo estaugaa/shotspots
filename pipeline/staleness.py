@@ -25,7 +25,7 @@ EXPECT = {
     "verify_positions": (33 * D, M),
     # started by tools/scheduler.py when due
     **{k: (36 * H, None) for k in ["skill", "fogprob", "fcsnap_eve", "datasquash", "photoweather", "imagerate", "deeproutes"]},
-    "climonat": (8 * D + 12 * H, None), "tuner": (8 * D + 12 * H, None), "commonsphotos": (33 * D, None), "seedclean": (33 * D, None),
+    "climonat": (8 * D + 12 * H, None), "tuner": (8 * D + 12 * H, None), "review": (8 * D + 12 * H, None), "commonsphotos": (33 * D, None), "seedclean": (33 * D, None),
 }
 SOFT_RUNS = 3   # the same skipped error on this many runs in a row is flagged
 
