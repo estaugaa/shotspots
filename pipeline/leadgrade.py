@@ -208,6 +208,11 @@ def grade(days=60, now=None):
             c = s["cam"]
             g["rho_grey"] = spearman([x[0] for x in c], [x[1] for x in c]); g["rho_warm"] = spearman([x[0] for x in c], [x[2] for x in c])
         out["grades"][key] = g
+    try:
+        from . import ensemble
+        out["ens"] = ensemble.grade(cam, since, now)
+    except Exception as e:
+        soft_fail("leadgrade: ensemble grading", e)
     for (reg, lead), ev in sorted(paired.items()):
         t = choose(ev)
         out["tests"][f"{reg}|{lead}"] = t
@@ -263,7 +268,15 @@ def choose(ev, base="best_match", boots=1000, seed=1):
 
 
 def run():
-    n_pts, n_rows = capture()
+    pts = points()
+    n_pts, n_rows = capture(pts)
+    ens = ""
+    try:
+        from . import ensemble
+        nc, ne = ensemble.capture({k[2:]: v for k, v in pts.items() if k.startswith("c:")})
+        ens = f"; ensemble: {ne} camera windows from {nc} cameras"
+    except Exception as e:
+        soft_fail("leadgrade: ensemble capture", e)
     out = grade()
     log.info("leadgrade: %d points, %d forecasts saved", n_pts, n_rows)
     g = out["grades"]
@@ -274,4 +287,5 @@ def run():
     pk = ", ".join(f"{k}: {v}" for k, v in out["pick"].items()) or "none (default model everywhere)"
     on = [k for k, c in out["cal"].items() if c.get("on")]
     return (f"{n_pts} points, {n_rows} forecasts saved; graded: {'; '.join(parts) or 'nothing over yet'}; picks: {pk}; "
-            f"calibration on: {', '.join(on) if on else 'none'} of {len(out['cal'])}")
+            f"calibration on: {', '.join(on) if on else 'none'} of {len(out['cal'])}{ens}"
+            + (f"; ensemble colour graded n={out['ens']['all']['n']}, use={out['ens']['use']}" if out.get("ens") else ""))
