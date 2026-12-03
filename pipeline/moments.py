@@ -202,9 +202,12 @@ def run():
             moments.append({"kind": "align", "t": iso(when), "spot": e["spot"], "title": f"{body} {'rises' if e['ev'] == 'rise' else 'sets'} behind {e['peak']}",
                             "detail": f"from {e['spot_name']}: {e['peak']} {e['km']} km away at {e['peak_az']} deg, {e['angle']} deg up; the {e['body']} crosses the skyline at {e['az']} deg",
                             "chance": ch, "station": st, "grade": "airport low cloud at sunrise/sunset (" + ("morning" if morning else "evening") + ")", "ev": "r" if morning else "s"})
-        # aurora: forecast Kp in darkness at the tile centre
+        # aurora: forecast Kp in darkness at the tile centre, only where a researched spot has a low northern horizon
+        # (<= 3 deg from 330 to 30 deg), and kept only if the cloud forecast for that hour is under 70% (cloud_check, below)
         need = kp_need(clat, clon)
-        if need <= 9:
+        north = sorted(((photos.get(i) or [0])[0], i) for i, c in cards.items() if c.get("hz") and i in seeds
+                       and max(c["hz"][a % 360] for a in range(330, 391)) <= 30)
+        if need <= 9 and north:
             nights = {}
             for m, v, kind in kp:
                 if kind == "observed" or m * 60 < t0: continue
@@ -214,9 +217,13 @@ def run():
                     if v > nights.get(day, (0, 0))[0]: nights[day] = (v, m)
             for day, (v, m) in nights.items():
                 when = dt.datetime.fromtimestamp(m * 60, dt.timezone.utc); ch, st = clear_chance(climo, clat, clon, when, "s")
-                moments.append({"kind": "aurora", "t": iso(when), "spot": None, "title": f"Aurora possible low in the north (Kp {v:g} forecast)",
-                                "detail": f"this area needs about Kp {need:g} for aurora on camera low on the northern horizon", "kp": v, "need": need,
-                                "chance": ch, "station": st, "grade": "SWPC observed Kp and the airport's evening low cloud", "ev": "s"})
+                i = int((m * 60 - t0) // STEP); ma, _ = ephem.altaz(G["moon"][0][i], G["moon"][1][i], G["gast"][i], clat, clon)
+                bright = float(G["illum"][i]) >= 0.6 and float(ma) > 5
+                sid = north[-1][1]; sp = seeds[sid]
+                moments.append({"kind": "aurora", "t": iso(when), "spot": sid, "title": f"Aurora possible low in the north (Kp {v:g} forecast)",
+                                "detail": f"from {sp['name']} (open to the north): this area needs about Kp {need:g} for aurora on camera low on the northern horizon"
+                                          + ("; a bright moon is up" if bright else ""), "kp": v, "need": need, "lat": sp["lat"], "lon": sp["lon"],
+                                "chance": ch, "station": st, "grade": "SWPC observed Kp, and the evening and next-morning airport low cloud", "ev": "n", "_cc": True})
         # meteor showers: peak night in the window
         for name, mo, d, zhr in SHOWERS:
             for yr in (now.year, now.year + 1):
@@ -226,7 +233,7 @@ def run():
                     ch, st = clear_chance(climo, clat, clon, pk, "s")
                     moments.append({"kind": "meteors", "t": iso(pk), "spot": None, "title": f"{name} meteor shower peak (up to ~{zhr}/h in a dark sky)",
                                     "detail": f"moon {il}% lit" + ("; moonlight washes out the fainter ones" if il >= 50 else ""), "chance": ch, "station": st,
-                                    "grade": "the airport's evening low cloud (proxy for the night)", "ev": "s"})
+                                    "grade": "the evening and next-morning airport low cloud (proxy for the night)", "ev": "n"})
         # Milky Way core: best night of the week at the tile centre
         ca, _ = ephem.altaz(*G["mwcore"][:2], G["gast"], clat, clon)
         ma, _ = ephem.altaz(*G["moon"][:2], G["gast"], clat, clon, G["moon"][2])
@@ -241,14 +248,15 @@ def run():
                 ch, st = clear_chance(climo, clat, clon, when, "s")
                 moments.append({"kind": "milkyway", "t": iso(when), "spot": None, "title": f"Milky Way core: {bestd[1]:.1f} h of dark sky with the core up",
                                 "detail": "core 10 deg or more above the horizon, sun below -18 deg, no bright moon", "chance": ch, "station": st,
-                                "grade": "the airport's evening low cloud (proxy for the night)", "ev": "s"})
+                                "grade": "the evening and next-morning airport low cloud (proxy for the night)", "ev": "n"})
         for m in moments:
             lead = (dt.datetime.fromisoformat(m["t"].replace("Z", "+00:00")) - now).total_seconds() / 3600
             m["conf"] = conf_for(lead, m["kind"])
         moments.sort(key=lambda m: m["t"])
-        if moments:
-            tiles[k] = moments
-            archive_rows += [dict(m, tile=k, made=iso(now)) for m in moments]
+        if moments: tiles[k] = moments
+    cloud_check(tiles)
+    tiles = {k: v for k, v in tiles.items() if v}
+    archive_rows = [dict(m, tile=k, made=iso(now)) for k, ms in tiles.items() for m in ms]
     for f in glob.glob(str(OD / "*_*.json")):
         if os.path.basename(f)[:-5] not in tiles: os.remove(f)
     for k, ms in tiles.items(): write_json(f"moments/{k}.json", {"gen": iso(now), "moments": ms})
@@ -261,6 +269,40 @@ def run():
     return f"{sum(by.values())} moments in {len(tiles)} tiles ({', '.join(f'{k} {v}' for k, v in sorted(by.items()))}); graded: {g}"
 
 
+CLOUD_MAX = 70   # % total cloud forecast at the hour: above it an aurora call is dropped
+
+
+def cloud_check(tiles):
+    """Drop aurora calls whose hour has >= CLOUD_MAX % cloud in the Open-Meteo forecast (best match), in batches of 50. If the
+    forecast can't be read, aurora calls are dropped too: without it they called aurora under cloud (0 of 354 graded seen-able, Dec 3)."""
+    import requests, time
+    want = [(k, m) for k, ms in tiles.items() for m in ms if m.pop("_cc", False)]
+    if not want: return
+    cc = {}
+    for i in range(0, len(want), 50):
+        chunk = want[i:i + 50]
+        p = {"latitude": ",".join(f"{m['lat']:.3f}" for _, m in chunk), "longitude": ",".join(f"{m['lon']:.3f}" for _, m in chunk),
+             "hourly": "cloud_cover", "forecast_days": 4, "timezone": "UTC"}
+        try:
+            r = requests.get("https://api.open-meteo.com/v1/forecast", params=p, timeout=60); r.raise_for_status(); j = r.json()
+            for (k, m), loc in zip(chunk, j if isinstance(j, list) else [j]):
+                h = loc.get("hourly") or {}; hr = m["t"][:13]
+                for t, c in zip(h.get("time", []), h.get("cloud_cover", [])):
+                    if t[:13] == hr and c is not None: cc[id(m)] = c
+        except Exception as e:
+            soft_fail("moments: cloud forecast for aurora", e)
+        time.sleep(1)
+    for k in tiles:
+        keep = []
+        for m in tiles[k]:
+            if m["kind"] == "aurora":
+                c = cc.get(id(m))
+                if c is None or c >= CLOUD_MAX: continue
+                m["cloud"] = c; m["detail"] += f"; {c}% cloud forecast then"
+            keep.append(m)
+        tiles[k] = keep
+
+
 def _skill_rows(since):
     rows = {}
     for r in archive.read("skill", since=since):
@@ -269,8 +311,61 @@ def _skill_rows(since):
     return rows
 
 
+SHOW_MIN_GRADED, SHOW_MIN_HIT = 15, 50   # a kind is shown in the app once this many are graded and at least this % were seen
+GRADE_KM = {"align": 60}                 # nearest airport: sun/moon alignments need the local sky; night moments take 100 km
+GRADE_KM_NIGHT = 100
+
+
+def night_obs(days_back=3):
+    """Alaska's airport reports (IEM ASOS, AK_ASOS network) for the last few days -> data/moments/night_obs.json
+    {station: [lat, lon, {unix hour: low cloud %}]}, kept 60 days. The nationwide cloud archive (skill.py) is lower-48 and
+    sunrise/sunset only, and every aurora call graded so far was in Alaska (Dec 3: 354 calls, nearest report 1,400+ km)."""
+    import csv, io, requests
+    from .skill import _layers
+    p = DATA / "moments" / "night_obs.json"; keep = read_json(p, {}) or {}
+    now = utcnow(); sts = now - dt.timedelta(days=days_back)
+    q = {"network": "AK_ASOS", "data": "skyc1,skyc2,skyc3,skyc4,skyl1,skyl2,skyl3,skyl4", "tz": "Etc/UTC", "format": "onlycomma", "latlon": "yes",
+         "missing": "M", "report_type": "3", "sts": sts.strftime("%Y-%m-%dT%H:%MZ"), "ets": now.strftime("%Y-%m-%dT%H:%MZ")}
+    try:
+        r = requests.get("https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py", params=q, timeout=180,
+                         headers={"User-Agent": "ShotSpots/1.0 (github.com/estaugaa/shotspots)"}); r.raise_for_status()
+        for row in csv.DictReader(io.StringIO(r.text)):
+            L = _layers(row)
+            if L is None: continue
+            t = dt.datetime.strptime(row["valid"], "%Y-%m-%d %H:%M").replace(tzinfo=dt.timezone.utc)
+            st = keep.setdefault(row["station"], [round(float(row["lat"]), 3), round(float(row["lon"]), 3), {}])
+            st[2][str(int(t.timestamp() // 3600))] = L[0]
+    except Exception as e:
+        soft_fail("moments: Alaska airport reports", e)
+    cut = int((now - dt.timedelta(days=60)).timestamp() // 3600)
+    for v in keep.values(): v[2] = {h: c for h, c in v[2].items() if int(h) >= cut}
+    p.parent.mkdir(parents=True, exist_ok=True); p.write_text(json.dumps(keep, separators=(",", ":")))
+    return keep
+
+
+def _obs_low_at(obs, t, lat, lon, maxkm=100):
+    """Mean low cloud within 90 min of t at the nearest station (within maxkm) that reported then; None if none."""
+    h0 = int(t.timestamp() // 3600); best = None
+    for la, lo, hrs in obs.values():
+        d = km(lat, lon, la, lo)
+        if d > maxkm or (best and d >= best[0]): continue
+        v = [hrs[str(h)] for h in (h0 - 1, h0, h0 + 1) if str(h) in hrs]
+        if v: best = (d, sum(v) / len(v))
+    return best[1] if best else None
+
+
+def _nearest_low(sky, date, kind, lat, lon, maxkm):
+    c = [(km(lat, lon, a, b), low) for a, b, low in sky.get((date, kind), []) if low is not None]
+    c = [x for x in c if x[0] <= maxkm]
+    return min(c)[1] if c else None
+
+
 def grade(days=45):
-    """Grade archived moments that are 1-45 days past (each once, the latest prediction made for it)."""
+    """Grade archived moments that are 1-45 days past (each once, the latest prediction made for it).
+    Times are local solar (UTC + longitude/15): a sunrise or sunset moment is checked against that day's report at the
+    nearest airport; a night moment (ev 'n') against the evening before and the morning after (seen if their mean low
+    cloud is under 50%); aurora also needs SWPC's observed Kp >= the area's need within 6 h. Per kind: predicted, graded,
+    hit %, mean forecast chance, why the rest weren't graded, and show (>= SHOW_MIN_GRADED graded, >= SHOW_MIN_HIT % seen)."""
     now = utcnow(); since = (now - dt.timedelta(days=days)).strftime("%Y-%m")
     recs = archive.read_jsonl("moments", since=since)
     last = {}
@@ -279,30 +374,44 @@ def grade(days=45):
         if key not in last or r["made"] > last[key]["made"]: last[key] = r
     sky = _skill_rows((now - dt.timedelta(days=days + 1)).strftime("%Y-%m"))
     kps = {int(k): v for k, v in (read_json(DATA / "moments" / "kp.json", {}) or {}).items()}
+    try: nobs = night_obs()
+    except Exception as e: soft_fail("moments: night reports", e); nobs = {}
     out = {}
     for r in last.values():
         t = dt.datetime.fromisoformat(r["t"].replace("Z", "+00:00"))
         if not (now - dt.timedelta(days=days) <= t <= now - dt.timedelta(hours=12)): continue
-        o = out.setdefault(r["kind"], {"n": 0, "graded": 0, "seen": 0, "chance_sum": 0, "chance_n": 0})
+        o = out.setdefault(r["kind"], {"n": 0, "graded": 0, "seen": 0, "chance_sum": 0, "chance_n": 0, "why": {}})
         o["n"] += 1
         la, lo = map(int, r["tile"].split("_"))
-        lat, lon = (r.get("lat"), r.get("lon")) if r.get("lat") else (la + 0.5, lo + 0.5)
-        local = t - dt.timedelta(hours=8 if lon < -110 else 6)
-        date = (local if r.get("ev") == "r" else local - dt.timedelta(hours=6)).strftime("%Y-%m-%d")   # a night moment after midnight: the evening before
-        cand = [(km(lat, lon, a, b), low) for a, b, low in sky.get((date, "sunrise" if r.get("ev") == "r" else "sunset"), []) if low is not None]
-        cand = [c for c in cand if c[0] <= 60]
-        if not cand: continue
-        low = min(cand)[1]; clear = low < 50
+        lat, lon = (r["lat"], r["lon"]) if r.get("lat") is not None else (la + 0.5, lo + 0.5)
+        local = t + dt.timedelta(hours=lon / 15)
+        if r.get("ev") == "n" or r["kind"] in ("aurora", "meteors", "milkyway"):   # night (older records said "s")
+            ev = _nearest_low(sky, (local - dt.timedelta(hours=12)).strftime("%Y-%m-%d"), "sunset", lat, lon, GRADE_KM_NIGHT)
+            mo = _nearest_low(sky, (local + dt.timedelta(hours=12)).strftime("%Y-%m-%d"), "sunrise", lat, lon, GRADE_KM_NIGHT)
+            lows = [x for x in (ev, mo) if x is not None]
+            at = _obs_low_at(nobs, t, lat, lon)
+            if at is not None: lows = [at]   # a report at the moment's own hour beats the evening/morning proxy
+        else:
+            x = _nearest_low(sky, local.strftime("%Y-%m-%d"), "sunrise" if r.get("ev") == "r" else "sunset", lat, lon, GRADE_KM.get(r["kind"], GRADE_KM_NIGHT))
+            lows = [x] if x is not None else []
+        if not lows: o["why"]["no airport report near"] = o["why"].get("no airport report near", 0) + 1; continue
+        clear = sum(lows) / len(lows) < 50
         if r["kind"] == "aurora":
             m0 = int(t.timestamp() // 60); obs = [v for m, v in kps.items() if abs(m - m0) <= 360]
-            if not obs: continue
-            hit = clear and max(obs) >= r.get("need", 9)
+            if not obs: o["why"]["no observed Kp"] = o["why"].get("no observed Kp", 0) + 1; continue
+            kp_ok = max(obs) >= r.get("need", 9)
+            hit = clear and kp_ok
+            if not hit: o["why"]["miss: cloud" if not clear else "miss: Kp fell short"] = o["why"].get("miss: cloud" if not clear else "miss: Kp fell short", 0) + 1
         else:
             hit = clear
+            if not hit: o["why"]["miss: cloud"] = o["why"].get("miss: cloud", 0) + 1
         o["graded"] += 1; o["seen"] += 1 if hit else 0
         if r.get("chance") is not None: o["chance_sum"] += r["chance"]; o["chance_n"] += 1
-    res = {k: {"predicted": v["n"], "graded": v["graded"], "hit_pct": round(v["seen"] / v["graded"] * 100) if v["graded"] else None,
-               "mean_chance": round(v["chance_sum"] / v["chance_n"]) if v["chance_n"] else None} for k, v in out.items()}
-    write_json("moments/grades.json", {"gen": iso(now), "days": days, "kinds": res,
-                                       "note": "hit = the sky was clear at the nearest airport (low cloud under 50%) at that sunrise/sunset, or the evening's for night moments; aurora also needs SWPC's observed Kp at or above the area's need. MEASURED against MODELED."})
-    return ", ".join(f"{k} {v['graded']}/{v['predicted']}" for k, v in sorted(res.items())) or "nothing past yet"
+    res = {}
+    for k, v in out.items():
+        hp = round(v["seen"] / v["graded"] * 100) if v["graded"] else None
+        res[k] = {"predicted": v["n"], "graded": v["graded"], "hit_pct": hp, "mean_chance": round(v["chance_sum"] / v["chance_n"]) if v["chance_n"] else None,
+                  "why": v["why"], "show": bool(v["graded"] >= SHOW_MIN_GRADED and hp is not None and hp >= SHOW_MIN_HIT)}
+    write_json("moments/grades.json", {"gen": iso(now), "days": days, "kinds": res, "show_rule": f"shown once {SHOW_MIN_GRADED}+ are graded and {SHOW_MIN_HIT}%+ were seen",
+                                       "note": "seen = low cloud under 50% at the nearest airport at that sunrise/sunset (alignments, 60 km), or for night moments the report at that hour where there is one (Alaska) and otherwise the mean of the evening before and morning after (100 km); aurora also needs SWPC's observed Kp at or above the area's need. Geometry is not graded: a clear sky is counted as seen. MEASURED against MODELED."})
+    return ", ".join(f"{k} {v['hit_pct']}% of {v['graded']}/{v['predicted']}{' shown' if v['show'] else ''}" for k, v in sorted(res.items())) or "nothing past yet"
