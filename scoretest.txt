@@ -1,0 +1,18 @@
+10 requests had no fixture (404):
+  SITE/feed/leadgrade.json
+  SITE/feed/light/index.json
+  SITE/feed/moments/grades.json
+  SITE/feed/moments/index.json
+  https://ensemble-api.open-meteo.com/v1/ensemble?latitude=36.00,35.77,35.41,35.77,35.42&longitude=-112.12,-111.52,-110.62,-112.72,-113.62&hourly=cloud_cover_low,cloud_cover_mid,cloud_cover_high&models=ecmwf_ifs025&forecast_days=4&timeformat=unixtime&timezone=GMT
+  https://ensemble-api.open-meteo.com/v1/ensemble?latitude=37.74,37.51,37.14,37.51,37.15&longitude=-119.59,-118.98,-118.07,-120.20,-121.11&hourly=cloud_cover_low,cloud_cover_mid,cloud_cover_high&models=ecmwf_ifs025&forecast_days=4&timeformat=unixtime&timezone=GMT
+  https://ensemble-api.open-meteo.com/v1/ensemble?latitude=45.58,45.31,44.90,45.32,44.91&longitude=-122.35,-121.69,-120.70,-123.02,-124.01&hourly=cloud_cover_low,cloud_cover_mid,cloud_cover_high&models=ecmwf_ifs025&forecast_days=4&timeformat=unixtime&timezone=GMT
+  https://shotspots-forms.shotspots-eric.workers.dev/om?u=https%3A%2F%2Fensemble-api.open-meteo.com%2Fv1%2Fensemble%3Flatitude%3D36.00%2C35.77%2C35.41%2C35.77%2C35.42%26longitude%3D-112.12%2C-111.52%2C-110.62%2C-112.72%2C-113.62%26hourly%3Dcloud_cover_low%2Ccloud_cover_mid%2Ccloud_cover_high%26models%3Decmwf_ifs025%26forecast_days%3D4%26timeformat%3Dunixtime%26timezone%3DGMT
+  https://shotspots-forms.shotspots-eric.workers.dev/om?u=https%3A%2F%2Fensemble-api.open-meteo.com%2Fv1%2Fensemble%3Flatitude%3D37.74%2C37.51%2C37.14%2C37.51%2C37.15%26longitude%3D-119.59%2C-118.98%2C-118.07%2C-120.20%2C-121.11%26hourly%3Dcloud_cover_low%2Ccloud_cover_mid%2Ccloud_cover_high%26models%3Decmwf_ifs025%26forecast_days%3D4%26timeformat%3Dunixtime%26timezone%3DGMT
+  https://shotspots-forms.shotspots-eric.workers.dev/om?u=https%3A%2F%2Fensemble-api.open-meteo.com%2Fv1%2Fensemble%3Flatitude%3D45.58%2C45.31%2C44.90%2C45.32%2C44.91%26longitude%3D-122.35%2C-121.69%2C-120.70%2C-123.02%2C-124.01%26hourly%3Dcloud_cover_low%2Ccloud_cover_mid%2Ccloud_cover_high%26models%3Decmwf_ifs025%26forecast_days%3D4%26timeformat%3Dunixtime%26timezone%3DGMT
+PASS Washougal sunrise | 44 Multnomah Falls; 35 Tsuru Island Japanese Garden (Main City Park, Gresham); 35 Willamette Falls overlook (Hwy 99E, Oregon City)
+PASS Washougal sunset | 42 Hathaway & Schmid Family Parks (Washougal River bend); 41 Willamette Falls overlook (Hwy 99E, Oregon City); 40 Devil's Peak Lookout
+PASS Washougal night | 61 Grant Street Pier (Vancouver Waterfront); 60 Fort Vancouver (reconstructed stockade); 61 Sunrise behind Mt. Hood from Grant Street Pier
+PASS Washougal wildlife morning | 93 Ridgefield National Wildlife Refuge; 67 Oaks Bottom Wildlife Refuge; 67 Salmon Creek Greenway Trail
+PASS Grand Canyon sunrise | 99 Mather Point; 83 Hopi Point; 83 Powell Point
+PASS Yosemite sunset | 70 Tunnel View; 52 Mirror Lake; 50 El Capitan
+6/6 match. If the change is intended: run scoretest.yml with mode=update (or on a branch, push a commit whose message contains [scoretest:update]).
