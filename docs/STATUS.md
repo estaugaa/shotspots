@@ -1,6 +1,7 @@
 # Status (update at the end of every work session)
 
 ## Running
+- 2026-12-01 Night cloud calibration (job.yml job=nightcal; scheduler monthly): measured clear-night curve from ~88 airports; feed/nightcal.json says whether it beat the old rule held-out (live) and the app uses it only then. First run builds ~88 stations (~45 Open-Meteo calls each).
 - 2026-11-30 Map (app/mapmoments.js, roadmap 6.3): lower-48 low cloud now from the GOES-18/19 grid (tops below 4 km, measured, hidden when the scan is over 90 min old) and the week's moments as markers with day, time and confidence (modeled).
 - 2026-11-30 Satellite nowcast (with every GOES run): goes_grid.json now has high cloud (h9), motion vectors (mv) and the airport grade (skill by lead; advect flag). data/nowcast/ keeps 4 h of grids and the running score. The app moves the grid only once advect turns true (needs >= 2,000 reports per lead, ~1-2 days).
 - 2026-11-30 Calibration that switches itself (ROADMAP 5.2): job=leadgrade also fits low/mid cloud calibration per model, region and lead day, held out by day, and marks each on/off nightly (feed/leadgrade.json `cal`). The app applies mid cloud where on; nothing is on yet (needs 200+ held-out pairs). The low-cloud gate (MAE vs squared error) is still Eric's call; set GATE in pipeline/leadgrade.py once decided.

@@ -10,6 +10,7 @@
    Checked with tools/momprobe.py (markers, grid, legend at 4 places). */
 "use strict";
 const MOM_ICON = { rainbow: "🌈", fogabove: "🌫️", snow: "❄️", moon: "🌙", aurora: "🌌" };
+const MAP_SKIP = new Set(["aurora"]);
 let SATGRID = { obs: null, url: null }, SATGRID_LAYER = null, MOM_LAYER = null;
 function satGridUrl(g) {
   if (SATGRID.obs === g.obs) return SATGRID.url;
@@ -38,7 +39,8 @@ function mapMoments() {
   if (MOM_LAYER) { MOM_LAYER.remove(); MOM_LAYER = null; }
   if (typeof weekMoments !== "function") return "";
   const { list, pending } = weekMoments(allWindows(LOC, PLAN_HOURS)), by = new Map();
-  for (const m of list) { if (!by.has(m.x.s.id)) by.set(m.x.s.id, []); by.get(m.x.s.id).push(m); }
+  // no aurora markers until aurora moments verify (0 of 354 graded aurora moments came true, Dec 3; being fixed)
+  for (const m of list) { if (MAP_SKIP.has(m.kind)) continue; if (!by.has(m.x.s.id)) by.set(m.x.s.id, []); by.get(m.x.s.id).push(m); }
   MOM_LAYER = L.layerGroup().addTo(MAP);
   for (const [id, ms] of by) { const s = ms[0].x.s;
     const icons = [...new Set(ms.map(m => MOM_ICON[m.kind] || "★"))].join("");
@@ -46,8 +48,9 @@ function mapMoments() {
     L.marker([s.lat, s.lon], { icon: L.divIcon({ className: "mommark", html: `<span>${icons}</span>`, iconSize: null, iconAnchor: [-6, 22] }), keyboard: false, zIndexOffset: 500 })
       .addTo(MOM_LAYER).bindTooltip(`<b>${esc(s.name)}</b><br>${tip}`).on("click", () => openSpot(id));
   }
-  if (!list.length) return pending ? "<br>Moments this week: still checking…" : "";
-  return `<br>${MOM_ICON.rainbow}${MOM_ICON.snow}… moments this week (${list.length}): tap for the spot <span class="prov p-modeled">modeled</span>`;
+  const shown = [...by.values()].reduce((a, x) => a + x.length, 0);
+  if (!shown) return pending ? "<br>Moments this week: still checking…" : "";
+  return `<br>${MOM_ICON.rainbow}${MOM_ICON.snow}… moments this week (${shown}): tap for the spot <span class="prov p-modeled">modeled</span>`;
 }
 const _renderMapMom = renderMap;
 renderMap = function () {
