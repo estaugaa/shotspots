@@ -1,6 +1,7 @@
 # Status (update at the end of every work session)
 
 ## Running
+- 2026-12-03 Fog model job (fognat) failed Dec 2-3: a station with no labelled dawns (PAGB, Alaska) had left an empty rows file and the fit crashed on it, so fognat.json wasn't rewritten. Fixed on claude/fognat-fix: empty files are skipped and removed, each region fits on its own (one failure no longer stops the rest), network errors retry up to 3 runs. Replayed on the data branch's files: all 11 regions fit.
 - 2026-12-01 Night cloud calibration (job.yml job=nightcal; scheduler monthly): measured clear-night curve from ~88 airports; feed/nightcal.json says whether it beat the old rule held-out (live) and the app uses it only then. First run builds ~88 stations (~45 Open-Meteo calls each).
 - 2026-11-30 Satellite nowcast (with every GOES run): goes_grid.json now has high cloud (h9), motion vectors (mv) and the airport grade (skill by lead; advect flag). data/nowcast/ keeps 4 h of grids and the running score. The app moves the grid only once advect turns true (needs >= 2,000 reports per lead, ~1-2 days).
 - 2026-11-30 Calibration that switches itself (ROADMAP 5.2): job=leadgrade also fits low/mid cloud calibration per model, region and lead day, held out by day, and marks each on/off nightly (feed/leadgrade.json `cal`). The app applies mid cloud where on; nothing is on yet (needs 200+ held-out pairs). The low-cloud gate (MAE vs squared error) is still Eric's call; set GATE in pipeline/leadgrade.py once decided.
