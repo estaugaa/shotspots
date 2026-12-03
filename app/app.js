@@ -1054,9 +1054,15 @@ function setLoc(l, quiet) {
 }
 function updLoc() { $("#locName").textContent = LOC.label + (LOC.src === "gps" ? "" : ""); $(".pin").classList.toggle("est", LOC.src !== "gps"); }
 function gps(timeout) {
+  // a fix that arrives after you picked a place yourself is dropped: a slow phone GPS (up to 10 s at start) used to
+  // put Washougal back after a search for Santa Monica (Dec 3). Tapping "use my location" starts a new lookup.
+  const asked = Date.now();
   return new Promise(res => { if (!navigator.geolocation) return res(false);
     navigator.geolocation.getCurrentPosition(async p => { const l = { lat: p.coords.latitude, lon: p.coords.longitude, label: "Here", src: "gps" };
-      l.label = await revName(l) || "Current location"; setLoc(l, true); res(true); }, e => { gps.err = e && e.code; res(false); }, { enableHighAccuracy: false, timeout: timeout || 10000, maximumAge: 5 * 60000 }); });
+      if (LOC && LOC.src !== "gps" && (LOC.at || 0) > asked) return res(false);
+      l.label = await revName(l) || "Current location";
+      if (LOC && LOC.src !== "gps" && (LOC.at || 0) > asked) return res(false);   // picked while the place name was looked up
+      setLoc(l, true); res(true); }, e => { gps.err = e && e.code; res(false); }, { enableHighAccuracy: false, timeout: timeout || 10000, maximumAge: 5 * 60000 }); });
 }
 async function revName(l) {
   if (km(l, HOME) < 1.5) return "Home"; const pr = PRESETS.map(p => ({ n: p[0], d: km(l, { lat: p[1], lon: p[2] }) })).sort((a, b) => a.d - b.d)[0];
