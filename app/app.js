@@ -344,7 +344,12 @@ function hzBlock(p, w) {
   // Within 3 h of the event, blend in the latest GOES scan along the same path (western US only)
   const g = typeof fd === "function" && fd("goes_grid"), lead = (w.peak - Date.now()) / 36e5; let sat = null;
   if (g && g.d9 && lead > -0.5 && lead < 3 && Date.now() - new Date(g.obs) < 50 * 60000) {
-    const cell = q => { const x = Math.floor((q.lon - g.w) / g.d), y = Math.floor((g.n - q.lat) / g.d); return x < 0 || y < 0 || x >= g.nx || y >= g.ny ? null : +g.d9[y * g.nx + x] * 10 + 5; };
+    // 0-3 h nowcast (pipeline/nowcast.py): once moving the grid along its measured cloud motion has beaten leaving it
+    // still (graded against airport reports), look upstream by the time from the scan to the event
+    const lh = (w.peak - new Date(g.obs)) / 36e5, mvOn = g.advect && g.mv && lh > 0;
+    const cell = q => { let x = (q.lon - g.w) / g.d, y = (g.n - q.lat) / g.d;
+      if (mvOn) { const b = g.mv_block || 16, r = g.mv[Math.floor(y / b)], v = r && r[Math.floor(x / b)]; if (v) { x -= v[0] * lh; y -= v[1] * lh; } }
+      x = Math.floor(x); y = Math.floor(y); return x < 0 || y < 0 || x >= g.nx || y >= g.ny ? null : +g.d9[y * g.nx + x] * 10 + 5; };
     const v = HZ_KM.map(k => cell(dest(best, best.az, k))); if (v.every(x => x != null)) sat = Math.round(Math.max(...v.map((x, i) => HZ_KM[i] >= 190 ? x * 0.6 : x)));
   }
   if (sat != null) { const wS = lead < 1 ? 0.7 : 0.5; return { block: Math.round(wS * sat + (1 - wS) * block), worst, sat, fc: Math.round(block) }; }
@@ -1049,9 +1054,15 @@ function setLoc(l, quiet) {
 }
 function updLoc() { $("#locName").textContent = LOC.label + (LOC.src === "gps" ? "" : ""); $(".pin").classList.toggle("est", LOC.src !== "gps"); }
 function gps(timeout) {
+  // a fix that arrives after you picked a place yourself is dropped: a slow phone GPS (up to 10 s at start) used to
+  // put Washougal back after a search for Santa Monica (Dec 3). Tapping "use my location" starts a new lookup.
+  const asked = Date.now();
   return new Promise(res => { if (!navigator.geolocation) return res(false);
     navigator.geolocation.getCurrentPosition(async p => { const l = { lat: p.coords.latitude, lon: p.coords.longitude, label: "Here", src: "gps" };
-      l.label = await revName(l) || "Current location"; setLoc(l, true); res(true); }, e => { gps.err = e && e.code; res(false); }, { enableHighAccuracy: false, timeout: timeout || 10000, maximumAge: 5 * 60000 }); });
+      if (LOC && LOC.src !== "gps" && (LOC.at || 0) > asked) return res(false);
+      l.label = await revName(l) || "Current location";
+      if (LOC && LOC.src !== "gps" && (LOC.at || 0) > asked) return res(false);   // picked while the place name was looked up
+      setLoc(l, true); res(true); }, e => { gps.err = e && e.code; res(false); }, { enableHighAccuracy: false, timeout: timeout || 10000, maximumAge: 5 * 60000 }); });
 }
 async function revName(l) {
   if (km(l, HOME) < 1.5) return "Home"; const pr = PRESETS.map(p => ({ n: p[0], d: km(l, { lat: p[1], lon: p[2] }) })).sort((a, b) => a.d - b.d)[0];

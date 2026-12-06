@@ -88,15 +88,53 @@ function weekMoments(all) {
   } catch (e) { noteErr("week moments", e); }
   return { list: out.sort((a, b) => a.w.peak - b.w.peak), pending };
 }
+/* The pipeline's moments engine (roadmap 4.1, pipeline/moments.py): per 1-degree tile, the week's sun or moon rising or
+   setting behind a named peak seen from a researched spot, aurora nights (SWPC Kp vs the area's need), meteor-shower peaks
+   and the best Milky Way night, each with the clear-sky chance from 10 years of airport reports and the source that grades
+   it (feed/moments/grades.json: hit rates once past). Shown in this timeline only, below the list, so tiles that arrive
+   late can't move the picks or add an alert line. Alignments: from spots you can reach; sky moments: your own tile. */
+const PM = { k: "", idx: null, tiles: {}, grades: null };
+const PM_ICON = { align: "⛰", aurora: "🌌", meteors: "☄", milkyway: "✨" };
+function pmLoad() {
+  if (!LOC || typeof FEED === "undefined" || !FEED.m) return;
+  const la = Math.floor(LOC.lat), lo = Math.floor(LOC.lon), k = la + "_" + lo + "|" + FEED.m.gen; if (PM.k === k) return; PM.k = k;
+  const get = u => fetch(u, { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null);
+  Promise.all([get("feed/moments/index.json"), PM.grades ? PM.grades : get("feed/moments/grades.json")]).then(([idx, g]) => {
+    PM.idx = idx; PM.grades = g; if (!idx) return;
+    const want = []; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const t = (la + a) + "_" + (lo + b); if (idx[t] && !PM.tiles[t]) want.push(t); }
+    if (want.length) Promise.all(want.map(t => get(`feed/moments/${t}.json`).then(j => { PM.tiles[t] = j ? j.moments || [] : []; }))).then(() => render());
+  });
+}
+function pipelineMoments() {
+  pmLoad(); if (!LOC) return [];
+  const own = Math.floor(LOC.lat) + "_" + Math.floor(LOC.lon), now = Date.now(), out = [];
+  for (const [t, ms] of Object.entries(PM.tiles)) for (const m of ms) {
+    const at = new Date(m.t); if (at.getTime() < now - 30 * 60e3 || at.getTime() - now > 7 * 864e5) continue;
+    if (m.spot) { const s = byId[m.spot]; if (!s || tooFar(s)) continue; out.push({ m, s, at }); }
+    else if (t === own) out.push({ m, s: null, at });
+  }
+  return out.map(x => ({ ...x, day: laYMD(new Date(x.at.getTime() - 6 * 36e5)) }));   // a night moment after midnight goes with that evening
+}
+function pmRow(x) {
+  const m = x.m, ch = m.chance != null ? ` · clear ${m.chance}% of ${m.ev === "r" ? "mornings" : "evenings"} this week (10 yr)` : "";
+  const inner = `<span><b>${PM_ICON[m.kind] || ""} ${esc(m.title)}</b><small>${fmtT(x.at)} · ${esc(m.detail)}${ch}</small></span><span class="mconf c-${m.conf}">${m.conf}</span>`;
+  return x.s ? `<button class="lrow momrow" data-spot="${x.s.id}">${inner}</button>` : `<div class="lrow momrow">${inner}</div>`;
+}
+function pmGradeNote() {
+  const g = PM.grades && PM.grades.kinds; if (!g) return "";
+  const nm = { align: "alignments", aurora: "aurora nights", meteors: "meteor peaks", milkyway: "Milky Way nights" };
+  const t = Object.entries(g).filter(([, v]) => v.graded >= 10).map(([k, v]) => `${nm[k] || k} ${v.hit_pct}% seen (${v.graded} checked, ${v.mean_chance}% forecast)`);
+  return t.length ? ` Checked against airport reports over the last ${PM.grades.days} days: ${t.join("; ")}.` : "";
+}
 function weekMomentsHtml() {
-  const all = allWindows(LOC, PLAN_HOURS), { list, pending } = weekMoments(all);
-  const days = [...new Set(list.map(m => m.day))];
-  const rows = days.map(d => `<p class="label momday">${dayTab(d)}</p>` + list.filter(m => m.day === d).map(m =>
+  const all = allWindows(LOC, PLAN_HOURS), { list, pending } = weekMoments(all), pm = pipelineMoments();
+  const days = [...new Set(list.map(m => m.day).concat(pm.map(x => x.day)))].sort();
+  const rows = days.map(d => `<p class="label momday">${dayTab(d)}</p>` + pm.filter(x => x.day === d).sort((a, b) => a.at - b.at).map(pmRow).join("") + list.filter(m => m.day === d).map(m =>
     `<button class="lrow momrow" data-spot="${m.x.s.id}"><span><b>${esc(m.label)}: ${esc(m.x.s.name)}</b><small>${esc(wTitle(m.w))} ${fmtT(m.w.peak)} · score ${m.x.f.n} · ${esc(m.reason)}</small></span><span class="mconf c-${m.conf}">${m.conf}</span></button>`).join("")).join("");
-  const none = !list.length ? `<p class="muted">${pending ? "Checking the week…" : "No rainbow, above-the-fog, fresh-snow, moon-on-the-horizon or aurora moments at well-scoring spots you can reach in the next 7 days."}</p>` : "";
+  const none = !list.length && !pm.length ? `<p class="muted">${pending ? "Checking the week…" : "No rainbow, above-the-fog, fresh-snow, moon-on-the-horizon or aurora moments at well-scoring spots you can reach in the next 7 days."}</p>` : "";
   const wait = list.length && pending ? `<p class="muted" style="font-size:13px">Still checking ${pending} more window${pending > 1 ? "s" : ""} of the week…</p>` : "";
   return `<div class="sect momweek"><h3>Moments this week <span class="prov p-modeled" title="From the forecast and the same reasons the scores use; not yet checked against what happened">modeled</span></h3>${rows}${none}${wait}
-    <p class="muted" style="font-size:12px;margin-top:6px">One per kind per day: the best-scoring spot with it (within 70% of that window's top score). Confidence: high within a day, medium to 3 days, low after, one step lower when the weather models disagree about cloud.</p></div>`;
+    <p class="muted" style="font-size:12px;margin-top:6px">One per kind per day: the best-scoring spot with it (within 70% of that window's top score). Confidence: high within a day, medium to 3 days, low after, one step lower when the weather models disagree about cloud.${pm.length ? " ⛰ ☄ 🌌 ✨ rows: worked out daily from terrain horizons, the sky and the aurora forecast (sun or moon behind a peak from a spot you can reach; sky events here)." : ""}${pmGradeNote()}</p></div>`;
 }
 const _renderNowMom = renderNow;
 renderNow = function () {
