@@ -1,6 +1,7 @@
 # Status (update at the end of every work session)
 
 ## Running
+- 2026-12-06 Calibration (5.2): mid cloud is report-only (airports see only its lower half; it had switched on Dec 6 and erased real mid cloud in the east for one night). Ensemble requests now 10 points at a time (Dec 6 run: 10 timeouts, 43 min). Ensemble colour graded n=23 over 2 days: too early.
 - 2026-12-03 Fog model job (fognat) failed Dec 2-3: a station with no labelled dawns (PAGB, Alaska) had left an empty rows file and the fit crashed on it, so fognat.json wasn't rewritten. Fixed on claude/fognat-fix: empty files are skipped and removed, each region fits on its own (one failure no longer stops the rest), network errors retry up to 3 runs. Replayed on the data branch's files: all 11 regions fit.
 - 2026-12-03 Ensemble chance of colour (ROADMAP 2.1): job=leadgrade also reads the ECMWF 51-member ensemble at 60 webcams and toward the sun, nightly, and grades the chance against webcam warm sky next to the app's own sky score (feed/leadgrade.json `ens`). The app shows 'Chance of colour' under the selected window (MODELED, display only); it enters scores only once `ens.use` is true (~Dec 15 at the earliest).
 - 2026-12-03 Lead-time grading note: best_match, gfs_hrrr and gfs_seamless grade identically 1-2 days ahead (Open-Meteo uses HRRR for the first 48 h in the US), so it is HRRR vs ECMWF there; ECMWF leads on most (e.g. east low cloud 2 days: 17.0 vs 31.2). First pick possible after 7 graded days (~Dec 9).

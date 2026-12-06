@@ -65,14 +65,14 @@ def capture(cams, now=None):
             for x in p: pts.setdefault(x, None)
             plan.append((c, kind, ev, hr, lead, p))
     keys = list(pts); hourly = {}
-    for i in range(0, len(keys), 25):
-        chunk = keys[i:i + 25]
+    for i in range(0, len(keys), 10):   # 25 points with 51 members x 3 layers timed out (Dec 6: 10 timeouts, 43 min)
+        chunk = keys[i:i + 10]
         q = {"latitude": ",".join(str(a) for a, _ in chunk), "longitude": ",".join(str(b) for _, b in chunk),
              "hourly": "cloud_cover_low,cloud_cover_mid,cloud_cover_high", "models": MODEL, "forecast_days": 4, "timezone": "UTC"}
         j = None
-        for k in range(3):
+        for k in range(2):
             try:
-                r = requests.get(URL, params=q, timeout=120)
+                r = requests.get(URL, params=q, timeout=60)
                 if r.ok: j = r.json(); break
                 if r.status_code == 429: time.sleep(61)
                 else: log.warning("ensemble: HTTP %s", r.status_code); time.sleep(5)
