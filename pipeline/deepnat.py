@@ -8,8 +8,8 @@ and gardens excluded) get:
   * the walk from the nearest parking (OpenStreetMap), distance, climb and effort
   * a short tip built from those
 Since Nov 30 (roadmap 1.5) every other starter spot with photo evidence (distinct Commons photographers > 0 in
-feed/spotphotos.json; not birding hotspots, refuges or caves, which are areas or underground) gets the horizon and facing
-too. Existing cards are kept; only missing spots are worked out, and spots with no elevation data are listed in the tile's
+feed/spotphotos.json) gets the horizon and facing too, and since Dec 6 every other view spot as well (photographed first);
+not birding hotspots, refuges or caves, which are areas or underground. Existing cards are kept; only missing spots are worked out, and spots with no elevation data are listed in the tile's
 "miss" so they aren't retried every run.
 Output: feed/deep/<tile>.json {gen, v, spots: {id: card}, miss: [ids]} and feed/deep/index.json. Tiles are done
 most-photographed first; each run has a time budget, saves finished spots as it goes and queues the next (.more) until
@@ -45,7 +45,11 @@ def _tiles_ranked():
             pick.append(x); out.append((q, x))
             if len(pick) >= TOP_PER_TILE: break
         seen = {x["id"] for x in pick}
-        extra = [x for x in tile.get("spots", []) if x["id"] not in seen and x.get("kind") not in PHOTO_SKIP and (PHOTOS.get(x["id"]) or [0])[0] > 0]
+        # every other view spot (photographed ones first, then by measured quality): from Dec 6 not only those with
+        # photographers, since a third of the week's picks at Washougal and Denver were lakes, falls and peaks with none
+        # and so had only 1 of 4 data-depth parts measured (app/depth.js, app/sure.js)
+        extra = sorted((x for x in tile.get("spots", []) if x["id"] not in seen and x.get("kind") not in PHOTO_SKIP),
+                       key=lambda x: (-((PHOTOS.get(x["id"]) or [0])[0] > 0), -_quality(x, views.get(x["id"]), pops.get(x["id"]), stands.get(x["id"]))))
         if out or extra: tiles.append((sum(q for q, _ in out), k, [x for _, x in out] + extra))
     tiles.sort(key=lambda t: -t[0])
     return tiles

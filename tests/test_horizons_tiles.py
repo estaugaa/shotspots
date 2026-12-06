@@ -30,8 +30,10 @@ def test_deepnat_adds_photographed_spots_keeps_cards(tmp_path, monkeypatch):
     msg = deepnat.run()
     j = json.loads((od / "45_-123.json").read_text())
     assert j["spots"]["top"]["tip"] == "kept"                       # existing card untouched, not recomputed
-    assert set(j["spots"]) == {"top", "photo"} and j["miss"] == ["nodem"], msg
-    assert sorted(asked) == ["nodem", "photo"]                      # no hotspot, no spot without photographers
+    assert set(j["spots"]) == {"top", "photo", "nobody"} and j["miss"] == ["nodem"], msg   # since Dec 6 view spots without photographers too
+    assert sorted(asked) == ["nobody", "nodem", "photo"]           # never a hotspot
+    order = [x["id"] for x in deepnat._tiles_ranked()[0][2]]
+    assert order[0] == "top" and order.index("photo") < order.index("nobody") and order.index("nodem") < order.index("nobody")   # photographed first
     asked.clear(); deepnat.run()
     assert asked == []                                              # nothing left: the no-data spot isn't retried
 

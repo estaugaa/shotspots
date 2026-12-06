@@ -123,11 +123,12 @@ async function loadDrives(ids) {
   finally { __drvBusy--; }
   return any;
 }
-const drivesFetched = () => (atHome() && LOC.src !== "gps") || PREFS.travel === "walk";   // the cases where renderNow fetches no road times
+const drivesFetched = () => PREFS.travel === "walk";   // the case where renderNow fetches no road times (at home: starter spots only, Dec 6)
+const homeHand = s => atHome() && LOC.src !== "gps" && !s.seed;   // at home a hand spot's researched drive is used, not fetched
 function drivesReady(ranked) {
   if (drivesFetched()) return true;
   const k = locKey(), m = (DRIVES[k] || { m: {} }).m;
-  return !__drvBusy && ranked.slice(0, 10).every(x => m[x.s.id] != null || __drvAsked.has(k + "|" + x.s.id));
+  return !__drvBusy && ranked.slice(0, 10).every(x => homeHand(x.s) || m[x.s.id] != null || __drvAsked.has(k + "|" + x.s.id));
 }
 async function _route(need, have, k) {
   const coords = [[LOC.lon, LOC.lat], ...need.map(id => byId[id].park ? [byId[id].park[1], byId[id].park[0]] : [byId[id].lon, byId[id].lat])].map(c => c[0].toFixed(5) + "," + c[1].toFixed(5)).join(";");
@@ -847,7 +848,13 @@ function renderNow() {
   const ids = ranked.slice(0, 40).map(x => x.s.id);
   if ((!atHome() || LOC.src === "gps") && PREFS.travel !== "walk") { const L = maxTravel(), near = SPOTS.filter(s => km(LOC, s) < 160).sort((a, b) => km(LOC, a) - km(LOC, b));
     const edge = near.filter(s => { const e = driveMin(s); return e > L * 0.6 && e < L * 1.6; }).sort((a, b) => (a.seed ? 1 : 0) - (b.seed ? 1 : 0) || (b.score || 0) - (a.score || 0));
-    loadDrives([...new Set([...near.slice(0, 60), ...edge.slice(0, 100)].map(s => s.id))].concat(ids)).then(ch => ch && render()); }
+    // last: the top 10 of the week's other windows (day tabs, 'Moments this week'), so their picks show a routed drive too
+    // (Dec 6: a third of the week's picks at Washougal and Denver had only 1 of 4 data-depth parts, app/depth.js)
+    const week = __topsR.flatMap(r => (r || []).slice(0, 10).map(x => x.s.id));
+    loadDrives([...new Set([...near.slice(0, 60), ...edge.slice(0, 100)].map(s => s.id).concat(ids, week))]).then(ch => ch && render()); }
+  else if (PREFS.travel !== "walk") {   // at home hand spots carry a researched drive; starter spots had only the straight-line estimate
+    const week = __topsR.flatMap(r => (r || []).slice(0, 10).map(x => x.s.id)), seedIds = [...new Set(ids.concat(week))].filter(id => byId[id] && byId[id].seed);
+    if (seedIds.length) loadDrives(seedIds).then(ch => ch && render()); }
   const on = el.querySelector(".winchip.on"); if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "center" });
 }
 function specialsHtml() {
