@@ -23,7 +23,7 @@ flushOutcomes = async function () {
 };
 
 /* ---- carry on-device data to a new address: export as a link/code, import from #import=... ---- */
-const MOVE_KEYS = ["saved", "shots", "log", "votes", "hiddenSpots", "reviewedSpots", "seenResearched", "loc", "drives", "ebirdKey", "outq"];
+const MOVE_KEYS = ["saved", "shots", "log", "votes", "hiddenSpots", "reviewedSpots", "seenResearched", "loc", "drives", "outq"];
 function exportData() { const o = {}; MOVE_KEYS.forEach(k => { const v = store.get(k, undefined); if (v !== undefined) o[k] = v; });
   return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
 function importData(code) {

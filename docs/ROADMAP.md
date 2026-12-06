@@ -119,9 +119,9 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
 
 ## Phase 6: UI
 - 6.1 Confidence label per pick (lead time, ensemble spread, data depth). doing (claude/confidence-label)
-- 6.2 Scores calibrated so 80+ means what it says (v2 reads low). todo
+- 6.2 Scores calibrated so 80+ means what it says (v2 reads low). doing (claude/score-calibration; Dec 6: no rescale, it made 82-86% of windows 80+; measuring vivid colour by score band in imagerate.json first)
 - 6.3 Conditions and moments on the map. todo
-- 6.4 No API keys for users anywhere. todo
+- 6.4 No API keys for users anywhere. doing (claude/score-calibration; Dec 6: eBird key form removed, app reads pipeline tiles; done once EBIRD_KEY is added and the first tiles publish)
 
 ## Baseline (Nov 23) to measure against
 Formula vs colour: webcams 0.12, rated sky photos 0.09. Spots with measured quality ~19%. Fog (old check) hit 0.09,
