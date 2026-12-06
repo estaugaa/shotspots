@@ -105,11 +105,14 @@ function pmLoad() {
     if (want.length) Promise.all(want.map(t => get(`feed/moments/${t}.json`).then(j => { PM.tiles[t] = j ? j.moments || [] : []; }))).then(() => render());
   });
 }
+// A kind is shown only once the pipeline's grading says it earns it (grades.json kinds[k].show: 15+ graded, 50%+ seen);
+// none before the grades file loads (Dec 3: aurora was called 480 times before any could be checked)
+const pmShown = k => !!(PM.grades && PM.grades.kinds && PM.grades.kinds[k] && PM.grades.kinds[k].show);
 function pipelineMoments() {
   pmLoad(); if (!LOC) return [];
   const own = Math.floor(LOC.lat) + "_" + Math.floor(LOC.lon), now = Date.now(), out = [];
   for (const [t, ms] of Object.entries(PM.tiles)) for (const m of ms) {
-    const at = new Date(m.t); if (at.getTime() < now - 30 * 60e3 || at.getTime() - now > 7 * 864e5) continue;
+    const at = new Date(m.t); if (!pmShown(m.kind) || at.getTime() < now - 30 * 60e3 || at.getTime() - now > 7 * 864e5) continue;
     if (m.spot) { const s = byId[m.spot]; if (!s || tooFar(s)) continue; out.push({ m, s, at }); }
     else if (t === own) out.push({ m, s: null, at });
   }
@@ -123,7 +126,7 @@ function pmRow(x) {
 function pmGradeNote() {
   const g = PM.grades && PM.grades.kinds; if (!g) return "";
   const nm = { align: "alignments", aurora: "aurora nights", meteors: "meteor peaks", milkyway: "Milky Way nights" };
-  const t = Object.entries(g).filter(([, v]) => v.graded >= 10).map(([k, v]) => `${nm[k] || k} ${v.hit_pct}% seen (${v.graded} checked, ${v.mean_chance}% forecast)`);
+  const t = Object.entries(g).filter(([k]) => pmShown(k)).map(([k, v]) => `${nm[k] || k} ${v.hit_pct}% had a clear sky${k === "aurora" ? " and the Kp" : ""} (${v.graded} checked)`);
   return t.length ? ` Checked against airport reports over the last ${PM.grades.days} days: ${t.join("; ")}.` : "";
 }
 function weekMomentsHtml() {
