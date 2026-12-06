@@ -90,7 +90,7 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
 
 ## Phase 6: UI
 - 6.1 Confidence label per pick (lead time, ensemble spread, data depth). doing (claude/confidence-label)
-- 6.2 Scores calibrated so 80+ means what it says (v2 reads low). todo
+- 6.2 Scores calibrated so 80+ means what it says (v2 reads low). doing (claude/score-calibration)
 - 6.3 Conditions and moments on the map. todo
 - 6.4 No API keys for users anywhere. todo
 
