@@ -1,0 +1,1 @@
+{"ok":true,"kind":"MODELED","note":"11/11 regions fitted (10 beat climatology held-out), live: Southwest, Ohio Valley, Southeast, Northeast; 2298 predictions tonight; Open-Meteo 0/6500 today","at":"2026-12-06T03:46:06Z","secs":246.3,"soft":{"fognat: predict batch":{"n":1,"first":"HTTPError: HTTP 429"}}}
