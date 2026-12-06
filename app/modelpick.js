@@ -4,9 +4,9 @@
    1+ point lower error, 95% of day resamples). Where there is a pick, that model's cloud layers replace the default's
    for windows that many days ahead. No pick: nothing changes and nothing extra is fetched.
    Loaded before nowcast.js, so HRRR (0-18 h), calibration and airport reports still apply on top.
-   Mid-cloud calibration (ROADMAP 5.2): leadgrade.json `cal` per model, region, lead day and layer, switched on only where
-   the held-out error fell (refitted nightly). Mid only here: low cloud keeps feed/calib.json (nowcast.js) until Eric
-   decides how low cloud should be gated (STATUS). */
+   Calibration (ROADMAP 5.2): leadgrade.json `cal` per model, region, lead day and layer. Nothing is applied from it yet:
+   low cloud keeps feed/calib.json (nowcast.js) until Eric decides how it is gated (STATUS), and mid cloud is never
+   applied (airports see only its lower half; it switched on Dec 6 by erasing real mid cloud). calAt stays for low. */
 let LEADPICK = null, PICKWX = null, LEADCAL = {};
 fetch("feed/leadgrade.json").then(r => r.ok ? r.json() : null).then(j => {
   LEADPICK = (j && j.pick) || {}; LEADCAL = (j && j.cal) || {};
@@ -50,9 +50,7 @@ const _hourAtP = hourAt;
 hourAt = function (pt, t) {
   let c = _hourAtP(pt, t); if (!c || !pt) return c;
   c = pickedAt(c, pt, t);
-  const cm = calAt(c.mid, c.model, pt.lon, (t.getTime() - Date.now()) / 36e5, "mid");
-  if (cm != null) { const mid = Math.round(cm); c = { ...c, mid, cc: Math.round(Math.min(100, Math.max(c.low, mid, c.high * 0.8, c.low + (100 - c.low) * mid / 100 * 0.6))), calMid: c.mid }; }
-  return c;
+  return c;   // mid-cloud calibration is never applied (Dec 6): airports see only the lower half of the mid layer
 };
 function pickedAt(c, pt, t) {
   if (!PICKWX || typeof wxVer !== "function" || PICKWX.key !== wxVer()) return c;

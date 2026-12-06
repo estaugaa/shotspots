@@ -109,6 +109,8 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
   Merged Nov 30. Dec 3 check: runs inside job=leadgrade, 32 decisions, none on (held-out error never fell 1+ point); the
   live app loads them. The forecast check's low-cloud switch is off in all 4 regions/models. Left: ensembles (2.1 grading
   first); first switch-ons need ~2 weeks of graded events (~Dec 15).
+  Dec 6: mid cloud switched on in 12 combinations by erasing mid cloud airports can't see (they report to 12,000 ft);
+  mid is now report-only and the app applies none of it. Only low cloud can switch on, once Eric picks its gate.
 - 5.3 Staleness monitor: re-run or flag jobs whose status is older than expected. done (Nov 30, claude/staleness-weekly-report: pipeline/staleness.py after every GOES run -> feed/staleness.json; scheduler re-starts one stale job a pass; Settings shows the list. Dry run on the Nov 30 data: nothing stale)
 - 5.4 Weekly one-page report (accuracy by source, changes, rollbacks): Eric's only review. done (Nov 30, claude/staleness-weekly-report: pipeline/review.py at the end of Monday's weekly run -> feed/review.json; Settings > Weekly review or #review. First real one Dec 7)
 - 5.5 One-tap outing rating after each sunrise/sunset (colour + fog) for spots opened or saved that day, sent only on tap through the outcome form, so real outcomes reach the tuner. done (Nov 30: app/rateout.js; checked in a local preview; first real rows to read once Eric logs some)
