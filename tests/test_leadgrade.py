@@ -34,17 +34,18 @@ def test_capture_and_grade(tmp_path, monkeypatch):
     sk = [{"date": r["date"], "sid": "KPDX", "lat": 45.59, "lon": -122.6, "kind": r["kind"], "model": "best_match", "f_low": 0, "f_mid": 0,
            "o_low": 0, "o_mid": 0, "o_vis": 10, "o_wet": 0} for r in got if r["pt"] == "a:KPDX"]
     archive.append("skill", list(sk[0]), sk, lambda r: r["date"], lambda r: (r["date"], r["sid"], r["kind"], r["model"]))
-    cf = ["date", "cam", "event", "lat", "lon", "sky_warm", "sky_blue", "sky_grey", "t", "mv"]
+    cf = ["date", "cam", "event", "lat", "lon", "sky_warm", "sky_blue", "sky_grey", "t", "mv", "face"]
     ct = [{"date": r["date"], "cam": "or1", "event": r["kind"], "lat": 45.5, "lon": -122.4, "sky_warm": i % 3, "sky_blue": 10 + i, "sky_grey": 40 - i,
-           "t": r["hour"] + ":10:00", "mv": "2"} for i, r in enumerate(x for x in got if x["pt"] == "c:or1" and x["model"] == "best_match")]
+           "t": r["hour"] + ":10:00", "mv": "2", "face": 20} for i, r in enumerate(x for x in got if x["pt"] == "c:or1" and x["model"] == "best_match")]
     archive.append("camtruth", cf, ct, lambda r: r["date"], lambda r: (r["date"], r["cam"], r["event"]))
     later = now + dt.timedelta(days=5)
     out = leadgrade.grade(days=30, now=later)
     g = out["grades"]
     assert g["best_match|west|1"]["mae_low"] == 80 and g["gfs_hrrr|west|1"]["mae_low"] == 10
     assert g["best_match|west|1"]["brier_rain"] == 0.04
-    assert g["best_match|cams|1"]["n"] >= 1
+    assert g["best_match|ridge|1"]["n"] >= 1
     assert out["pick"] == {}   # far too few events to pick anything
+    h = out["tests"]["west|1"]["hours"]; assert 0 < h[0] <= h[1] <= 24
     assert wrote["leadgrade.json"] is out
 
 
