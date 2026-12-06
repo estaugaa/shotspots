@@ -1,6 +1,7 @@
 # Status (update at the end of every work session)
 
 ## Running
+- 2026-12-06 Roadmap 6.4: eBird rare birds now come from feed/ebird/ tiles (pipeline/ebirdtiles.py, conditions job); off until the EBIRD_KEY secret exists. Users are never asked for a key.
 - 2026-12-06 Roadmap 6.2 measuring: imagerate.json gains vivid_by_score (webcam frames and rated sky photos, chance of vivid colour per 20-point score band, ready at 100+ frames). Read it after a week of runs; then map the displayed score to it. No displayed number changed yet.
 - 2026-12-03 Fog model job (fognat) failed Dec 2-3: a station with no labelled dawns (PAGB, Alaska) had left an empty rows file and the fit crashed on it, so fognat.json wasn't rewritten. Fixed on claude/fognat-fix: empty files are skipped and removed, each region fits on its own (one failure no longer stops the rest), network errors retry up to 3 runs. Replayed on the data branch's files: all 11 regions fit.
 - 2026-12-03 Ensemble chance of colour (ROADMAP 2.1): job=leadgrade also reads the ECMWF 51-member ensemble at 60 webcams and toward the sun, nightly, and grades the chance against webcam warm sky next to the app's own sky score (feed/leadgrade.json `ens`). The app shows 'Chance of colour' under the selected window (MODELED, display only); it enters scores only once `ens.use` is true (~Dec 15 at the earliest).
@@ -38,6 +39,7 @@
 - Nightly check (regress + expectations) 3:23 AM PT; smoke test every 30 min.
 
 ## Waiting on Eric
+- Add the EBIRD_KEY secret (free key from https://ebird.org/api/keygen): the national rare-bird feed (roadmap 6.4) switches on by itself the next conditions run.
 - Hidden gems review (list near Washougal): mark each gem / dud / unknown.
 - Optional: an NPS_API_KEY secret (the NPS feed runs on DEMO_KEY).
 

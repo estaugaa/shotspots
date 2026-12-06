@@ -1,10 +1,10 @@
 /* ShotSpots live data: everything here is fetched straight from the phone, free, no Claude needed.
-   iNaturalist (recent birds & mammals), eBird (rare birds, optional free key), NOAA SWPC (live Kp),
+   iNaturalist (recent birds & mammals), eBird (rare birds, from the pipeline's feed/ebird tiles: no key needed), NOAA SWPC (live Kp),
    NOAA tides, USGS river flow, Open-Meteo air quality (smoke), Open-Meteo past rain (waterfall flow). */
 "use strict";
 const LIVE = { inat: store.get("inat", null), ebird: store.get("ebird", null), kpNow: store.get("kpNow", null), aq: store.get("aq", null),
   tides: store.get("tides", {}), flow: store.get("flow", {}), status: {} };
-let EBIRD_KEY = store.get("ebirdKey", "");
+try { localStorage.removeItem("ss2:ebirdKey"); } catch (e) { }   // keys are no longer asked for (roadmap 6.4): drop any saved one
 const TIDE_NAMES = { "9437540": "Garibaldi", "9439040": "Astoria" };
 const GAUGE_NAMES = { "14143500": "Washougal River", "14222500": "East Fork Lewis River", "14142500": "Sandy River", "14144700": "Columbia at Vancouver" };
 const ymd8 = t => laYMD(t).replace(/-/g, "");
@@ -49,15 +49,19 @@ function npsHtml(s) { const p = npsAt(s); if (!p) return "";
   const al = (p.al || []).filter(a => a.cat !== "Information" || /clos|road|trail|shuttle|reserv|timed|permit/i.test(a.t));
   return `<h3>${esc(p.n)}: notices</h3>${p.te ? `<p><b>Timed entry or a reservation may be needed.</b> ${esc(p.te)}</p>` : ""}${al.length ? `<ul class="plain">${al.map(a => `<li><b>${esc(a.cat)}:</b> ${a.url ? `<a href="${safeUrl(a.url)}" target="_blank" rel="noopener">${esc(a.t)}</a>` : esc(a.t)}${a.d ? `<br><small class="muted">${esc(a.d)}</small>` : ""}</li>`).join("")}</ul>` : ""}<p class="muted" style="font-size:13px">From the park's own alerts (NPS). Check whether a notice covers this viewpoint. <a href="${safeUrl(p.url || "https://www.nps.gov")}" target="_blank" rel="noopener">Park conditions</a></p>`; }
 
-/* ---- eBird notable (needs free key) ---- */
+/* ---- eBird notable: tiles from the pipeline (pipeline/ebirdtiles.py, the project's own key), no key on the phone ---- */
 async function loadEbird() {
-  if (!EBIRD_KEY) { mark("ebird", false, "add your free key to turn on"); return; }
-  if (LIVE.ebird && Date.now() - LIVE.ebird.at < 60 * 60000 && LIVE.ebird.key === locKey()) return;
-  try { const j = await getJson(`https://api.ebird.org/v2/data/obs/geo/recent/notable?lat=${LOC.lat.toFixed(2)}&lng=${LOC.lon.toFixed(2)}&dist=50&back=3&detail=simple`, { headers: { "X-eBirdApiToken": EBIRD_KEY } });
-    const seen = new Set(), rows = j.filter(o => { const k = o.speciesCode + o.locId; if (seen.has(k)) return false; seen.add(k); return true; })
-      .map(o => ({ n: o.comName, loc: o.locName, lat: o.lat, lon: o.lng, t: o.obsDt, cnt: o.howMany, sub: o.subId, ok: o.obsReviewed && o.obsValid }));
+  if (LIVE.ebird && Date.now() - LIVE.ebird.at < 30 * 60000 && LIVE.ebird.key === locKey()) return;
+  try {
+    const idx = await getJson("feed/ebird/index.json");
+    if (!idx || !idx.on) { mark("ebird", false, "not switched on yet"); return; }
+    const have = new Set(idx.tiles || []), want = [];
+    for (let la = Math.floor(LOC.lat - 0.5); la <= Math.floor(LOC.lat + 0.5); la++)
+      for (let lo = Math.floor(LOC.lon - 0.7); lo <= Math.floor(LOC.lon + 0.7); lo++) if (have.has(`${la}_${lo}`)) want.push(`${la}_${lo}`);
+    const got = await Promise.all(want.map(k => getJson(`feed/ebird/${k}.json`).catch(e => noteErr("eBird tile", e))));
+    const rows = got.flatMap(j => (j && j.rows) || []).filter(o => km(LOC, o) <= 50).sort((a, b) => String(b.t).localeCompare(String(a.t)));
     LIVE.ebird = { at: Date.now(), key: locKey(), rows }; store.set("ebird", LIVE.ebird); mark("ebird", true, rows.length + " notable sightings in 3 days");
-  } catch (e) { mark("ebird", false, /401|403/.test(e.message) ? "key not accepted" : String(e.message || e)); }
+  } catch (e) { mark("ebird", false, /404/.test(e.message) ? "not switched on yet" : String(e.message || e)); }
 }
 
 /* ---- live Kp ---- */
@@ -245,9 +249,6 @@ function renderSettings() {
   $("#setBody").innerHTML = `<div class="statusbox"><p class="label">Phone data sources</p><ul class="plain status">
     <li class="${wxOk ? "ok" : "bad"}">${wxOk ? "✓" : "✗"} Weather (Open-Meteo)${WX ? ", updated " + ago(WX.at) : ""}</li>
     ${Object.entries(SRCNAMES).map(([k, n]) => { const x = st[k]; return `<li class="${x ? (x.ok ? "ok" : "bad") : ""}">${x ? (x.ok ? "✓" : "✗") : "·"} ${n}${x ? ": " + esc(x.note) : ": not checked yet"}</li>`; }).join("")}</ul></div>
-    <p class="label">eBird rare-bird alerts</p>
-    <p class="muted" style="font-size:15px">Free. <a href="https://ebird.org/api/keygen" target="_blank" rel="noopener">Get a key from eBird</a> (sign in, accept the terms, copy the key), then paste it here.</p>
-    <form class="field" id="ebForm"><input id="ebKey" placeholder="eBird API key" value="${esc(EBIRD_KEY)}" autocomplete="off"><button class="btn" type="submit">Save</button></form>
     <p class="label">Data</p>
     <p class="muted" style="font-size:15px">Saved spots: ${Object.keys(SAVED).length}. Shot log: ${LOG.length} entries. Stored only on this phone.</p>
     <button class="btn" id="exportLog">Export shot log</button> <button class="btn" id="moveOpen">Move my data to another device</button>`;
@@ -260,8 +261,6 @@ document.addEventListener("click", e => {
     const blob = new Blob([rows.map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(",")).join("\n")], { type: "text/csv" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "shotspots-log.csv"; a.click(); }
 });
-document.addEventListener("submit", e => { if (e.target.id !== "ebForm") return; e.preventDefault(); EBIRD_KEY = $("#ebKey").value.trim(); store.set("ebirdKey", EBIRD_KEY);
-  LIVE.ebird = null; toast(EBIRD_KEY ? "Checking eBird…" : "eBird off"); loadEbird().then(() => { renderSettings(); render(); }); });
 
 /* ---- load cycle ---- */
 async function loadLive() {
