@@ -64,6 +64,8 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
   job=leadgrade nightly 6 PM PT saves 4 models x 1-3 day leads at ~600 airports + ~600 webcams (data/archive/leadfc), grades
   low/mid cloud, rain (Brier), fog hits, webcam grey/warm (feed/leadgrade.json); app/modelpick.js swaps in a model only where
   it is clearly better (paired, day-bootstrapped; none yet). Left: first picks after ~2 weeks of graded events (~Dec 15).
+  Dec 6: gate held only by the 7-day rule (east ECMWF: 2.9-5.4 points lower low-cloud error, p 1.0, 4-6 days); picks now
+  apply only at the hours ahead they were graded (day 1 ~9-24 h); webcam grades on ridge cameras only. tools/pickab.py A/B.
 - 2.3 0-3 h satellite nowcast nationwide incl. cloud-top height (cirrus vs low deck). doing (claude/nowcast-23, Nov 30):
   goes_grid.json gains h9 (cloud topping >= 6 km, the colour canvas) beside d9 (below 4 km, blocks low sun), cloud motion
   per 4-degree block from consecutive scans (pipeline/nowcast.py), and a grade of moved vs unmoved grids at 1/2/3 h against
@@ -117,9 +119,9 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
 
 ## Phase 6: UI
 - 6.1 Confidence label per pick (lead time, ensemble spread, data depth). doing (claude/confidence-label)
-- 6.2 Scores calibrated so 80+ means what it says (v2 reads low). todo
+- 6.2 Scores calibrated so 80+ means what it says (v2 reads low). doing (claude/score-calibration; Dec 6: no rescale, it made 82-86% of windows 80+; measuring vivid colour by score band in imagerate.json first)
 - 6.3 Conditions and moments on the map. todo
-- 6.4 No API keys for users anywhere. todo
+- 6.4 No API keys for users anywhere. doing (claude/score-calibration; Dec 6: eBird key form removed, app reads pipeline tiles; done once EBIRD_KEY is added and the first tiles publish)
 
 ## Baseline (Nov 23) to measure against
 Formula vs colour: webcams 0.12, rated sky photos 0.09. Spots with measured quality ~19%. Fog (old check) hit 0.09,

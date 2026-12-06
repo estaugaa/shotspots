@@ -26,6 +26,8 @@ def job_conditions():
     run_module("fogabove", fogabove.run, "MODELED", "viewpoints above forecast fog at sunrise (pressure-level cloud + terrain)")
     from . import birds
     run_module("birds", birds.run, "MEASURED", "iNaturalist notable bird sightings (rare here, first of season, targets)")
+    from . import ebirdtiles
+    run_module("ebird", ebirdtiles.run, "MEASURED", "eBird notable sightings nationwide, 1-degree tiles (EBIRD_KEY secret; off until it exists)")
     from . import hrrr
     run_module("hrrr", hrrr.run, "MODELED", "HRRR neighbourhood + time-lagged probabilities")
     job_alerts()

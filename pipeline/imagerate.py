@@ -94,6 +94,21 @@ WEB = DIR / "webcams.csv.gz"
 WCOLS = ["file", "date", "cam", "event", "min", "sky_warm", "vivid", "aes", "dull", "fog", "night", "plain", "other"]
 
 
+READY_N = 100   # frames a band needs before the app may map its displayed score to it (roadmap 6.2)
+
+
+def score_bands(q, v):
+    """Measured colour by the sky formula's score, in 20-point bands: frames, mean vivid share, and the share of frames
+    where 'vivid colourful sky' is at least half the sky answer (the chance of real colour). ready = enough frames to
+    calibrate the displayed score on that band."""
+    b = {}
+    for x, y in zip(q, v):
+        if x is not None and y is not None:
+            b.setdefault(min(4, max(0, int(x // 20))), []).append(y)
+    return {f"{k * 20}-{k * 20 + 19}": {"n": len(g), "vivid": round(sum(g) / len(g), 3), "p_vivid": round(sum(1 for y in g if y >= 0.5) / len(g), 3),
+                                      "ready": len(g) >= READY_N} for k, g in sorted(b.items())}
+
+
 def webcams(rater, limit=2000):
     """Rate each saved road-camera thumbnail once (file names carry the warm-pixel share, sw<value>), then compare with
     the webcam archive's forecast for the same frame: the sky formula (with its horizon-gap term) against vivid."""
@@ -145,6 +160,7 @@ def webcams(rater, limit=2000):
         q.append(sky_q(n["low"], n["mid"], n["high"], n["pop"], n["p_low"], n["p_mid"], DEF)); v.append(f(r, "vivid") / skyp)
     out["sky_frames_with_forecast"] = len(q)
     out["spearman_formula_vivid"] = _rs(q, v) if len(q) >= 30 else None
+    out["vivid_by_score"] = score_bands(q, v)   # unbiased sample: cameras shoot every sunrise and sunset
     return out
 
 
@@ -179,7 +195,9 @@ def analyse(rated):
     return {"n": len(rows), "measure": "sky photos only; vivid = share of the sky answers that are 'vivid colourful sky'", "by": {k: table(k) for k in ("low", "mid", "high")},
             "rain": {str(v): {"n": len(g), "vivid": mean([r["vivid"] for r in g])} for v in (True, False) for g in [[r for r in rows if r["rain"] == v]]},
             "spearman_formula_vivid": _rs(q, [r["vivid"] for r in rows]),
-            "spearman_formula_aes": _rs(q, [r["aes"] for r in rows])}
+            "spearman_formula_aes": _rs(q, [r["aes"] for r in rows]),
+            "vivid_by_score": score_bands(q, [r["vivid"] for r in rows]),   # people post their best skies: reads high, compare shape only
+            }
 
 
 def run():

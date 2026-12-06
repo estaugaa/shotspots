@@ -1,6 +1,9 @@
 # Status (update at the end of every work session)
 
 ## Running
+- 2026-12-06 Model picks: east ECMWF should switch on by itself ~Dec 7 (day 1) and ~Dec 8-9 (days 2-3), applied 9-72 h ahead only; check feed/leadgrade.json `pick` and run `python tools/pickab.py east` after. Webcam grades now ridge cameras only (`ridge` rows; negative rho = good).
+- 2026-12-06 Roadmap 6.4: eBird rare birds now come from feed/ebird/ tiles (pipeline/ebirdtiles.py, conditions job); off until the EBIRD_KEY secret exists. Users are never asked for a key.
+- 2026-12-06 Roadmap 6.2 measuring: imagerate.json gains vivid_by_score (webcam frames and rated sky photos, chance of vivid colour per 20-point score band, ready at 100+ frames). Read it after a week of runs; then map the displayed score to it. No displayed number changed yet.
 - 2026-12-06 Terrain horizons for every starter view spot (deepnat, scheduler daily, chains itself): ~27,200 more cards (about 2-3 weeks at the 1.5 pace). Then re-measure one-part picks (tools: depth measure in docs/TESTING).
 - 2026-12-06 Calibration (5.2): mid cloud is report-only (airports see only its lower half; it had switched on Dec 6 and erased real mid cloud in the east for one night). Ensemble requests now 10 points at a time (Dec 6 run: 10 timeouts, 43 min). Ensemble colour graded n=23 over 2 days: too early.
 - 2026-12-03 Fog model job (fognat) failed Dec 2-3: a station with no labelled dawns (PAGB, Alaska) had left an empty rows file and the fit crashed on it, so fognat.json wasn't rewritten. Fixed on claude/fognat-fix: empty files are skipped and removed, each region fits on its own (one failure no longer stops the rest), network errors retry up to 3 runs. Replayed on the data branch's files: all 11 regions fit.
@@ -40,6 +43,7 @@
 - Nightly check (regress + expectations) 3:23 AM PT; smoke test every 30 min.
 
 ## Waiting on Eric
+- Add the EBIRD_KEY secret (free key from https://ebird.org/api/keygen): the national rare-bird feed (roadmap 6.4) switches on by itself the next conditions run.
 - Hidden gems review (list near Washougal): mark each gem / dud / unknown.
 - Optional: an NPS_API_KEY secret (the NPS feed runs on DEMO_KEY).
 
