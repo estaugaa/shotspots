@@ -23,7 +23,8 @@ high cloud has no truth here): forecast in 10% bins -> observed mean, fitted on 
 whichever is larger). It is switched on ("on": true) only where the held-out error by GATE falls by at least GATE_MIN with
 200+ test pairs; refitted nightly, so it switches itself off again when it stops helping. GATE is "mae" (the forecast
 check's rule, skill.py); whether low cloud should be gated on squared error instead is Eric's decision (STATUS), and
-the app applies low-cloud calibration from feed/calib.json until then (app/modelpick.js applies mid only).
+the app applies low-cloud calibration from feed/calib.json until then. Mid cloud is fitted and reported but never switched
+on: airports see only its lower half (see MID_WHY), as skill.py already noted.
 """
 import csv, datetime as dt, json, math, random, statistics, time, zlib
 import requests
@@ -194,7 +195,7 @@ def grade(days=60, now=None):
             s["cam"].append((_total(lo, mi or 0, hi or 0), statistics.fmean(g for g, _ in fr), statistics.fmean(w for _, w in fr)))
     out = {"gen": iso(now), "days": days, "kind": "MEASURED truth vs MODELED forecasts",
            "note": "error of forecasts made 1, 2, 3 days ahead at airports (by region) and webcams (OR/CA road cameras)",
-           "grades": {}, "pick": {}, "tests": {}, "cal": {k: calibrate(v) for k, v in sorted(calp.items())},
+           "grades": {}, "pick": {}, "tests": {}, "cal": {k: calibrate(v, eligible=k.endswith("|low")) for k, v in sorted(calp.items())},
            "gate": {"metric": GATE, "min_gain": GATE_MIN, "min_test": CAL_MIN}}
     for key, s in sorted(stats.items()):
         if not s["n"]: continue
@@ -226,7 +227,11 @@ def _err(ps, g, metric):
     return sum(abs(g(f) - o) for f, o in ps) / len(ps)
 
 
-def calibrate(pairs, metric=None):
+MID_WHY = ("report only: airports see cloud up to 12,000 ft, about the lower half of the forecast's mid layer (to ~26,000 ft), "
+           "so fitting mid to them erases real mid cloud (Dec 6: it switched on with 'error' 32.7 -> 8.9)")
+
+
+def calibrate(pairs, metric=None, eligible=True):
     """pairs: [(forecast, observed, date)]. Bins from the larger half of the days (even/odd day of month), error tested on
     the other half; then refitted on all pairs for use. On only where it clearly lowers the held-out error."""
     from .skill import _bins, _apply
@@ -238,7 +243,8 @@ def calibrate(pairs, metric=None):
     cal = _bins(tr)
     raw, fit = _err(te, lambda f: f, metric), _err(te, lambda f: _apply(cal, f), metric)
     out.update({"err_raw": round(raw, 1), "err_cal": round(fit, 1), "bins": _bins([(f, o) for f, o, _ in pairs]),
-                "on": len(te) >= CAL_MIN and fit <= raw - GATE_MIN})
+                "on": eligible and len(te) >= CAL_MIN and fit <= raw - GATE_MIN})
+    if not eligible: out["why"] = MID_WHY
     return out
 
 
