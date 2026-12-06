@@ -12,7 +12,7 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
 - 0.1 Alert settings KeyError 'aurora_kp' (swallowed each run). done (Nov 23: a key missing from an older form keeps its default)
 - 0.2 Forecast check: airport 'M' values logged as errors. done (Nov 23: cover without a height skipped quietly, as before)
 - 0.3 App: 26 empty catches -> noteErr() (CLAUDE.md rule). done (Nov 23: 12 that guard work now noteErr; storage/vibrate ones stay silent on purpose; scoring test 6/6)
-- 0.4 Smoke test: find the HTTP 429 source (WebKit). doing (Nov 23: smoke.py now logs failed URLs; read diag-smoke next run)
+- 0.4 Smoke test: find the HTTP 429 source (WebKit). done (Nov 30: api.open-meteo.com/v1/forecast, 3 a load in webkit and chromium; Open-Meteo's free limit is per IP and GitHub's runners share IPs with the pipeline's own calls. The app already falls back to the forwarder (omFetch), so smoke.py now counts 429s and forwarder answers and flags only 'forecast unavailable')
 - 0.5 Nightly expectation 'Acadia sunrise: Cadillac near the top' failed Nov 23: weather or regression? done (Nov 23: weather. Nov 24
   sunrise overcast: 'flat light' gives surf beaches 30, summits 16; the failing run predates the 1.1 change. Also: the
   name match hit the eBird hotspot 'Acadia NP: Cadillac Mountain' (rank 16), not the summit (rank 19); see 1.1 issues)
@@ -84,7 +84,7 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
   job; first run photos 0.29 vs formula 0.191 held out, webcams 10 days). Left: truth for fog/snow cover/wind/spot facts;
   switch once better on 2+ sources (~Dec 10+): table as a data file the app reads, gated on the scoring test.
 - 3.2 Event models with their own truth: rainbows (Commons 'rainbow' photos), fog (airports), fresh snow (SNODAS),
-  aurora (OVATION), wildlife gatherings (eBird counts vs normal). todo
+  aurora (OVATION), wildlife gatherings (eBird counts vs normal). done for rainbow, snow, aurora (Dec 1: rainbow rule 1.8x usual on 447 Commons rainbows; fresh snow 83% caught, 69% confirmed by SNODAS; aurora: Commons too thin, 191 photographer-nights; no score change, reasons labelled modeled with the skill). Wildlife waits on EBIRD_KEY
 - 3.3 Night and Wildlife scoring onto measured truth (v1 today). doing (claude/night-33, Dec 1), Night part: pipeline/nightcal.py
   measures how often night skies were clear (airport reports through the dark hours, below 12,000 ft) for each same-day
   forecast low/mid cloud amount, ~88 airports in 11 regions since 2025-03, held out from 2026-03; app/sky.js uses the curve
