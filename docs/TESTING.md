@@ -27,6 +27,7 @@ All of these run on GitHub Actions against the live site. Run one with
 | Sky climatology aggregation (report nearest sunrise/sunset, week of year, sky classes) | `pytest tests/test_climonat.py` | with the unit tests |
 | Forecast vs reality (cloud at sunrise/sunset, nationwide) | job=skill -> feed/calib.json `skill` | daily |
 | Forecasts 1-3 days ahead by model and region (low/mid cloud MAE, rain Brier, fog hits, webcam grey/warm rho) and model picks | job=leadgrade -> feed/leadgrade.json (`grades`, `tests`, `pick`, `cal` on/off with held-out error); tests/test_leadgrade.py | daily |
+| Ensemble chance of colour vs webcam warm sky, next to the app's sky score on the same events (`ens`: rho overall and per camera, by lead; `use`) | job=leadgrade -> feed/leadgrade.json `ens`; tests/test_ensemble.py | daily |
 | Prediction log: live site ranks the next sunrise/sunset for 8 places (top 20, layers, sky inputs), and the sky model at ~540 webcams | `tools/scoretest.py --live` -> data/archive/predictions, predcams | nightly (regress.yml) |
 | Predictions vs truth (webcam colour, airport low cloud and fog; Spearman, spot and night level; webcam points by camera, event, lead time) | diag.yml `tools/predeval.py [days]` -> branch `diag-predeval` | weekly, once windows are over |
 | Unified sky model (features, beats the formula only where the truth isn't the formula, thin sources not judged) | `pytest tests/test_unified.py` | with the unit tests |

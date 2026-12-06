@@ -54,7 +54,12 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
 - 1.5 Terrain horizons for every spot with photo evidence; light.json split into tiles loaded on demand. built (branch claude/horizons-light-tiles): deepnat now covers every starter spot with Commons photographers (about 9,650 more than the ~10.5k done; not hotspots, refuges, caves) and is scheduled daily until done; light in 1-degree tiles, same data and rankings as the whole file on the live site (Washougal, Moab, Cannon Beach), Washougal fetches 9 tiles instead of 1.38 MB. Left: the first deepnat/light runs on Actions and a load profile after publishing.
 
 ## Phase 2: forecast accuracy
-- 2.1 Ensemble cloud forecasts: chance of a gap toward the sun and of colour; confidence by lead time. todo
+- 2.1 Ensemble cloud forecasts: chance of a gap toward the sun and of colour; confidence by lead time. doing (claude/ensemble):
+  ECMWF 51-member ensemble (the only free one with low/mid/high cloud) at 60 webcams + 60/150 km toward the sun, nightly in
+  job=leadgrade (data/archive/ensfc), graded vs webcam warm sky next to the app's own sky score on the same events
+  (feed/leadgrade.json `ens`, by lead day). App (app/ensemble.js): 'Chance of colour' line under the window, MODELED,
+  display only. Left: score and confidence label use it only once ens.use (beats the app's score by 0.05+ relative rho,
+  300+ events, 10+ days; ~Dec 15).
 - 2.2 Lead-time grading: nightly day-ahead forecasts at camera and airport points, graded; best model per region/lead. doing (claude/leadgrade):
   job=leadgrade nightly 6 PM PT saves 4 models x 1-3 day leads at ~600 airports + ~600 webcams (data/archive/leadfc), grades
   low/mid cloud, rain (Brier), fog hits, webcam grey/warm (feed/leadgrade.json); app/modelpick.js swaps in a model only where
@@ -69,6 +74,9 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
   pipeline/fognat.py, 11 regions x ~20 airports, held-out dawns from 2025-09; a region goes live only after it also beats
   climatology and the visibility rule on >= 300 live shadow dawns (the rule can't be backtested: no free archive of
   day-ahead visibility). App hook in skyAt (fogModelAt) is inert until a region is live.
+  Dec 3 held-out (dawns from 2025-09, ~8,500 per region): the model beats climatology on Brier in 10 of 11 regions
+  (e.g. Upper Midwest 0.079 vs 0.093, Northeast 0.065 vs 0.078, Southwest 0.027 vs 0.034; AUC 0.80-0.92 vs 0.62-0.89);
+  Hawaii ties (fog on 1% of dawns). Live shadow: 3 dawns so far; no region is past the 300-dawn gate yet.
 
 ## Phase 3: one data-fitted scoring model
 - 3.1 Unified feature model (cloud by level, sun gap, rain/clearing, sun breaks, fog vs height, snow, wind; spot facts as
@@ -98,7 +106,9 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
   fits low and mid cloud per model, region and lead day nightly (even/odd days held out) and switches each on only where
   held-out error falls 1+ point with 200+ test pairs (feed/leadgrade.json `cal`); app/modelpick.js applies mid where on.
   High cloud: no truth (airports see to 12,000 ft). Low cloud stays on feed/calib.json until Eric picks the gate (STATUS).
-  Left: ensembles once 2.1 exists; first switch-ons need ~2 weeks of graded events (~Dec 15).
+  Merged Nov 30. Dec 3 check: runs inside job=leadgrade, 32 decisions, none on (held-out error never fell 1+ point); the
+  live app loads them. The forecast check's low-cloud switch is off in all 4 regions/models. Left: ensembles (2.1 grading
+  first); first switch-ons need ~2 weeks of graded events (~Dec 15).
 - 5.3 Staleness monitor: re-run or flag jobs whose status is older than expected. done (Nov 30, claude/staleness-weekly-report: pipeline/staleness.py after every GOES run -> feed/staleness.json; scheduler re-starts one stale job a pass; Settings shows the list. Dry run on the Nov 30 data: nothing stale)
 - 5.4 Weekly one-page report (accuracy by source, changes, rollbacks): Eric's only review. done (Nov 30, claude/staleness-weekly-report: pipeline/review.py at the end of Monday's weekly run -> feed/review.json; Settings > Weekly review or #review. First real one Dec 7)
 - 5.5 One-tap outing rating after each sunrise/sunset (colour + fog) for spots opened or saved that day, sent only on tap through the outcome form, so real outcomes reach the tuner. done (Nov 30: app/rateout.js; checked in a local preview; first real rows to read once Eric logs some)
