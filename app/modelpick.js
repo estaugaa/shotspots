@@ -7,15 +7,17 @@
    Calibration (ROADMAP 5.2): leadgrade.json `cal` per model, region, lead day and layer. Nothing is applied from it yet:
    low cloud keeps feed/calib.json (nowcast.js) until Eric decides how it is gated (STATUS), and mid cloud is never
    applied (airports see only its lower half; it switched on Dec 6 by erasing real mid cloud). calAt stays for low. */
-let LEADPICK = null, PICKWX = null, LEADCAL = {};
+let LEADPICK = null, PICKWX = null, LEADCAL = {}, LEADTESTS = {};
 fetch("feed/leadgrade.json").then(r => r.ok ? r.json() : null).then(j => {
-  LEADPICK = (j && j.pick) || {}; LEADCAL = (j && j.cal) || {};
+  LEADPICK = (j && j.pick) || {}; LEADCAL = (j && j.cal) || {}; LEADTESTS = (j && j.tests) || {};
   if (Object.values(LEADCAL).some(c => c.on)) { if (typeof __skyMemoAt !== "undefined") __skyMemoAt = -1; if (typeof lateRender === "function") lateRender(); }
   loadPicked(); })
   .catch(e => noteErr("leadgrade", e));
 function pickFor(lon, ahead) {
   if (!LEADPICK || ahead <= 0 || ahead > 72) return null;
-  return LEADPICK[`${lon < -100 ? "west" : "east"}|${Math.ceil(ahead / 24)}`] || null;
+  const k = `${lon < -100 ? "west" : "east"}|${Math.ceil(ahead / 24)}`, m = LEADPICK[k], h = LEADTESTS[k] && LEADTESTS[k].hours;
+  // only as far ahead as the pick was graded (Dec 6 A/B: ECMWF 3 h ahead turned Acadia's sunset colour score 14 -> 61; day 1 is graded 9+ h ahead)
+  return m && h && ahead >= h[0] - 1 && ahead <= h[1] + 1 ? m : null;
 }
 async function loadPicked() {
   if (!LEADPICK || typeof wxVer !== "function" || !WX || !WX.pts || typeof LOC === "undefined" || !LOC) return;
