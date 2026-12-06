@@ -1,1 +1,1 @@
-{"gen":"2026-12-06T14:39:30Z","problems":[{"job":"fognat","problem":"soft","runs":4,"rerun":null,"note":"fognat: predict batch: HTTPError: HTTP 429 (4 runs in a row)"}]}
+{"gen":"2026-12-06T15:40:20Z","problems":[{"job":"fognat","problem":"soft","runs":4,"rerun":null,"note":"fognat: predict batch: HTTPError: HTTP 429 (4 runs in a row)"}]}
