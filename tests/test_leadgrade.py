@@ -78,3 +78,20 @@ def test_mid_cloud_is_never_switched_on():
     biased = [(f, max(0, f - 20), rnd.choice(days)) for f in (rnd.choice(range(20, 101, 5)) for _ in range(1200))]
     c = leadgrade.calibrate(biased, eligible=False)
     assert not c["on"] and c["err_cal"] < c["err_raw"] and "12,000 ft" in c["why"]
+
+
+def test_mos_blend_and_deck_switch_on_only_when_better():
+    from pipeline import mos
+    rnd = random.Random(11)
+    def ev(n, days, good):
+        out = []
+        for i in range(n):
+            o = rnd.choice([0, 0, 0, 44, 75, 100, 100]); d = 739000 + i % days
+            e = min(100, max(0, o + rnd.gauss(0, 8 if good else 40))); g = min(100, max(0, o + rnd.gauss(15, 30)))
+            out.append({"day": d, "obs": o, "f": {"best_match": (g, 0), "ecmwf_ifs025": (e, 0)}})
+        return out
+    f = mos.fit(ev(1200, 10, True), [3, 21])
+    assert f["on"]["blend"] and f["on"]["deck"] and f["weights"][1] > 0.5 and f["hours"] == [3, 21]
+    assert set(f["bins"]) <= {str(k) for k in range(10)} and len(f["deck"]["coef"]) == 6
+    assert not mos.fit(ev(1200, 5, True))["on"]["blend"]   # under 7 days
+    assert "why" in mos.fit([{"day": 1, "obs": 0, "f": {"best_match": (0, 0)}}] * 500)   # no ECMWF

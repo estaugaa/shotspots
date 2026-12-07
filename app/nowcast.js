@@ -90,9 +90,9 @@ const _hourAtNC = hourAt;
 hourAt = function (pt, t) {
   let c = _hourAtNC(pt, t); if (!c || !pt) return c;
   const ahead = (t.getTime() - Date.now()) / 36e5;
-  if (ahead > -1 && ahead <= 18 && hrrrBetter(pt.lon)) { const hr = hrrrAt(pt, t);
+  if (ahead > -1 && ahead <= 18 && hrrrBetter(pt.lon) && !c.model) { const hr = hrrrAt(pt, t);   // c.model: a graded pick or blend (modelpick.js) already chose
     if (hr) c = { ...c, low: hr.low, mid: hr.mid, high: hr.high, cc: Math.round(Math.min(100, Math.max(hr.low, hr.mid, hr.high * 0.8, hr.low + (100 - hr.low) * hr.mid / 100 * 0.6))), model: "gfs_hrrr" }; }
-  const cl = calibLow(c.low, pt.lon, c.model);
+  const cl = c.calLow != null || c.model === "blend" ? null : calibLow(c.low, pt.lon, c.model);   // modelpick.js calibrated it already
   if (cl != null) { const low = Math.round(cl); c = { ...c, low, cc: Math.round(Math.min(100, Math.max(low, c.mid, c.high * 0.8, low + (100 - low) * c.mid / 100 * 0.6))), cal: c.low }; }
   if (ahead < -1 || ahead > 3) return c;
   const o = obsFor(pt); if (!o) return c;

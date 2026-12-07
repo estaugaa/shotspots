@@ -27,11 +27,12 @@ see to 12,000 ft); ridge-camera grades (warm sky vs total cloud) are the check o
 
 Calibration (ROADMAP 5.2), per model, region, lead day and layer (low, mid; airports report cloud up to 12,000 ft, so
 high cloud has no truth here): forecast in 10% bins -> observed mean, fitted on even days and tested on odd (or the reverse,
-whichever is larger). It is switched on ("on": true) only where the held-out error by GATE falls by at least GATE_MIN with
-200+ test pairs; refitted nightly, so it switches itself off again when it stops helping. GATE is "mae" (the forecast
-check's rule, skill.py); whether low cloud should be gated on squared error instead is Eric's decision (STATUS), and
-the app applies low-cloud calibration from feed/calib.json until then. Mid cloud is fitted and reported but never switched
-on: airports see only its lower half (see MID_WHY), as skill.py already noted.
+whichever is larger). Bins hold the MEDIAN observed value and the gate is mean absolute error (Eric, Dec 7: settles the
+MAE-vs-squared-error question; mean bins suit squared error and made MAE worse everywhere). Switched on ("on": true) only
+where the held-out MAE falls by at least GATE_MIN with 200+ test pairs; refitted nightly, so it switches itself off again
+when it stops helping. app/modelpick.js applies low cloud from here (and no longer from feed/calib.json). Mid cloud is
+fitted and reported but never switched on: airports see only its lower half (see MID_WHY), as skill.py already noted.
+Blend, calibrated blend and low-deck chance: pipeline/mos.py (out["mos"]).
 """
 import csv, datetime as dt, json, math, random, statistics, time, zlib
 import requests
@@ -39,7 +40,7 @@ from .common import soft_fail, DATA, log, write_json, iso, utcnow
 from .sunlite import sun_times
 from . import archive
 
-MODELS = ("best_match", "gfs_hrrr", "ecmwf_ifs025", "gfs_seamless")
+MODELS = ("best_match", "gfs_hrrr", "ecmwf_ifs025", "icon_seamless", "gem_seamless")   # gfs_seamless dropped Dec 7: identical to best_match in the US
 VARS = ("cloud_cover_low", "cloud_cover_mid", "cloud_cover_high", "precipitation_probability", "visibility")
 FIELDS = ["date", "pt", "kind", "lat", "lon", "hour", "made", "lead", "model", "low", "mid", "high", "pop", "vis"]
 MAX_AIR, MAX_CAM, DAYS_PTS = 600, 600, 14
@@ -167,6 +168,10 @@ def spearman(a, b):
     return round(cov / math.sqrt(va * vb), 3) if va and vb else None
 
 
+def _pct(v, q):
+    v = sorted(v); return v[min(len(v) - 1, int(len(v) * q / 100))]
+
+
 def _region(lon):
     return "west" if lon < -100 else "east"
 
@@ -177,7 +182,7 @@ def grade(days=60, now=None):
     fc = [r for r in archive.read("leadfc", since, "date")
           if dt.datetime.strptime(r["hour"], "%Y-%m-%dT%H").replace(tzinfo=dt.timezone.utc) < now - dt.timedelta(hours=3)]
     air, cam = truth(since)
-    stats, paired, calp, span = {}, {}, {}, {}
+    stats, paired, calp, span, mosev = {}, {}, {}, {}, {}
     for r in fc:
         lo, mi, hi = _num(r["low"]), _num(r["mid"]), _num(r["high"])
         if lo is None: continue
@@ -200,7 +205,10 @@ def grade(days=60, now=None):
                 s["fog"][0] += f and ob; s["fog"][1] += f and not ob; s["fog"][2] += ob
             paired.setdefault((reg, r["lead"]), {}).setdefault((pid, r["date"], r["kind"]), {})[r["model"]] = abs(lo - o["low"])
             hh = (dt.datetime.strptime(r["hour"], "%Y-%m-%dT%H") - dt.datetime.strptime(r["made"][:13], "%Y-%m-%dT%H")).total_seconds() / 3600
-            hrs = span.setdefault((reg, r["lead"]), [hh, hh]); hrs[0] = min(hrs[0], hh); hrs[1] = max(hrs[1], hh)
+            span.setdefault((reg, r["lead"]), []).append(hh)
+            e = mosev.setdefault((reg, r["lead"]), {}).setdefault((pid, r["date"], r["kind"]),
+                                                                {"day": dt.date.fromisoformat(r["date"]).toordinal(), "obs": o["low"], "f": {}})
+            e["f"][r["model"]] = (lo, mi if mi is not None else 0)
         else:
             ev = dt.datetime.strptime(r["hour"], "%Y-%m-%dT%H").replace(tzinfo=dt.timezone.utc)
             fr = [(g, w) for t, g, w in cam.get((pid, r["kind"]), []) if abs((t - ev).total_seconds()) <= 5400]
@@ -223,6 +231,13 @@ def grade(days=60, now=None):
             c = s["cam"]
             g["rho_grey"] = spearman([x[0] for x in c], [x[1] for x in c]); g["rho_warm"] = spearman([x[0] for x in c], [x[2] for x in c])
         out["grades"][key] = g
+    span = {k: [round(float(x)) for x in (_pct(v, 5), _pct(v, 95))] for k, v in span.items()}   # most graded events: a few odd capture times don't widen it
+    try:
+        from . import mos
+        out["mos"] = {f"{reg}|{lead}": mos.fit(list(ev.values()), span.get((reg, lead), [0, 0]))
+                      for (reg, lead), ev in sorted(mosev.items())}
+    except Exception as e:
+        soft_fail("leadgrade: blend/calibration/deck fit", e)
     try:
         from . import ensemble
         out["ens"] = ensemble.grade(cam, since, now)
@@ -230,7 +245,7 @@ def grade(days=60, now=None):
         soft_fail("leadgrade: ensemble grading", e)
     for (reg, lead), ev in sorted(paired.items()):
         t = choose(ev)
-        t["hours"] = [round(x) for x in span.get((reg, lead), [0, 0])]   # hours ahead the graded events were; a pick applies only there
+        t["hours"] = span.get((reg, lead), [0, 0])   # hours ahead the graded events were; a pick applies only there
         out["tests"][f"{reg}|{lead}"] = t
         if t.get("pick"): out["pick"][f"{reg}|{lead}"] = t["pick"]
     write_json("leadgrade.json", out)
@@ -246,10 +261,18 @@ MID_WHY = ("report only: airports see cloud up to 12,000 ft, about the lower hal
            "so fitting mid to them erases real mid cloud (Dec 6: it switched on with 'error' 32.7 -> 8.9)")
 
 
+def _bins(pairs):
+    """Median-bin calibration, 10% bins: [[centre, median observed, n]] (skill.py's format; it used means, which minimise
+    squared error, not the absolute error this is gated on: Dec 7, mean bins made MAE worse everywhere)."""
+    b = [[] for _ in range(11)]
+    for f, o in pairs: b[min(10, int(f // 10))].append(o)
+    return [[k * 10 + (5 if k < 10 else 0), round(statistics.median(v), 1) if v else None, len(v)] for k, v in enumerate(b)]
+
+
 def calibrate(pairs, metric=None, eligible=True):
     """pairs: [(forecast, observed, date)]. Bins from the larger half of the days (even/odd day of month), error tested on
     the other half; then refitted on all pairs for use. On only where it clearly lowers the held-out error."""
-    from .skill import _bins, _apply
+    from .skill import _apply
     metric = metric or GATE
     even = [(f, o) for f, o, d in pairs if int(d[-2:]) % 2 == 0]; odd = [(f, o) for f, o, d in pairs if int(d[-2:]) % 2 == 1]
     tr, te = (even, odd) if len(even) >= len(odd) else (odd, even)

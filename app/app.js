@@ -373,7 +373,8 @@ function skyCalc(p, w, pt, sp, probePt) {
   const fl = TUNE.canvasFloor;
   let f = canvas < 10 ? fl : canvas <= 70 ? fl + (1 - fl) * Math.min(1, (canvas - 10) / 40) : cirrus ? 0.85 : Math.max(0.2, 1 - (canvas - 70) / 30 * 0.8);
   // broken low cloud (fair-weather cumulus) often lights up from below; only a solid low deck shuts the light out
-  const lowF = c.low >= 75 ? TUNE.lowDeck : c.low >= 45 ? TUNE.lowBroken : 1;
+  // with a graded low-deck chance (modelpick.js, c.pDeck) the deck penalty is weighed by it instead of a 75% cut-off
+  const lowF = c.pDeck != null ? c.pDeck * TUNE.lowDeck + (1 - c.pDeck) * (c.low >= 45 ? TUNE.lowBroken : 1) : c.low >= 75 ? TUNE.lowDeck : c.low >= 45 ? TUNE.lowBroken : 1;
   const hz = hzBlock(p, w);
   const block = hz ? hz.block : pc ? Math.max(pc.low, pc.mid * 0.6) : null, g = block == null ? 1 : block <= 30 ? 1 : block <= 60 ? 0.72 : 0.38;
   let q = Math.round(100 * f * lowF * g); if (c.pop >= 60) q = 8;
