@@ -34,6 +34,7 @@ All of these run on GitHub Actions against the live site. Run one with
 | Predictions vs truth (webcam colour, airport low cloud and fog; Spearman, spot and night level; webcam points by camera, event, lead time) | diag.yml `tools/predeval.py [days]` -> branch `diag-predeval` | weekly, once windows are over |
 | Unified sky model (features, beats the formula only where the truth isn't the formula, thin sources not judged) | `pytest tests/test_unified.py` | with the unit tests |
 | Weekly tuner (weights from app.js, held-out fit recovers known weights, 2+ sources rule, forward check) | `pytest tests/test_tuner.py` | with the unit tests |
+| Moment pushes by area (only graded kinds, lead window, reach, own tile for sky moments, home skip, quiet hours, 1 a day, opt-in, no repeats) | `pytest tests/test_momentpush.py` | every pipeline push |
 | Archive (append, de-dup, monthly files, readers' windows, old-file migration) | `pytest tests/test_archive.py` | every pipeline push |
 | Staleness monitor (age rules, failing, repeated skipped errors counted once a run) and weekly review page | `pytest tests/test_staleness_review.py`; live: feed/staleness.json, feed/review.json | every pipeline push; review weekly |
 | Event rules vs their own truth: rainbow vs Commons rainbow photos (ERA5), fresh snow vs SNODAS, aurora vs Commons night-sky photos and GFZ Kp | event-check.yml on branch pushes touching tools/rainbowtruth.py, snowtruth.py, auroratruth.py -> branch `diag-eventcheck` | after changing an event rule |
