@@ -116,7 +116,12 @@ def update(G, d9, obs_iso):
     for p in past:   # keep the last few hours
         if p.stem < (t_cur - dt.timedelta(hours=KEEP_H)).strftime("%Y%m%dT%H%M"): p.unlink()
     skill = grade(gdir, geo)
-    return {"mv": mv, "mv_block": BS, "skill": skill, "advect": verdict(skill)}
+    out = {"mv": mv, "mv_block": BS, "skill": skill, "advect": verdict(skill)}
+    try:
+        out["blend"] = blend()
+    except Exception as e:
+        soft_fail("nowcast: blend weights", e)
+    return out
 
 
 def grade(gdir, geo):
@@ -133,6 +138,7 @@ def grade(gdir, geo):
         if g.get("geo") == geo:
             grids.append((dt.datetime.fromisoformat(g["obs"]), grid_array(g["d9"], geo["nx"], geo["ny"]), g.get("mv"), p.stem))
     G = {"w": geo["w"], "n": geo["n"], "d": geo["d"]}
+    pairs, suns = [], {}
     for sid, lat, lon, t_obs, low, mid, cover, wx in rows:
         try:
             to = dt.datetime.fromtimestamp(int(t_obs), dt.timezone.utc)
@@ -151,9 +157,81 @@ def grade(gdir, geo):
             s["n"] += 1
             s["sp"] += (pp / 10 - y) ** 2
             s["sa"] += (pa / 10 - y) ** 2
+            s["ae"] = s.get("ae", 0.0) + abs(pa * 10 - (low or 0))   # cloud-cover points, like the forecast check's error
             s["moved"] += int(pa != pp)
+            ev = sun_event(lat, lon, to, suns)
+            if ev:   # at sunrise/sunset: kept to pair with the forecast check's day-ahead forecast (blend weights)
+                pairs.append([ev[0], norm_id(sid), ev[1], L, pa, low or 0])
+    if pairs:
+        pdir = DIR / "pairs"
+        pdir.mkdir(exist_ok=True)
+        with open(pdir / f"{pairs[0][0][:7]}.csv", "a") as fh:
+            fh.write("".join(",".join(map(str, r)) + "\n" for r in pairs))
     stems = {stem for *_, stem in grids}
     S["seen"] = sorted(k for k in seen if k.rsplit("|", 1)[1] in stems)   # forget grids that have aged out
     sk_path.write_text(json.dumps(S, separators=(",", ":")))
-    return {L: {"n": s["n"], "brier_persist": round(s["sp"] / s["n"], 4), "brier_advect": round(s["sa"] / s["n"], 4), "moved": s["moved"]}
+    return {L: {"n": s["n"], "brier_persist": round(s["sp"] / s["n"], 4), "brier_advect": round(s["sa"] / s["n"], 4), "moved": s["moved"],
+                **({"mae": round(s["ae"] / s["n"], 1)} if "ae" in s else {})}
             for L, s in sorted(S["leads"].items()) if s["n"]}
+
+
+def norm_id(sid):
+    """Airport ids as the forecast check stores them (IEM style: KPDX -> PDX in the lower 48)."""
+    return sid[1:] if len(sid) == 4 and sid[0] == "K" else sid
+
+
+def sun_event(lat, lon, t, cache):
+    """(local solar date, "sunrise"/"sunset") if t is within 30 min of one at (lat, lon), else None."""
+    from .sunlite import sun_times
+    d = (t + dt.timedelta(hours=lon / 15)).date()
+    k = (round(lat, 2), round(lon, 2), d)
+    if k not in cache:
+        cache[k] = sun_times(lat, lon, d)
+    for kind, et in zip(("sunrise", "sunset"), cache[k]):
+        if et is not None and abs((t - et).total_seconds()) <= 1800:
+            return d.isoformat(), kind
+    return None
+
+
+def fit_weight(rows):
+    """rows: (sat %, forecast %, observed %). The satellite share w (0-1, steps of 0.1) with the smallest mean error."""
+    a = np.array(rows, float)
+    errs = {round(w, 1): float(np.abs(w * a[:, 0] + (1 - w) * a[:, 1] - a[:, 2]).mean()) for w in np.arange(0, 1.01, 0.1)}
+    w = min(errs, key=errs.get)
+    return w, errs
+
+
+BLEND_MIN = 300
+
+
+def blend(days=60):
+    """Satellite-vs-forecast weights per lead at sunrise/sunset: nowcast pairs joined with the forecast check's
+    day-ahead best_match forecast for the same airport and event (data/archive/skill). Truth: that check's observed low
+    cloud. Published per lead once BLEND_MIN pairs exist; the app keeps its fixed weights otherwise. The forecast here is
+    the day-ahead one, staler than what the app has at the time, so these weights can favour the satellite a little."""
+    import csv, gzip
+    cut = (utcnow().date() - dt.timedelta(days=days)).isoformat()
+    fc = {}
+    for p in sorted((DATA / "archive" / "skill").glob("*.csv.gz"))[-3:]:
+        with gzip.open(p, "rt") as fh:
+            for r in csv.DictReader(fh):
+                if r.get("model") == "best_match" and r["date"] >= cut and r.get("f_low") not in (None, "") and r.get("o_low") not in (None, ""):
+                    fc[(r["date"], r["sid"], r["kind"])] = (float(r["f_low"]), float(r["o_low"]))
+    by = {}
+    for p in sorted((DIR / "pairs").glob("*.csv"))[-3:]:
+        for line in p.read_text().splitlines():
+            try:
+                d, sid, kind, L, pa, low = line.split(",")
+            except ValueError:
+                continue
+            f = fc.get((d, sid, kind))
+            if d >= cut and f:
+                by.setdefault(L, []).append((int(pa) * 10, f[0], f[1]))
+    out = {}
+    for L, rows in sorted(by.items()):
+        if len(rows) < BLEND_MIN:
+            out[L] = {"n": len(rows)}
+            continue
+        w, errs = fit_weight(rows)
+        out[L] = {"n": len(rows), "w": w, "mae_sat": round(errs[1.0], 1), "mae_fc": round(errs[0.0], 1), "mae_blend": round(errs[w], 1)}
+    return out

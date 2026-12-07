@@ -62,6 +62,8 @@ def test_live_gate():
     assert not F.region_live({"heldout": h, "live": {**lv, "fog": 5}})[0]
     assert not F.region_live({"heldout": h, "live": {**lv, "ets_model": 0.15}})[0]            # worse than the rule
     assert not F.region_live({"heldout": h, "live": {**lv, "brier_model": 0.08}})[0]
+    assert not F.region_live({"heldout": h, "live": {**lv, "ets_model": 0.295, "ets_rule": 0.294}})[0]   # a tie isn't a win
+    assert not F.region_live({"heldout": h, "live": {**lv, "brier_model": 0.0695}})[0]                   # within 2% of climatology
 
 
 def test_dawn_rows_label_window_and_features():
