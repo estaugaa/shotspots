@@ -11,9 +11,9 @@
              the sky model (skyCalc) weighs its low-deck penalty by it and sure.js reports it
    Loaded before nowcast.js; nowcast's own calibration (feed/calib.json) and its HRRR swap skip what was handled here.
    Nothing switched on: nothing changes and nothing extra is fetched. */
-let LEADPICK = null, PICKWX = null, LEADCAL = {}, LEADTESTS = {}, LEADMOS = {};
+let LEADPICK = null, PICKWX = null, LEADCAL = {}, LEADTESTS = {}, LEADMOS = {}, LEADENS = null;
 fetch("feed/leadgrade.json").then(r => r.ok ? r.json() : null).then(j => {
-  LEADPICK = (j && j.pick) || {}; LEADCAL = (j && j.cal) || {}; LEADTESTS = (j && j.tests) || {}; LEADMOS = (j && j.mos) || {};
+  LEADPICK = (j && j.pick) || {}; LEADCAL = (j && j.cal) || {}; LEADTESTS = (j && j.tests) || {}; LEADMOS = (j && j.mos) || {}; LEADENS = (j && j.ens) || null;
   if (Object.values(LEADCAL).some(c => c.on) || Object.values(LEADMOS).some(m => m.on && (m.on.blend || m.on.deck))) {
     if (typeof __skyMemoAt !== "undefined") __skyMemoAt = -1; if (typeof lateRender === "function") lateRender(); }
   loadPicked(); })
