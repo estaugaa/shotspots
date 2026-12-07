@@ -37,6 +37,7 @@ All of these run on GitHub Actions against the live site. Run one with
 | Archive (append, de-dup, monthly files, readers' windows, old-file migration) | `pytest tests/test_archive.py` | every pipeline push |
 | Staleness monitor (age rules, failing, repeated skipped errors counted once a run) and weekly review page | `pytest tests/test_staleness_review.py`; live: feed/staleness.json, feed/review.json | every pipeline push; review weekly |
 | Event rules vs their own truth: rainbow vs Commons rainbow photos (ERA5), fresh snow vs SNODAS, aurora vs Commons night-sky photos and GFZ Kp | event-check.yml on branch pushes touching tools/rainbowtruth.py, snowtruth.py, auroratruth.py -> branch `diag-eventcheck` | after changing an event rule |
+| Training set #4 join (rated sky photos x nearest airport's day-ahead forecasts, HRRR, GOES; same local date + event) | `pytest tests/test_colourhist.py`; live: data/hist/colour/summary.json | every pipeline push |
 | Starter-spot cleaning (control towers, park rides, borrowed Wikidata fame; clean() in place and idempotent) | `pytest tests/test_seedclean.py` | every pipeline push |
 | Horizons for photographed spots (deepnat keeps cards, skips hotspots, doesn't retry no-data spots) and light tiles | `pytest tests/test_horizons_tiles.py` | every pipeline push |
 | Moments engine (Kp need by latitude, summit on the skyline, steady crossings, grading against airport cloud and Kp) | `pytest tests/test_moments.py` | every pipeline push |
