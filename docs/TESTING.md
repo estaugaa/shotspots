@@ -33,6 +33,7 @@ All of these run on GitHub Actions against the live site. Run one with
 | Ensemble chance of colour vs webcam warm sky, next to the app's sky score on the same events (`ens`: rho overall and per camera, by lead; `use`) | job=leadgrade -> feed/leadgrade.json `ens`; tests/test_ensemble.py | daily |
 | Prediction log: live site ranks the next sunrise/sunset for 8 places (top 20, layers, sky inputs), and the sky model at ~540 webcams | `tools/scoretest.py --live` -> data/archive/predictions, predcams | nightly (regress.yml) |
 | Predictions vs truth (webcam colour, airport low cloud and fog; Spearman, spot and night level; webcam points by camera, event, lead time) | diag.yml `tools/predeval.py [days]` -> branch `diag-predeval` | weekly, once windows are over |
+| Canvas curve per truth source (ridge, road, photos), held out by day | `python tools/canvascheck.py` (needs data/ from the data branch) | before changing canvasFloor |
 | Unified sky model (features, beats the formula only where the truth isn't the formula, thin sources not judged) | `pytest tests/test_unified.py` | with the unit tests |
 | Weekly tuner (weights from app.js, held-out fit recovers known weights, 2+ sources rule, forward check) | `pytest tests/test_tuner.py` | with the unit tests |
 | Archive (append, de-dup, monthly files, readers' windows, old-file migration) | `pytest tests/test_archive.py` | every pipeline push |
