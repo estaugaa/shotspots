@@ -41,6 +41,7 @@ HOLDOUT = dt.date(2025, 9, 1)          # test = dawns from here on (a full fog s
 OM_DAILY = 6500                        # Open-Meteo weighted calls the build allows itself per UTC day (the nightly
                                        # predictions take ~2,500 more; the free limit is 10,000)
 LIVE_N, LIVE_FOG = 300, 15
+ETS_MARGIN, BRIER_MARGIN = 0.02, 0.98   # a live win must be clear: a tie with the rule (Southeast, Dec 7: 0.295 vs 0.294) isn't one
 RULE_VIS_M = 3000
 FEAT = ["f_t", "f_td", "f_spread", "f_wind", "f_rain24", "f_night_wind", "o_spread", "o_wind", "o_clear", "o_fog_prev", "climo", "month_sin", "month_cos"]
 DIR = DATA / "fognat"
@@ -132,9 +133,9 @@ def region_live(reg):
         return False, "held-out: no better than climatology" if h else "not fitted yet"
     if lv.get("n", 0) < LIVE_N or lv.get("fog", 0) < LIVE_FOG:
         return False, f"shadow: {lv.get('n', 0)}/{LIVE_N} dawns, {lv.get('fog', 0)}/{LIVE_FOG} with fog"
-    if lv["brier_model"] >= lv["brier_clim"]:
+    if lv["brier_model"] > lv["brier_clim"] * BRIER_MARGIN:
         return False, "live: no better than climatology"
-    if lv["ets_model"] <= lv["ets_rule"]:
+    if lv["ets_model"] < lv["ets_rule"] + ETS_MARGIN:
         return False, "live: no better than the visibility rule"
     return True, "beats climatology and the visibility rule"
 

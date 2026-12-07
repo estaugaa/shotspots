@@ -69,3 +69,39 @@ def test_update_and_grade(tmp_path, monkeypatch):
     n = r2["skill"]["1"]["n"]
     r3 = N.update(G, d9(blob(32, 32, 8, 14)), (t0 + dt.timedelta(minutes=70)).isoformat())
     assert r3["skill"]["1"]["n"] == n                              # the same report isn't counted twice
+
+
+def test_norm_id_and_sun_event():
+    from pipeline.sunlite import sun_times
+    assert N.norm_id("KPDX") == "PDX" and N.norm_id("PAGB") == "PAGB" and N.norm_id("S47") == "S47"
+    rise, sett = sun_times(45.6, -122.6, dt.date(2026, 12, 7))
+    assert N.sun_event(45.6, -122.6, rise + dt.timedelta(minutes=10), {}) == ("2026-12-07", "sunrise")
+    assert N.sun_event(45.6, -122.6, sett - dt.timedelta(minutes=29), {})[1] == "sunset"
+    assert N.sun_event(45.6, -122.6, rise + dt.timedelta(hours=3), {}) is None
+
+
+def test_fit_weight_picks_the_better_source():
+    sat_good = [(o, 100 - o, o) for o in (0, 100) * 50]          # satellite right, forecast wrong
+    assert N.fit_weight(sat_good)[0] == 1.0
+    fc_good = [(100 - o, o, o) for o in (0, 100) * 50]
+    assert N.fit_weight(fc_good)[0] == 0.0
+
+
+def test_blend_joins_pairs_with_the_forecast_check(tmp_path, monkeypatch):
+    import gzip
+    monkeypatch.setattr(N, "DIR", tmp_path / "nowcast")
+    monkeypatch.setattr(N, "DATA", tmp_path)
+    monkeypatch.setattr(N, "BLEND_MIN", 10)
+    d = N.utcnow().date().isoformat()
+    (tmp_path / "nowcast" / "pairs").mkdir(parents=True)
+    (tmp_path / "archive" / "skill").mkdir(parents=True)
+    pairs, sk = [], ["date,sid,lat,lon,kind,model,f_low,f_mid,o_low,o_mid,o_vis,o_wet"]
+    for i in range(20):
+        o = 100 if i % 2 else 0
+        pairs.append(f"{d},S{i},sunrise,1,{o // 10},{o}")                  # satellite tenths match what was seen
+        sk.append(f"{d},S{i},45,-122,sunrise,best_match,{100 - o},0,{o},0,10,0")   # forecast says the opposite
+    (tmp_path / "nowcast" / "pairs" / f"{d[:7]}.csv").write_text("\n".join(pairs) + "\n")
+    with gzip.open(tmp_path / "archive" / "skill" / f"{d[:7]}.csv.gz", "wt") as fh:
+        fh.write("\n".join(sk) + "\n")
+    b = N.blend()
+    assert b["1"]["n"] == 20 and b["1"]["w"] == 1.0 and b["1"]["mae_sat"] == 0.0 and b["1"]["mae_fc"] == 100.0

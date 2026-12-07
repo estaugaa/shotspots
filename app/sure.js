@@ -66,7 +66,10 @@ function sureFor(s, w, f0) {
   const o = typeof fd === "function" && fd("obs"), near = o && (o.stations || []).some(x => x.lat && km(s, x) < 25 && Date.now() - new Date(x.t) < 2 * 36e5);
   const satAge = lead < 3 ? satFresh(s) : null;
   if ((w.kind === "now" || w.live || lead < 2) && near) { err = 8; basis = "an airport report within 25 km steers this window (ESTIMATED: not separately measured)"; measured = false; }
-  else if (satAge != null) { err = 10; basis = `the satellite scan from ${satAge} min ago covers this spot and the next 3 hours (ESTIMATED: the satellite nowcast is still being graded)`; measured = false; }
+  else if (satAge != null) {   // graded against airport reports (pipeline/nowcast.py skill): MEASURED once each lead has 2,000+ reports
+    const g = fd("goes_grid"), sk = g && g.skill && g.skill[String(Math.min(3, Math.max(1, Math.round(lead))))];
+    if (sk && sk.mae != null && sk.n >= 2000) { err = sk.mae; basis = `the satellite scan from ${satAge} min ago covers this spot; ${Math.max(1, Math.round(lead))} h on, its cloud misses by about ${Math.round(sk.mae)} points (MEASURED against ${sk.n.toLocaleString()} airport reports)`; }
+    else { err = 10; basis = `the satellite scan from ${satAge} min ago covers this spot and the next 3 hours (ESTIMATED: the satellite nowcast is still being graded)`; measured = false; } }
   else {
     const c = typeof confAt === "function" ? confAt(at) : null;
     const sk = typeof CALIB !== "undefined" && CALIB && CALIB.skill && CALIB.skill[`best_match/${s.lon < -100 ? "west" : "east"}`];

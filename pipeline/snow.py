@@ -6,7 +6,7 @@
 Writes feed/snow.json and feed/access_rules.json.
 """
 import datetime as dt, json, math
-from .common import spots, write_json, http, log, utcnow, iso, ROOT, FEED
+from .common import spots, write_json, http, log, utcnow, iso, ROOT, FEED, soft_fail
 
 B = "https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1"
 
@@ -23,7 +23,12 @@ def run():
     elev = lambda sid: (L.get("elev") or {}).get(sid) or (H.get(sid) or {}).get("elev")
     hi = [(s, elev(s["id"])) for s in spots()]
     hi = [(s, e) for s, e in hi if e and e > 450]
-    st = http(f"{B}/stations", params={"stateCds": "OR,WA,ID", "networkCds": "SNTL", "elements": "SNWD"}, timeout=120).json()
+    old = (json.load(open(FEED / "snow.json")) if (FEED / "snow.json").exists() else {}).get("spots", {})
+    try:
+        st = _get(f"{B}/stations", {"stateCds": "OR,WA,ID", "networkCds": "SNTL", "elements": "SNWD"})
+    except Exception as e:   # the SNOTEL server answers 504 at times (Dec 7): keep the last good depths
+        soft_fail("snow: SNOTEL station list", e)
+        return f"SNOTEL unreachable; kept {len(old)} spots' last depths; {len(rules['rules'])} access rules"
     st = [x for x in st if x.get("networkCode") == "SNTL" and x.get("endDate", "2100") > "2026" and x.get("latitude")]
     pick, need = {}, set()
     for s, e in hi:
@@ -41,8 +46,12 @@ def run():
     end = dt.date.today()
     trips = sorted(need)
     for i in range(0, len(trips), 25):
-        j = http(f"{B}/data", params={"stationTriplets": ",".join(trips[i:i + 25]), "elements": "SNWD", "duration": "DAILY",
-                                      "beginDate": str(end - dt.timedelta(days=4)), "endDate": str(end)}, timeout=120).json()
+        try:
+            j = _get(f"{B}/data", {"stationTriplets": ",".join(trips[i:i + 25]), "elements": "SNWD", "duration": "DAILY",
+                                   "beginDate": str(end - dt.timedelta(days=4)), "endDate": str(end)})
+        except Exception as e:
+            soft_fail("snow: SNOTEL data batch", e)
+            continue
         for row in j:
             for el in row.get("data", []):
                 v = [x for x in el.get("values", []) if x.get("value") is not None]
@@ -53,8 +62,20 @@ def run():
         if x["stationTriplet"] in vals:
             depth, date = vals[x["stationTriplet"]]
             out[sid] = {"in": depth, "date": date, "station": x["name"], "st_elev_m": round(x["elevation"] * 0.3048), "km": round(d), "delev_m": round(de)}
+        elif sid in old and old[sid].get("date", "") >= str(end - dt.timedelta(days=10)):
+            out[sid] = old[sid]   # this station's batch failed: last good depth (its date shows its age)
     write_json("snow.json", {"gen": iso(utcnow()), "spots": out, "note": "SNOTEL snow depth (inches) at the nearest station of similar elevation (within 45 km, ±350 m)."})
     return f"{len(out)} high spots with SNOTEL depth from {len(vals)} stations; {len(rules['rules'])} access rules"
+
+
+def _get(url, params):
+    """GET JSON, one retry after a pause (the server's 504s are usually brief)."""
+    import time
+    try:
+        return http(url, params=params, timeout=120).json()
+    except Exception:
+        time.sleep(20)
+        return http(url, params=params, timeout=120).json()
 
 
 def closed_now(rules, sid, day=None):
