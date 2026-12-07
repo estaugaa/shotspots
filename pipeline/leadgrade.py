@@ -2,7 +2,9 @@
 
 Each night (scheduler, ~6 PM Pacific) this saves the forecasts for every sunrise and sunset in the next 72 h at
   airports  the stations the forecast check (skill.py) pairs with reports (data/archive/skill, last 14 days)
-  webcams   road cameras that showed sky in the last 14 days (data/archive/camtruth)
+  webcams   sun-facing ridge cameras (ALERTCalifornia, camtruth face <= 50) that showed sky in the last 14 days. Road
+            cameras (OR, CA) are left out: their warm-sky share tracks neither the forecast nor the app's score (Dec 6:
+            rho about 0 vs -0.35 to -0.44 at ridge cameras)
 from several Open-Meteo models: cloud low/mid/high, rain chance, visibility -> data/archive/leadfc/<month>.csv.gz
 (one row per point, event, model and lead day; lead day = ceil(hours ahead / 24)).
 
@@ -11,19 +13,25 @@ It then grades every saved forecast whose event is over against what happened (a
             archives these); scored as mean absolute error (cloud), Brier score (rain chance), hits/false alarms (fog:
             visibility under 3 km, the app's fog rule)
   webcams   share of grey (overcast) and warm sky in the camera frame near the event (camtruth, current colour measure);
-            scored as Spearman rank correlation of forecast total cloud with grey sky (+ is good) and with warm sky (-)
+            scored as Spearman rank correlation of forecast TOTAL cloud with warm sky: NEGATIVE is good (more cloud
+            forecast, less warm sky seen); rho_grey is kept for reference (twilight clear sky often reads grey)
 by model, lead day and region (west/east of 100 W) -> feed/leadgrade.json.
 
 Model choice ("pick"): for a region and lead day, a model replaces the app's default (best_match) only where it had the
 lower low-cloud error on the same airport events, by at least 1 point, with 200+ paired events, and a paired bootstrap
-(day blocks) puts the gain above zero in 95% of resamples. Otherwise nothing changes. app/modelpick.js reads the picks.
+(day blocks) puts the gain above zero in 95% of resamples. Otherwise nothing changes. app/modelpick.js reads the picks and
+applies each only within the hours ahead its events were graded at (tests[..].hours; forecasts are saved at ~02 UTC, so
+day 1 is ~9-24 h ahead: closer in, the hourly HRRR and airport reports are fresher and nothing was tested).
+The pick decides on low cloud and then uses the picked model's whole cloud field: airports can't verify mid cloud (they
+see to 12,000 ft); ridge-camera grades (warm sky vs total cloud) are the check on the rest.
 
 Calibration (ROADMAP 5.2), per model, region, lead day and layer (low, mid; airports report cloud up to 12,000 ft, so
 high cloud has no truth here): forecast in 10% bins -> observed mean, fitted on even days and tested on odd (or the reverse,
 whichever is larger). It is switched on ("on": true) only where the held-out error by GATE falls by at least GATE_MIN with
 200+ test pairs; refitted nightly, so it switches itself off again when it stops helping. GATE is "mae" (the forecast
 check's rule, skill.py); whether low cloud should be gated on squared error instead is Eric's decision (STATUS), and
-the app applies low-cloud calibration from feed/calib.json until then (app/modelpick.js applies mid only).
+the app applies low-cloud calibration from feed/calib.json until then. Mid cloud is fitted and reported but never switched
+on: airports see only its lower half (see MID_WHY), as skill.py already noted.
 """
 import csv, datetime as dt, json, math, random, statistics, time, zlib
 import requests
@@ -43,6 +51,11 @@ def _num(v):
     return archive.num(v)
 
 
+def _ridge(r):
+    try: return r.get("face") not in ("", None) and float(r["face"]) <= 50
+    except ValueError: return False
+
+
 def points():
     """Airports from the forecast check's pairs, webcams that showed sky (current colour measure), both last 14 days."""
     since = str(utcnow().date() - dt.timedelta(days=DAYS_PTS))
@@ -53,7 +66,7 @@ def points():
     rows = archive.read("camtruth", since, "date")
     mv = max((r.get("mv") or "" for r in rows), default="")
     for r in rows:
-        if (r.get("mv") or "") != mv: continue
+        if (r.get("mv") or "") != mv or not _ridge(r): continue
         if (_num(r.get("sky_blue")) or 0) + (_num(r.get("sky_grey")) or 0) < 25: continue
         if _num(r.get("lat")) is None: continue
         cams[r["cam"]] = (_num(r["lat"]), _num(r["lon"]))
@@ -131,7 +144,7 @@ def truth(since):
     rows = archive.read("camtruth", since, "date")
     mv = max((r.get("mv") or "" for r in rows), default="")
     for r in rows:
-        if (r.get("mv") or "") != mv or not r.get("t"): continue
+        if (r.get("mv") or "") != mv or not r.get("t") or not _ridge(r): continue
         b, g, w = _num(r.get("sky_blue")) or 0, _num(r.get("sky_grey")) or 0, _num(r.get("sky_warm"))
         if b + g < 25 or w is None: continue
         t = dt.datetime.fromisoformat(r["t"][:19]).replace(tzinfo=dt.timezone.utc)
@@ -164,12 +177,12 @@ def grade(days=60, now=None):
     fc = [r for r in archive.read("leadfc", since, "date")
           if dt.datetime.strptime(r["hour"], "%Y-%m-%dT%H").replace(tzinfo=dt.timezone.utc) < now - dt.timedelta(hours=3)]
     air, cam = truth(since)
-    stats, paired, calp = {}, {}, {}
+    stats, paired, calp, span = {}, {}, {}, {}
     for r in fc:
         lo, mi, hi = _num(r["low"]), _num(r["mid"]), _num(r["high"])
         if lo is None: continue
         typ, pid = r["pt"].split(":", 1)
-        reg = _region(_num(r["lon"])) if typ == "a" else "cams"
+        reg = _region(_num(r["lon"])) if typ == "a" else "ridge"
         key = f"{r['model']}|{reg}|{r['lead']}"
         s = stats.setdefault(key, {"n": 0, "low": [], "mid": [], "brier": [], "fog": [0, 0, 0], "cam": []})
         if typ == "a":
@@ -186,6 +199,8 @@ def grade(days=60, now=None):
                 f, ob = v < 3000, o["vis"] < 1.86   # 3 km in statute miles
                 s["fog"][0] += f and ob; s["fog"][1] += f and not ob; s["fog"][2] += ob
             paired.setdefault((reg, r["lead"]), {}).setdefault((pid, r["date"], r["kind"]), {})[r["model"]] = abs(lo - o["low"])
+            hh = (dt.datetime.strptime(r["hour"], "%Y-%m-%dT%H") - dt.datetime.strptime(r["made"][:13], "%Y-%m-%dT%H")).total_seconds() / 3600
+            hrs = span.setdefault((reg, r["lead"]), [hh, hh]); hrs[0] = min(hrs[0], hh); hrs[1] = max(hrs[1], hh)
         else:
             ev = dt.datetime.strptime(r["hour"], "%Y-%m-%dT%H").replace(tzinfo=dt.timezone.utc)
             fr = [(g, w) for t, g, w in cam.get((pid, r["kind"]), []) if abs((t - ev).total_seconds()) <= 5400]
@@ -194,7 +209,7 @@ def grade(days=60, now=None):
             s["cam"].append((_total(lo, mi or 0, hi or 0), statistics.fmean(g for g, _ in fr), statistics.fmean(w for _, w in fr)))
     out = {"gen": iso(now), "days": days, "kind": "MEASURED truth vs MODELED forecasts",
            "note": "error of forecasts made 1, 2, 3 days ahead at airports (by region) and webcams (OR/CA road cameras)",
-           "grades": {}, "pick": {}, "tests": {}, "cal": {k: calibrate(v) for k, v in sorted(calp.items())},
+           "grades": {}, "pick": {}, "tests": {}, "cal": {k: calibrate(v, eligible=k.endswith("|low")) for k, v in sorted(calp.items())},
            "gate": {"metric": GATE, "min_gain": GATE_MIN, "min_test": CAL_MIN}}
     for key, s in sorted(stats.items()):
         if not s["n"]: continue
@@ -208,8 +223,14 @@ def grade(days=60, now=None):
             c = s["cam"]
             g["rho_grey"] = spearman([x[0] for x in c], [x[1] for x in c]); g["rho_warm"] = spearman([x[0] for x in c], [x[2] for x in c])
         out["grades"][key] = g
+    try:
+        from . import ensemble
+        out["ens"] = ensemble.grade(cam, since, now)
+    except Exception as e:
+        soft_fail("leadgrade: ensemble grading", e)
     for (reg, lead), ev in sorted(paired.items()):
         t = choose(ev)
+        t["hours"] = [round(x) for x in span.get((reg, lead), [0, 0])]   # hours ahead the graded events were; a pick applies only there
         out["tests"][f"{reg}|{lead}"] = t
         if t.get("pick"): out["pick"][f"{reg}|{lead}"] = t["pick"]
     write_json("leadgrade.json", out)
@@ -221,7 +242,11 @@ def _err(ps, g, metric):
     return sum(abs(g(f) - o) for f, o in ps) / len(ps)
 
 
-def calibrate(pairs, metric=None):
+MID_WHY = ("report only: airports see cloud up to 12,000 ft, about the lower half of the forecast's mid layer (to ~26,000 ft), "
+           "so fitting mid to them erases real mid cloud (Dec 6: it switched on with 'error' 32.7 -> 8.9)")
+
+
+def calibrate(pairs, metric=None, eligible=True):
     """pairs: [(forecast, observed, date)]. Bins from the larger half of the days (even/odd day of month), error tested on
     the other half; then refitted on all pairs for use. On only where it clearly lowers the held-out error."""
     from .skill import _bins, _apply
@@ -233,7 +258,8 @@ def calibrate(pairs, metric=None):
     cal = _bins(tr)
     raw, fit = _err(te, lambda f: f, metric), _err(te, lambda f: _apply(cal, f), metric)
     out.update({"err_raw": round(raw, 1), "err_cal": round(fit, 1), "bins": _bins([(f, o) for f, o, _ in pairs]),
-                "on": len(te) >= CAL_MIN and fit <= raw - GATE_MIN})
+                "on": eligible and len(te) >= CAL_MIN and fit <= raw - GATE_MIN})
+    if not eligible: out["why"] = MID_WHY
     return out
 
 
@@ -263,7 +289,15 @@ def choose(ev, base="best_match", boots=1000, seed=1):
 
 
 def run():
-    n_pts, n_rows = capture()
+    pts = points()
+    n_pts, n_rows = capture(pts)
+    ens = ""
+    try:
+        from . import ensemble
+        nc, ne = ensemble.capture({k[2:]: v for k, v in pts.items() if k.startswith("c:")})
+        ens = f"; ensemble: {ne} camera windows from {nc} cameras"
+    except Exception as e:
+        soft_fail("leadgrade: ensemble capture", e)
     out = grade()
     log.info("leadgrade: %d points, %d forecasts saved", n_pts, n_rows)
     g = out["grades"]
@@ -274,4 +308,5 @@ def run():
     pk = ", ".join(f"{k}: {v}" for k, v in out["pick"].items()) or "none (default model everywhere)"
     on = [k for k, c in out["cal"].items() if c.get("on")]
     return (f"{n_pts} points, {n_rows} forecasts saved; graded: {'; '.join(parts) or 'nothing over yet'}; picks: {pk}; "
-            f"calibration on: {', '.join(on) if on else 'none'} of {len(out['cal'])}")
+            f"calibration on: {', '.join(on) if on else 'none'} of {len(out['cal'])}{ens}"
+            + (f"; ensemble colour graded n={out['ens']['all']['n']}, use={out['ens']['use']}" if out.get("ens") else ""))

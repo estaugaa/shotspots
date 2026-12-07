@@ -3,14 +3,15 @@
    - low cloud right now over the lower 48 from the GOES-18/19 grid (feed/goes_grid.json: tenths of each 0.25 degree
      cell with cloud topping below 4 km), MEASURED, only while the scan is under 90 min old. Drawn once per scan into a
      small canvas (260 columns), its rows placed for the map's Web Mercator projection, then one image overlay.
-   - the week's moments (moments.js weekMoments: the 7-day list under Now) as markers on their spots, MODELED, with the
-     day, time and confidence in the tooltip.
+   - the week's moments as markers on their spots, MODELED, with the day, time and confidence in the tooltip: the
+     pipeline's moments (moments.js pipelineMoments) and the app's own (weekMoments), only for kinds the moments feed
+     has checked and shows (grades.json show: 15+ graded, 50%+ seen; Dec 7 that is alignments, 55%).
    On a phone the map draws only when opened; on desktop it draws beside Now, so both parts are cheap: the canvas is
    reused until the next scan, and the moments come from rankings the planner has already done.
    Checked with tools/momprobe.py (markers, grid, legend at 4 places). */
 "use strict";
 const MOM_ICON = { rainbow: "🌈", fogabove: "🌫️", snow: "❄️", moon: "🌙", aurora: "🌌" };
-const MAP_SKIP = new Set(["aurora"]);
+const MAP_GRADE = { aurora: "aurora" };   // the app's own moment kinds that the moments feed grades
 let SATGRID = { obs: null, url: null }, SATGRID_LAYER = null, MOM_LAYER = null;
 function satGridUrl(g) {
   if (SATGRID.obs === g.obs) return SATGRID.url;
@@ -37,20 +38,23 @@ function mapSatGrid() {
 }
 function mapMoments() {
   if (MOM_LAYER) { MOM_LAYER.remove(); MOM_LAYER = null; }
-  if (typeof weekMoments !== "function") return "";
-  const { list, pending } = weekMoments(allWindows(LOC, PLAN_HOURS)), by = new Map();
-  // no aurora markers until aurora moments verify (0 of 354 graded aurora moments came true, Dec 3; being fixed)
-  for (const m of list) { if (MAP_SKIP.has(m.kind)) continue; if (!by.has(m.x.s.id)) by.set(m.x.s.id, []); by.get(m.x.s.id).push(m); }
+  if (typeof weekMoments !== "function" || typeof pmShown !== "function") return "";
+  const { list, pending } = weekMoments(allWindows(LOC, PLAN_HOURS)), by = new Map(), add = (s, icon, line) => {
+    if (!by.has(s.id)) by.set(s.id, { s, icons: new Set(), lines: [] }); const b = by.get(s.id); b.icons.add(icon); b.lines.push(line); };
+  // only kinds the moments feed grades well (grades.json kinds[k].show: 15+ graded, 50%+ seen); the app's own rainbow,
+  // fog, snow and moon moments aren't graded yet, so they stay in the list under Now and off the map
+  for (const m of list) if (MAP_GRADE[m.kind] && pmShown(MAP_GRADE[m.kind]))
+    add(m.x.s, MOM_ICON[m.kind] || "★", `${esc(m.label)}: ${esc(dayTab(m.day))} ${esc(wTitle(m.w).toLowerCase())} ${fmtT(m.w.peak)}, ${m.conf} confidence`);
+  for (const x of pipelineMoments()) if (x.s)
+    add(x.s, PM_ICON[x.m.kind] || "★", `${esc(x.m.title)}: ${esc(dayTab(x.day))} ${fmtT(x.at)}, ${esc(x.m.conf || "")} confidence`);
   MOM_LAYER = L.layerGroup().addTo(MAP);
-  for (const [id, ms] of by) { const s = ms[0].x.s;
-    const icons = [...new Set(ms.map(m => MOM_ICON[m.kind] || "★"))].join("");
-    const tip = ms.map(m => `${esc(m.label)}: ${esc(dayTab(m.day))} ${esc(wTitle(m.w).toLowerCase())} ${fmtT(m.w.peak)}, ${m.conf} confidence`).join("<br>");
-    L.marker([s.lat, s.lon], { icon: L.divIcon({ className: "mommark", html: `<span>${icons}</span>`, iconSize: null, iconAnchor: [-6, 22] }), keyboard: false, zIndexOffset: 500 })
-      .addTo(MOM_LAYER).bindTooltip(`<b>${esc(s.name)}</b><br>${tip}`).on("click", () => openSpot(id));
-  }
-  const shown = [...by.values()].reduce((a, x) => a + x.length, 0);
-  if (!shown) return pending ? "<br>Moments this week: still checking…" : "";
-  return `<br>${MOM_ICON.rainbow}${MOM_ICON.snow}… moments this week (${shown}): tap for the spot <span class="prov p-modeled">modeled</span>`;
+  for (const [id, b] of by)
+    L.marker([b.s.lat, b.s.lon], { icon: L.divIcon({ className: "mommark", html: `<span>${[...b.icons].join("")}</span>`, iconSize: null, iconAnchor: [-6, 22] }), keyboard: false, zIndexOffset: 500 })
+      .addTo(MOM_LAYER).bindTooltip(`<b>${esc(b.s.name)}</b><br>${b.lines.join("<br>")}`).on("click", () => openSpot(id));
+  const g = PM.grades && PM.grades.kinds, nm = { align: "⛰ alignments", aurora: "🌌 aurora", meteors: "☄ meteor peaks", milkyway: "✨ Milky Way" };
+  const kinds = g ? Object.entries(g).filter(([k]) => pmShown(k)).map(([k, v]) => `${nm[k] || k} (${v.hit_pct}% seen, ${v.graded} checked)`) : [];
+  if (!by.size) return pending ? "<br>Moments this week: still checking…" : kinds.length ? "" : "<br>Moments: none on the map until a kind has a good checked record";
+  return `<br>Moments this week (${[...by.values()].reduce((a, b) => a + b.lines.length, 0)}), tap for the spot <span class="prov p-modeled">modeled</span>: only kinds that checked out, ${kinds.join(", ")}`;
 }
 const _renderMapMom = renderMap;
 renderMap = function () {

@@ -1,6 +1,15 @@
 # Status (update at the end of every work session)
 
 ## Running
+- 2026-12-06 Model picks: east ECMWF should switch on by itself ~Dec 7 (day 1) and ~Dec 8-9 (days 2-3), applied 9-72 h ahead only; check feed/leadgrade.json `pick` and run `python tools/pickab.py east` after. Webcam grades now ridge cameras only (`ridge` rows; negative rho = good).
+- 2026-12-06 Roadmap 6.4: eBird rare birds now come from feed/ebird/ tiles (pipeline/ebirdtiles.py, conditions job); off until the EBIRD_KEY secret exists. Users are never asked for a key.
+- 2026-12-06 Roadmap 6.2 measuring: imagerate.json gains vivid_by_score (webcam frames and rated sky photos, chance of vivid colour per 20-point score band, ready at 100+ frames). Read it after a week of runs; then map the displayed score to it. No displayed number changed yet.
+- 2026-12-06 Terrain horizons for every starter view spot (deepnat, scheduler daily, chains itself): ~27,200 more cards (about 2-3 weeks at the 1.5 pace). Then re-measure one-part picks (tools: depth measure in docs/TESTING).
+- 2026-12-06 Calibration (5.2): mid cloud is report-only (airports see only its lower half; it had switched on Dec 6 and erased real mid cloud in the east for one night). Ensemble requests now 10 points at a time (Dec 6 run: 10 timeouts, 43 min). Ensemble colour graded n=23 over 2 days: too early.
+- 2026-12-03 Fog model job (fognat) failed Dec 2-3: a station with no labelled dawns (PAGB, Alaska) had left an empty rows file and the fit crashed on it, so fognat.json wasn't rewritten. Fixed on claude/fognat-fix: empty files are skipped and removed, each region fits on its own (one failure no longer stops the rest), network errors retry up to 3 runs. Replayed on the data branch's files: all 11 regions fit.
+- 2026-12-03 Ensemble chance of colour (ROADMAP 2.1): job=leadgrade also reads the ECMWF 51-member ensemble at 60 webcams and toward the sun, nightly, and grades the chance against webcam warm sky next to the app's own sky score (feed/leadgrade.json `ens`). The app shows 'Chance of colour' under the selected window (MODELED, display only); it enters scores only once `ens.use` is true (~Dec 15 at the earliest).
+- 2026-12-03 Lead-time grading note: best_match, gfs_hrrr and gfs_seamless grade identically 1-2 days ahead (Open-Meteo uses HRRR for the first 48 h in the US), so it is HRRR vs ECMWF there; ECMWF leads on most (e.g. east low cloud 2 days: 17.0 vs 31.2). First pick possible after 7 graded days (~Dec 9).
+- 2026-12-01 Event rules checked against their own truth (roadmap 3.2): rainbow lift 1.8 on 447 Commons rainbows, fresh snow 83% caught / 69% confirmed by SNODAS, aurora too few photos to test. Reasons labelled with the skill; scores unchanged. Re-run event-check.yml after changing a rule.
 - 2026-12-01 Night cloud calibration (job.yml job=nightcal; scheduler monthly): measured clear-night curve from ~88 airports; feed/nightcal.json says whether it beat the old rule held-out (live) and the app uses it only then. First run builds ~88 stations (~45 Open-Meteo calls each).
 - 2026-11-30 Map (app/mapmoments.js, roadmap 6.3): lower-48 low cloud now from the GOES-18/19 grid (tops below 4 km, measured, hidden when the scan is over 90 min old) and the week's moments as markers with day, time and confidence (modeled).
 - 2026-11-30 Satellite nowcast (with every GOES run): goes_grid.json now has high cloud (h9), motion vectors (mv) and the airport grade (skill by lead; advect flag). data/nowcast/ keeps 4 h of grids and the running score. The app moves the grid only once advect turns true (needs >= 2,000 reports per lead, ~1-2 days).
@@ -35,6 +44,7 @@
 - Nightly check (regress + expectations) 3:23 AM PT; smoke test every 30 min.
 
 ## Waiting on Eric
+- Add the EBIRD_KEY secret (free key from https://ebird.org/api/keygen): the national rare-bird feed (roadmap 6.4) switches on by itself the next conditions run.
 - Hidden gems review (list near Washougal): mark each gem / dud / unknown.
 - Optional: an NPS_API_KEY secret (the NPS feed runs on DEMO_KEY).
 

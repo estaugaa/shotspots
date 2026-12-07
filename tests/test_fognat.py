@@ -91,3 +91,25 @@ def test_dawn_rows_label_window_and_features():
     b.loc[4, ["vsby", "wxcodes", "fog"]] = [10, "", False]
     assert F.dawn_rows(st, b, f, [d])[0]["y"] == 0
     assert F.dawn_rows(st, a.drop(index=4), f, [d])[0]["y"] is None
+
+
+def test_empty_rows_file_is_skipped(tmp_path):
+    # Dec 3: a station with no labelled dawns left an empty .csv.gz and the fit crashed (EmptyDataError)
+    p = tmp_path / "X.csv.gz"
+    pd.DataFrame([]).to_csv(p, index=False, compression="gzip")
+    assert F.read_rows(p) is None
+    assert F.read_rows(tmp_path / "missing.csv.gz") is None
+    q = tmp_path / "Y.csv.gz"
+    pd.DataFrame([{"st": "Y", "y": 1}]).to_csv(q, index=False, compression="gzip")
+    assert len(F.read_rows(q)) == 1
+
+
+def test_fit_survives_an_empty_station_file(tmp_path, monkeypatch):
+    monkeypatch.setattr(F, "DIR", tmp_path)
+    (tmp_path / "rows").mkdir()
+    sts = [{"id": f"S{i}", "region": "Hawaii", "climo_r": [1] * 260, "lat": 21, "lon": -157} for i in range(3)]
+    for s in sts:
+        pd.DataFrame([]).to_csv(tmp_path / "rows" / f"{s['id']}.csv.gz", index=False, compression="gzip")
+    models = {}
+    done = F.fit({}, sts, models)
+    assert "Hawaii" in done and "too little data" in models["Hawaii"]["note"]

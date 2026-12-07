@@ -123,11 +123,12 @@ async function loadDrives(ids) {
   finally { __drvBusy--; }
   return any;
 }
-const drivesFetched = () => (atHome() && LOC.src !== "gps") || PREFS.travel === "walk";   // the cases where renderNow fetches no road times
+const drivesFetched = () => PREFS.travel === "walk";   // the case where renderNow fetches no road times (at home: starter spots only, Dec 6)
+const homeHand = s => atHome() && LOC.src !== "gps" && !s.seed;   // at home a hand spot's researched drive is used, not fetched
 function drivesReady(ranked) {
   if (drivesFetched()) return true;
   const k = locKey(), m = (DRIVES[k] || { m: {} }).m;
-  return !__drvBusy && ranked.slice(0, 10).every(x => m[x.s.id] != null || __drvAsked.has(k + "|" + x.s.id));
+  return !__drvBusy && ranked.slice(0, 10).every(x => homeHand(x.s) || m[x.s.id] != null || __drvAsked.has(k + "|" + x.s.id));
 }
 async function _route(need, have, k) {
   const coords = [[LOC.lon, LOC.lat], ...need.map(id => byId[id].park ? [byId[id].park[1], byId[id].park[0]] : [byId[id].lon, byId[id].lat])].map(c => c[0].toFixed(5) + "," + c[1].toFixed(5)).join(";");
@@ -402,13 +403,15 @@ function skyCalc(p, w, pt, sp, probePt) {
   const prevPop = Math.max(0, ...prev.map(x => x.pop)), prevRain = prev.reduce((a, x) => a + (x.precip || 0), 0);
   const mode = c.pop >= 40 && c.tf <= 34 ? "snow" : c.pop >= 60 ? "rain" : (prevPop >= 60 || prevRain >= 1) && c.pop < 40 && c.cc < 90 ? "clearing" : fog ? "fog" : c.pop >= 30 ? "showers" : c.wind >= 18 ? "wind" : c.cc <= 15 ? "clear" : c.cc >= 85 ? "overcast" : "color";
   if (mode === "clearing") { q = Math.min(100, q + 20); why.unshift("rain clearing just before: light breaking through"); }
+  // Measured (tools/rainbowtruth.py, Dec 1): on 447 Commons rainbow photos this hourly rule fired 1.8x as often at the
+  // photo hour as at the same hour on the 12 days around it (14% vs 7.7%, ERA5; 1.7x on held-out years). Real but modest skill.
   // rainbows: showers around and sun breaking through, sun under 42 degrees. Shower days average ~99% cloud in hourly
   // data even when the sun keeps breaking out (Round Lake double rainbow, Nov 18), so sun breaks are judged by minutes of
   // sunshine in the hour, falling back to cloud cover only when that isn't available.
   const sunBreaks = c.sun != null ? c.sun >= 600 : c.cc < 90;
   const showery = mode === "showers" || mode === "clearing" || [80, 81, 82, 95].includes(c.code) || (c.pop >= 25 && c.precip > 0);
   const rainbow = showery && sp.alt > -1 && sp.alt < 42 && sunBreaks, rbDir = cmp((sp.az + 180) % 360);
-  if (rainbow) why.push(`showers with a low sun: rainbow odds, look ${rbDir}`);
+  if (rainbow) why.push(`showers with a low sun: rainbow about 2x likelier than usual (modeled), look ${rbDir}`);
   if (mode === "snow") why.unshift(`snow likely (${fmtTemp(c.tf)})`);
   return { ...c, q, fog, canvas, block, hzWorst: hz && hz.worst, why, probe: probePt && probePt.n, mode, rainbow, rbDir, kind: w.kind };
 }
@@ -426,7 +429,7 @@ function verdict(sk) {
     if (sk.mode === "snow") return { cls: "good", txt: "Snow: clean forests and falls" };
     if (sk.mode === "rain") return { cls: "mid", txt: "Rain: waterfalls, wet forest, moody mist" };
     if (sk.mode === "clearing") return { cls: "good", txt: "Clearing: dramatic clouds and light breaking through" };
-    if (sk.rainbow) return { cls: "good", txt: `Showers and sun: rainbow odds, look ${sk.rbDir}` };
+    if (sk.rainbow) return { cls: "good", txt: `Showers and sun: rainbow about 2x likelier than usual (modeled), look ${sk.rbDir}` };
     if (sk.cc >= 75) return { cls: "mid", txt: "Overcast: even light for waterfalls, forests and birds" };
     if (sk.cc >= 30) return { cls: "mid", txt: "Broken cloud: cloud shadows on the ridges" };
     return { cls: "poor", txt: sk.kind === "midday" ? "Clear midday: hard light. Shade, forests, black and white" : "Clear: crisp side light, long shadows" };
@@ -435,7 +438,7 @@ function verdict(sk) {
   if (sk.mode === "snow") return { cls: "good", txt: "Snow: fresh snow on forests and falls" };
   if (sk.mode === "rain") return sk.kind === "day" ? { cls: "mid", txt: "Rain: waterfalls, wet forest, moody mist" } : { cls: "poor", txt: `Rain at ${sk.kind}: little color. ` + ((() => { const near = SPOTS.filter(s => !tooFar(s)), c = near.filter(s => s.cats.includes("city")).length; return c >= 6 && c >= near.length * 0.25; })() ? "Wet city lights at blue hour are the best bet" : "Try storm surf, waterfalls or moody forest instead") };
   if (sk.mode === "clearing") return { cls: "good", txt: "Storm clearing: dramatic light odds" };
-  if (sk.rainbow) return { cls: "good", txt: `Showers and low sun: rainbow odds, look ${sk.rbDir}` };
+  if (sk.rainbow) return { cls: "good", txt: `Showers and low sun: rainbow about 2x likelier than usual (modeled), look ${sk.rbDir}` };
   if (sk.mode === "wind") return { cls: "mid", txt: `Windy (${fmtWind(sk.wind)}): skip reflections, try streaking clouds` };
   if (sk.q >= 70) return { cls: "good", txt: "Strong color odds" };
   if (sk.q >= 45) return { cls: "good", txt: "Good color odds" };
@@ -547,7 +550,7 @@ function dayParts(s, w, sk, parts, why) {
     else if (clear) { v = k === "midday" ? 30 : 48; why.push(k === "midday" ? "flat overhead light; try black and white" : "crisp, low-haze side light"); }
     else v = 26;
     if (has("mountain") && clear && sk.vis > 30000 && k === "morning") { v += 6; why.push("clear, dry air: peaks sharp"); }
-    if (sk.rainbow) { v += 20; why.unshift(`showers and sun: rainbow odds, look ${sk.rbDir}`); }
+    if (sk.rainbow) { v += 20; why.unshift(`showers and sun: rainbow about 2x likelier than usual (modeled), look ${sk.rbDir}`); }
     parts.push(v); }
   if (has("reflection")) { const v = !wet && sk.wind <= 3 ? (k === "morning" ? 62 : 44) : 26; parts.push(v); if (v >= 44) why.push(`calm (${fmtWind(sk.wind)}): clouds mirrored`); }
   if (has("coast")) { let v = wet ? (sk.wind >= 18 ? 64 : 36) : over ? 54 : 40; if (wet && sk.wind >= 18) why.push(`${fmtWind(sk.wind)}: storm surf`); parts.push(v); }
@@ -590,7 +593,7 @@ function fitFor(s, w) {
         if (!s.cats.includes("coast") && s.cats.some(c => ["vista", "mountain", "geology"].includes(c)) && !wet && (sk.cc >= 85 || (sk.block != null && sk.block >= 80)) && v < 25) { v = 25; why.push("flat light: moody, even light on the view"); }
         if (s.cats.includes("coast") && (sk.cc >= 85 || (sk.block != null && sk.block >= 80)) && v < 30) { v = 30; why.push("flat light: long exposures of the surf and rocks"); }
         if (s.cats.includes("reflection")) { if (sk.wind <= 3) { v += 8; why.push(`calm (${fmtWind(sk.wind)}): reflections`); } else if (sk.wind >= 15) { v -= s.cats.includes("coast") ? 5 : 15; why.push(s.cats.includes("coast") ? "windy: no glassy wet-sand reflections" : "too windy for reflections"); } }
-        if (sk.rainbow && s.cats.some(c => ["vista", "mountain", "coast", "reflection"].includes(c))) { v += 12; why.push(`rainbow odds: look ${sk.rbDir}`); }
+        if (sk.rainbow && s.cats.some(c => ["vista", "mountain", "coast", "reflection"].includes(c))) { v += 12; why.push(`rainbow about 2x likelier (modeled): look ${sk.rbDir}`); }
       }
       if (dayW && m !== "clearing") v = Math.min(v, 30);
       parts.push(v); }
@@ -845,7 +848,13 @@ function renderNow() {
   const ids = ranked.slice(0, 40).map(x => x.s.id);
   if ((!atHome() || LOC.src === "gps") && PREFS.travel !== "walk") { const L = maxTravel(), near = SPOTS.filter(s => km(LOC, s) < 160).sort((a, b) => km(LOC, a) - km(LOC, b));
     const edge = near.filter(s => { const e = driveMin(s); return e > L * 0.6 && e < L * 1.6; }).sort((a, b) => (a.seed ? 1 : 0) - (b.seed ? 1 : 0) || (b.score || 0) - (a.score || 0));
-    loadDrives([...new Set([...near.slice(0, 60), ...edge.slice(0, 100)].map(s => s.id))].concat(ids)).then(ch => ch && render()); }
+    // last: the top 10 of the week's other windows (day tabs, 'Moments this week'), so their picks show a routed drive too
+    // (Dec 6: a third of the week's picks at Washougal and Denver had only 1 of 4 data-depth parts, app/depth.js)
+    const week = __topsR.flatMap(r => (r || []).slice(0, 10).map(x => x.s.id));
+    loadDrives([...new Set([...near.slice(0, 60), ...edge.slice(0, 100)].map(s => s.id).concat(ids, week))]).then(ch => ch && render()); }
+  else if (PREFS.travel !== "walk") {   // at home hand spots carry a researched drive; starter spots had only the straight-line estimate
+    const week = __topsR.flatMap(r => (r || []).slice(0, 10).map(x => x.s.id)), seedIds = [...new Set(ids.concat(week))].filter(id => byId[id] && byId[id].seed);
+    if (seedIds.length) loadDrives(seedIds).then(ch => ch && render()); }
   const on = el.querySelector(".winchip.on"); if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "center" });
 }
 function specialsHtml() {
@@ -1054,9 +1063,15 @@ function setLoc(l, quiet) {
 }
 function updLoc() { $("#locName").textContent = LOC.label + (LOC.src === "gps" ? "" : ""); $(".pin").classList.toggle("est", LOC.src !== "gps"); }
 function gps(timeout) {
+  // a fix that arrives after you picked a place yourself is dropped: a slow phone GPS (up to 10 s at start) used to
+  // put Washougal back after a search for Santa Monica (Dec 3). Tapping "use my location" starts a new lookup.
+  const asked = Date.now();
   return new Promise(res => { if (!navigator.geolocation) return res(false);
     navigator.geolocation.getCurrentPosition(async p => { const l = { lat: p.coords.latitude, lon: p.coords.longitude, label: "Here", src: "gps" };
-      l.label = await revName(l) || "Current location"; setLoc(l, true); res(true); }, e => { gps.err = e && e.code; res(false); }, { enableHighAccuracy: false, timeout: timeout || 10000, maximumAge: 5 * 60000 }); });
+      if (LOC && LOC.src !== "gps" && (LOC.at || 0) > asked) return res(false);
+      l.label = await revName(l) || "Current location";
+      if (LOC && LOC.src !== "gps" && (LOC.at || 0) > asked) return res(false);   // picked while the place name was looked up
+      setLoc(l, true); res(true); }, e => { gps.err = e && e.code; res(false); }, { enableHighAccuracy: false, timeout: timeout || 10000, maximumAge: 5 * 60000 }); });
 }
 async function revName(l) {
   if (km(l, HOME) < 1.5) return "Home"; const pr = PRESETS.map(p => ({ n: p[0], d: km(l, { lat: p[1], lon: p[2] }) })).sort((a, b) => a.d - b.d)[0];

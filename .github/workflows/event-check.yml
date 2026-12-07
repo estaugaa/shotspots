@@ -1,0 +1,42 @@
+name: Event models check
+# Roadmap 3.2: event rules (rainbow, fresh snow, aurora) against their own truth. A branch push touching one of the tools
+# runs it on the data branch's archives and saves the report to branch diag-eventcheck. Network-heavy (ERA5 archive,
+# NOAA), so it runs here, not in a Claude session.
+on:
+  push:
+    branches-ignore: [main]
+    paths: ["tools/rainbowtruth.py", "tools/snowtruth.py", "tools/auroratruth.py", ".github/workflows/event-check.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/data
+        with:
+          mode: setup
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.lock
+      - run: |
+          mkdir -p ux
+          # only the tools this push changed (the rainbow check alone takes ~70 min of archive calls); all of them by hand
+          changed=$(git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" 2>/dev/null || true)
+          for t in rainbowtruth snowtruth auroratruth; do
+            [ -f tools/$t.py ] || continue
+            if [ "${{ github.event_name }}" = "push" ] && [ -n "$changed" ] && ! echo "$changed" | grep -q "tools/$t.py"; then continue; fi
+            echo "=== $t" ; python -u tools/$t.py 2>&1 | tail -n 400 > ux/$t.log || echo "$t failed" >> ux/$t.log
+          done
+      - name: Push outputs to the diag-eventcheck branch
+        if: always()
+        run: |
+          [ -d ux ] || exit 0
+          cd ux && git init -q && git checkout -q -b diag-eventcheck && git add -A
+          git -c user.name=diag -c user.email=diag@users.noreply.github.com commit -qm "eventcheck ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" diag-eventcheck

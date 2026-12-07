@@ -34,17 +34,18 @@ def test_capture_and_grade(tmp_path, monkeypatch):
     sk = [{"date": r["date"], "sid": "KPDX", "lat": 45.59, "lon": -122.6, "kind": r["kind"], "model": "best_match", "f_low": 0, "f_mid": 0,
            "o_low": 0, "o_mid": 0, "o_vis": 10, "o_wet": 0} for r in got if r["pt"] == "a:KPDX"]
     archive.append("skill", list(sk[0]), sk, lambda r: r["date"], lambda r: (r["date"], r["sid"], r["kind"], r["model"]))
-    cf = ["date", "cam", "event", "lat", "lon", "sky_warm", "sky_blue", "sky_grey", "t", "mv"]
+    cf = ["date", "cam", "event", "lat", "lon", "sky_warm", "sky_blue", "sky_grey", "t", "mv", "face"]
     ct = [{"date": r["date"], "cam": "or1", "event": r["kind"], "lat": 45.5, "lon": -122.4, "sky_warm": i % 3, "sky_blue": 10 + i, "sky_grey": 40 - i,
-           "t": r["hour"] + ":10:00", "mv": "2"} for i, r in enumerate(x for x in got if x["pt"] == "c:or1" and x["model"] == "best_match")]
+           "t": r["hour"] + ":10:00", "mv": "2", "face": 20} for i, r in enumerate(x for x in got if x["pt"] == "c:or1" and x["model"] == "best_match")]
     archive.append("camtruth", cf, ct, lambda r: r["date"], lambda r: (r["date"], r["cam"], r["event"]))
     later = now + dt.timedelta(days=5)
     out = leadgrade.grade(days=30, now=later)
     g = out["grades"]
     assert g["best_match|west|1"]["mae_low"] == 80 and g["gfs_hrrr|west|1"]["mae_low"] == 10
     assert g["best_match|west|1"]["brier_rain"] == 0.04
-    assert g["best_match|cams|1"]["n"] >= 1
+    assert g["best_match|ridge|1"]["n"] >= 1
     assert out["pick"] == {}   # far too few events to pick anything
+    h = out["tests"]["west|1"]["hours"]; assert 0 < h[0] <= h[1] <= 24
     assert wrote["leadgrade.json"] is out
 
 
@@ -69,3 +70,11 @@ def test_calibration_switches_on_only_when_held_out_error_falls():
     honest = [(f, f, rnd.choice(days)) for f in (rnd.choice(range(0, 101, 5)) for _ in range(1200))]
     assert not leadgrade.calibrate(honest)["on"]
     assert not leadgrade.calibrate(biased[:150])["on"]   # too few held-out pairs
+
+
+def test_mid_cloud_is_never_switched_on():
+    rnd = random.Random(7)
+    days = [f"2026-11-{d:02d}" for d in range(1, 29)]
+    biased = [(f, max(0, f - 20), rnd.choice(days)) for f in (rnd.choice(range(20, 101, 5)) for _ in range(1200))]
+    c = leadgrade.calibrate(biased, eligible=False)
+    assert not c["on"] and c["err_cal"] < c["err_raw"] and "12,000 ft" in c["why"]

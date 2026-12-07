@@ -48,7 +48,44 @@ def test_grade(monkeypatch):
     monkeypatch.setattr(moments, "read_json", lambda p, d=None: {str(m0): 8.3} if "kp" in str(p) else d)
     out = {}
     monkeypatch.setattr(moments, "write_json", lambda name, obj, **k: out.update({name: obj}))
+    monkeypatch.setattr(moments, "night_obs", lambda: {})
     msg = moments.grade()
     g = out["moments/grades.json"]["kinds"]
-    assert g["align"] == {"predicted": 1, "graded": 1, "hit_pct": 100, "mean_chance": 80}, msg   # clear sunrise: seen
-    assert g["aurora"]["graded"] == 1 and g["aurora"]["hit_pct"] == 0                           # Kp came, but overcast evening
+    assert {k: g["align"][k] for k in ("predicted", "graded", "hit_pct", "mean_chance")} == {"predicted": 1, "graded": 1, "hit_pct": 100, "mean_chance": 80}, msg   # clear sunrise
+    assert g["align"]["show"] is False                                                           # 1 graded: not enough to show
+    assert g["aurora"]["graded"] == 1 and g["aurora"]["hit_pct"] == 0                           # Kp came, but the evening was overcast
+    assert g["aurora"]["why"] == {"miss: cloud": 1}
+    # a report at the night moment's own hour wins over the evening/morning proxy: clear then -> seen
+    h = str(int((t + dt.timedelta(hours=12)).timestamp() // 3600))
+    monkeypatch.setattr(moments, "night_obs", lambda: {"CNY": [38.76, -109.75, {h: 0}]})
+    moments.grade(); assert out["moments/grades.json"]["kinds"]["aurora"]["hit_pct"] == 100
+
+
+def test_show_rule(monkeypatch):
+    now = moments.utcnow(); recs, skill = [], []
+    for i in range(20):   # 20 past sunrise alignments, 12 clear: 60% -> shown
+        t = (now - dt.timedelta(days=i + 2)).replace(hour=14, minute=40, second=0, microsecond=0)
+        recs.append({"tile": "38_-110", "kind": "align", "t": t.isoformat(), "spot": f"s{i}", "title": "Sun rises behind X", "ev": "r", "lat": 38.7, "lon": -109.6, "chance": 60, "made": t.isoformat()})
+        local = t + dt.timedelta(hours=-109.6 / 15)
+        skill.append({"date": local.strftime("%Y-%m-%d"), "lat": "38.76", "lon": "-109.75", "kind": "sunrise", "model": "best_match", "o_low": "0" if i < 12 else "100"})
+    monkeypatch.setattr(moments.archive, "read_jsonl", lambda kind, since="": recs)
+    monkeypatch.setattr(moments.archive, "read", lambda kind, since="": skill)
+    monkeypatch.setattr(moments, "read_json", lambda p, d=None: d)
+    monkeypatch.setattr(moments, "night_obs", lambda: {})
+    out = {}; monkeypatch.setattr(moments, "write_json", lambda name, obj, **k: out.update({name: obj}))
+    moments.grade(); g = out["moments/grades.json"]["kinds"]["align"]
+    assert g["graded"] == 20 and g["hit_pct"] == 60 and g["show"] is True
+
+
+def test_cloud_check_drops_cloudy_aurora(monkeypatch):
+    tiles = {"64_-148": [{"kind": "aurora", "t": "2026-12-04T08:00:00+00:00", "lat": 64.8, "lon": -147.7, "detail": "d", "_cc": True},
+                         {"kind": "aurora", "t": "2026-12-05T08:00:00+00:00", "lat": 64.8, "lon": -147.7, "detail": "d", "_cc": True},
+                         {"kind": "align", "t": "2026-12-04T18:00:00+00:00", "detail": "a"}]}
+    class R:
+        def raise_for_status(self): pass
+        def json(self): return [{"hourly": {"time": ["2026-12-04T08:00"], "cloud_cover": [20]}}, {"hourly": {"time": ["2026-12-05T08:00"], "cloud_cover": [95]}}]
+    import requests, time
+    monkeypatch.setattr(requests, "get", lambda *a, **k: R()); monkeypatch.setattr(time, "sleep", lambda s: None)
+    moments.cloud_check(tiles)
+    kept = tiles["64_-148"]
+    assert [m["kind"] for m in kept] == ["aurora", "align"] and kept[0]["cloud"] == 20 and "_cc" not in kept[0]

@@ -160,6 +160,8 @@ function landscape() {
 const _L = (h, k, t) => { if (!h || !h.time) return null; const i = _idx(h, t); return i < 0 ? null : h[k][i]; };
 function snowSince(h, hours, at) { if (!h || !h.snowfall) return 0; const t1 = (at || new Date()).getTime() / 1000, t0 = t1 - hours * 3600; let sum = 0;
   h.time.forEach((t, i) => { if (t >= t0 && t <= t1) sum += h.snowfall[i] || 0; }); return sum; }   // cm
+// 3+ cm in 48 h (callers) vs NOAA SNODAS depth at 22 peaks, Dec 2024-Feb 2025 + Oct-Nov 2026 (tools/snowtruth.py, Dec 1):
+// catches 83% of fresh-snow days, 69% of calls confirmed; 3 cm had the best CSI of 1/3/5/10 cm. Weak on Colorado peaks.
 function freshSnowOn(P) { return P && P.h ? snowSince(P.h, 48) : 0; }
 // 15-minute rain for the next 3 hours (HRRR-based, nudged by radar every hour)
 function rainSoon() {
@@ -183,9 +185,9 @@ fitFor = function (s, w) {
     if (a.aod >= 0.5 || a.pm >= 35) { if (far) { n *= 0.85; why.push("heavy haze or smoke: distant views wash out"); } if (GOLDK.has(w.kind)) why.push("the sun will look deep red through the haze"); }
     else if (a.aod >= 0.15 && GOLDK.has(w.kind)) { n += 4; why.push("light haze: warmer, redder light"); }
   }
-  const rb = rainbowAt(s, w.peak); if (rb) { n += 5; why.push(`rainbow chance: sun on you, showers to the ${rb.dir}; face ${rb.dir}`); }
+  const rb = rainbowAt(s, w.peak); if (rb) { n += 5; why.push(`rainbow chance (modeled, ~2x usual): sun on you, showers to the ${rb.dir}; face ${rb.dir}`); }
   if (MTN) for (const pk of peaksFor(s).slice(0, 1)) { const P = MTN.peaks.find(x => x.name === pk.name), o = P && peakOut(P, s, w.peak), sn = freshSnowOn(P);
-    if (o && o.out && sn >= 3) { n += 5; why.push(`fresh snow on ${pk.name} (${Math.round(sn)} cm in 2 days)`); }
+    if (o && o.out && sn >= 3) { n += 5; why.push(`fresh snow on ${pk.name} (${Math.round(sn)} cm in 2 days; modeled, SNODAS confirms 7 in 10)`); }
     if (o && o.out && w.kind === "sunset" && s.light !== "sunset" && pk.re.test(s.name + " " + (s.tip || ""))) why.push(`alpenglow on ${pk.name} just after sunset`); }
   if (LOCAL && LOCAL.hourly) { const sd = _L(LOCAL.hourly, "snow_depth", w.peak), sf = snowSince(LOCAL.hourly, 24, w.peak);
     if (sd >= 0.02 && sf >= 1 && s.cats.some(c => ["forest", "waterfall", "city", "historic", "landmark"].includes(c))) { n += 4; why.push("fresh snow on the ground: go before it melts or gets tracked"); } }
@@ -207,7 +209,7 @@ function extrasHtml() {
   const L = landscape(), rs = rainSoon();
   if (rs && (rs.nowWet || rs.at)) items.unshift(`<div class="item"><b>${rs.nowWet ? "☔ Raining now" : "🌦️ Rain on the way"}</b><p>${rs.nowWet ? (rs.at ? `Should ease around ${fmtT(rs.at)}.` : "Steady for the next 3 hours.") : `Starting around ${fmtT(rs.at)}.`} <span class="muted">15-minute forecast, updated hourly from radar.</span></p></div>`);
   if (MTN) MTN.peaks.slice(0, 3).forEach(P => { const sn = freshSnowOn(P), o = peakOut(P, LOC, w.peak);
-    if (sn >= 3) items.push(`<div class="item"><b>❄️ Fresh snow on ${esc(P.name)}</b><p>${Math.round(sn)} cm in the last 2 days. ${o && o.out ? `It should be out at ${wTitle(w).toLowerCase()}: the first clear look after a storm is the classic shot.` : "Watch for the first clear window: that's the shot."}</p></div>`);
+    if (sn >= 3) items.push(`<div class="item"><b>❄️ Fresh snow on ${esc(P.name)}</b><p>${Math.round(sn)} cm in the last 2 days (modeled; in SNODAS snow records this call was right 7 times in 10). ${o && o.out ? `It should be out at ${wTitle(w).toLowerCase()}: the first clear look after a storm is the classic shot.` : "Watch for the first clear window: that's the shot."}</p></div>`);
     if (w.kind === "sunset" && o && o.out && L.mountains) items.push(`<div class="item"><b>🌄 Alpenglow on ${esc(P.name)}</b><p>With the summit clear, it can turn pink for about 10 minutes after sunset. Shoot it from a spot that faces it, not the sunset.</p></div>`); });
   if (L.coast && SEA) { let best = null; for (let k = 0; k < 48; k += 3) { const t = new Date(Date.now() + k * 36e5), wv = _L(SEA.h, "wave_height", t); if (wv != null && (!best || wv > best.wv)) best = { wv, t }; }
     if (best && best.wv >= 3.5) items.push(`<div class="item"><b>🌊 Big surf ${dayTab(laYMD(best.t)).toLowerCase()}</b><p>Waves up to ${best.wv.toFixed(1)} m near ${esc(SEA.near)} around ${fmtT(best.t)}. Headlands and jetties make the shot; sneaker waves are real, so stay well back.</p></div>`); }

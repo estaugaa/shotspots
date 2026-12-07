@@ -12,7 +12,7 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
 - 0.1 Alert settings KeyError 'aurora_kp' (swallowed each run). done (Nov 23: a key missing from an older form keeps its default)
 - 0.2 Forecast check: airport 'M' values logged as errors. done (Nov 23: cover without a height skipped quietly, as before)
 - 0.3 App: 26 empty catches -> noteErr() (CLAUDE.md rule). done (Nov 23: 12 that guard work now noteErr; storage/vibrate ones stay silent on purpose; scoring test 6/6)
-- 0.4 Smoke test: find the HTTP 429 source (WebKit). doing (Nov 23: smoke.py now logs failed URLs; read diag-smoke next run)
+- 0.4 Smoke test: find the HTTP 429 source (WebKit). done (Nov 30: api.open-meteo.com/v1/forecast, 3 a load in webkit and chromium; Open-Meteo's free limit is per IP and GitHub's runners share IPs with the pipeline's own calls. The app already falls back to the forwarder (omFetch), so smoke.py now counts 429s and forwarder answers and flags only 'forecast unavailable')
 - 0.5 Nightly expectation 'Acadia sunrise: Cadillac near the top' failed Nov 23: weather or regression? done (Nov 23: weather. Nov 24
   sunrise overcast: 'flat light' gives surf beaches 30, summits 16; the failing run predates the 1.1 change. Also: the
   name match hit the eBird hotspot 'Acadia NP: Cadillac Mountain' (rank 16), not the summit (rank 19); see 1.1 issues)
@@ -54,11 +54,18 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
 - 1.5 Terrain horizons for every spot with photo evidence; light.json split into tiles loaded on demand. built (branch claude/horizons-light-tiles): deepnat now covers every starter spot with Commons photographers (about 9,650 more than the ~10.5k done; not hotspots, refuges, caves) and is scheduled daily until done; light in 1-degree tiles, same data and rankings as the whole file on the live site (Washougal, Moab, Cannon Beach), Washougal fetches 9 tiles instead of 1.38 MB. Left: the first deepnat/light runs on Actions and a load profile after publishing.
 
 ## Phase 2: forecast accuracy
-- 2.1 Ensemble cloud forecasts: chance of a gap toward the sun and of colour; confidence by lead time. todo
+- 2.1 Ensemble cloud forecasts: chance of a gap toward the sun and of colour; confidence by lead time. doing (claude/ensemble):
+  ECMWF 51-member ensemble (the only free one with low/mid/high cloud) at 60 webcams + 60/150 km toward the sun, nightly in
+  job=leadgrade (data/archive/ensfc), graded vs webcam warm sky next to the app's own sky score on the same events
+  (feed/leadgrade.json `ens`, by lead day). App (app/ensemble.js): 'Chance of colour' line under the window, MODELED,
+  display only. Left: score and confidence label use it only once ens.use (beats the app's score by 0.05+ relative rho,
+  300+ events, 10+ days; ~Dec 15).
 - 2.2 Lead-time grading: nightly day-ahead forecasts at camera and airport points, graded; best model per region/lead. doing (claude/leadgrade):
   job=leadgrade nightly 6 PM PT saves 4 models x 1-3 day leads at ~600 airports + ~600 webcams (data/archive/leadfc), grades
   low/mid cloud, rain (Brier), fog hits, webcam grey/warm (feed/leadgrade.json); app/modelpick.js swaps in a model only where
   it is clearly better (paired, day-bootstrapped; none yet). Left: first picks after ~2 weeks of graded events (~Dec 15).
+  Dec 6: gate held only by the 7-day rule (east ECMWF: 2.9-5.4 points lower low-cloud error, p 1.0, 4-6 days); picks now
+  apply only at the hours ahead they were graded (day 1 ~9-24 h); webcam grades on ridge cameras only. tools/pickab.py A/B.
 - 2.3 0-3 h satellite nowcast nationwide incl. cloud-top height (cirrus vs low deck). doing (claude/nowcast-23, Nov 30):
   goes_grid.json gains h9 (cloud topping >= 6 km, the colour canvas) beside d9 (below 4 km, blocks low sun), cloud motion
   per 4-degree block from consecutive scans (pipeline/nowcast.py), and a grade of moved vs unmoved grids at 1/2/3 h against
@@ -69,6 +76,9 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
   pipeline/fognat.py, 11 regions x ~20 airports, held-out dawns from 2025-09; a region goes live only after it also beats
   climatology and the visibility rule on >= 300 live shadow dawns (the rule can't be backtested: no free archive of
   day-ahead visibility). App hook in skyAt (fogModelAt) is inert until a region is live.
+  Dec 3 held-out (dawns from 2025-09, ~8,500 per region): the model beats climatology on Brier in 10 of 11 regions
+  (e.g. Upper Midwest 0.079 vs 0.093, Northeast 0.065 vs 0.078, Southwest 0.027 vs 0.034; AUC 0.80-0.92 vs 0.62-0.89);
+  Hawaii ties (fog on 1% of dawns). Live shadow: 3 dawns so far; no region is past the 300-dawn gate yet.
 
 ## Phase 3: one data-fitted scoring model
 - 3.1 Unified feature model (cloud by level, sun gap, rain/clearing, sun breaks, fog vs height, snow, wind; spot facts as
@@ -76,7 +86,7 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
   job; first run photos 0.29 vs formula 0.191 held out, webcams 10 days). Left: truth for fog/snow cover/wind/spot facts;
   switch once better on 2+ sources (~Dec 10+): table as a data file the app reads, gated on the scoring test.
 - 3.2 Event models with their own truth: rainbows (Commons 'rainbow' photos), fog (airports), fresh snow (SNODAS),
-  aurora (OVATION), wildlife gatherings (eBird counts vs normal). todo
+  aurora (OVATION), wildlife gatherings (eBird counts vs normal). done for rainbow, snow, aurora (Dec 1: rainbow rule 1.8x usual on 447 Commons rainbows; fresh snow 83% caught, 69% confirmed by SNODAS; aurora: Commons too thin, 191 photographer-nights; no score change, reasons labelled modeled with the skill). Wildlife waits on EBIRD_KEY
 - 3.3 Night and Wildlife scoring onto measured truth (v1 today). doing (claude/night-33, Dec 1), Night part: pipeline/nightcal.py
   measures how often night skies were clear (airport reports through the dark hours, below 12,000 ft) for each same-day
   forecast low/mid cloud amount, ~88 airports in 11 regions since 2025-03, held out from 2026-03; app/sky.js uses the curve
@@ -86,7 +96,7 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
 ## Phase 4: moments engine + Moments view
 - 4.1 Daily per-tile list of the week's moments with chance, confidence and the source that grades it: alignments behind
   peaks/landmarks, above-the-fog sunrises, bird gatherings, rainbow windows, aurora, meteor showers / Milky Way, fresh
-  snow then clearing, fall colour and wildflower peaks. partly done (branch claude/moments-engine, Dec 1): job 'moments' (daily, pipeline/moments.py) lists per tile the sun or moon rising/setting behind a skyline peak (from the 10 m horizons), aurora nights (SWPC Kp vs the area's need), meteor-shower peaks and the best Milky Way night, with the clear-sky chance (10-yr airport climatology), confidence and grading source; archived and graded against airport low cloud and observed Kp (feed/moments/grades.json); shown in 'Moments this week'. Local run on 8 tiles: 15 alignments in 5 (Moab: sun behind Mount Waas from Balanced Rock, Castleton Tower from Fiery Furnace), 2 s. Left: above-the-fog, rainbow, snow-then-clearing, bird gatherings, fall colour and wildflower peaks as pipeline moments (the app's forecast moments cover the first three for now); hit rates after the first weeks.
+  snow then clearing, fall colour and wildflower peaks. partly done (branch claude/moments-engine, Dec 1): job 'moments' (daily, pipeline/moments.py) lists per tile the sun or moon rising/setting behind a skyline peak (from the 10 m horizons), aurora nights (SWPC Kp vs the area's need), meteor-shower peaks and the best Milky Way night, with the clear-sky chance (10-yr airport climatology), confidence and grading source; archived and graded against airport low cloud and observed Kp (feed/moments/grades.json); shown in 'Moments this week'. Local run on 8 tiles: 15 alignments in 5 (Moab: sun behind Mount Waas from Balanced Rock, Castleton Tower from Fiery Furnace), 2 s. Left: above-the-fog, rainbow, snow-then-clearing, bird gatherings, fall colour and wildflower peaks as pipeline moments (the app's forecast moments cover the first three for now); hit rates published per kind (grades.json; Dec 3: alignments 67% of 136, aurora 65% of 287) and the app shows only kinds with 15+ graded and 50%+ seen.
 - 4.2 'Moments near you' 7-day timeline in the app; push alerts by area. done (Nov 30: 'Moments this week' under the list on Now at every place, from the planner's own week ranking; confidence by lead time and model agreement; scoring test unchanged, no added layout shift (branch load profile, Washougal and Moab); timeline shown at 4 of 4 test places. Push alerts by area not done: left for later)
 
 ## Phase 5: self-improvement loop
@@ -98,16 +108,20 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
   fits low and mid cloud per model, region and lead day nightly (even/odd days held out) and switches each on only where
   held-out error falls 1+ point with 200+ test pairs (feed/leadgrade.json `cal`); app/modelpick.js applies mid where on.
   High cloud: no truth (airports see to 12,000 ft). Low cloud stays on feed/calib.json until Eric picks the gate (STATUS).
-  Left: ensembles once 2.1 exists; first switch-ons need ~2 weeks of graded events (~Dec 15).
+  Merged Nov 30. Dec 3 check: runs inside job=leadgrade, 32 decisions, none on (held-out error never fell 1+ point); the
+  live app loads them. The forecast check's low-cloud switch is off in all 4 regions/models. Left: ensembles (2.1 grading
+  first); first switch-ons need ~2 weeks of graded events (~Dec 15).
+  Dec 6: mid cloud switched on in 12 combinations by erasing mid cloud airports can't see (they report to 12,000 ft);
+  mid is now report-only and the app applies none of it. Only low cloud can switch on, once Eric picks its gate.
 - 5.3 Staleness monitor: re-run or flag jobs whose status is older than expected. done (Nov 30, claude/staleness-weekly-report: pipeline/staleness.py after every GOES run -> feed/staleness.json; scheduler re-starts one stale job a pass; Settings shows the list. Dry run on the Nov 30 data: nothing stale)
 - 5.4 Weekly one-page report (accuracy by source, changes, rollbacks): Eric's only review. done (Nov 30, claude/staleness-weekly-report: pipeline/review.py at the end of Monday's weekly run -> feed/review.json; Settings > Weekly review or #review. First real one Dec 7)
 - 5.5 One-tap outing rating after each sunrise/sunset (colour + fog) for spots opened or saved that day, sent only on tap through the outcome form, so real outcomes reach the tuner. done (Nov 30: app/rateout.js; checked in a local preview; first real rows to read once Eric logs some)
 
 ## Phase 6: UI
 - 6.1 Confidence label per pick (lead time, ensemble spread, data depth). doing (claude/confidence-label)
-- 6.2 Scores calibrated so 80+ means what it says (v2 reads low). todo
-- 6.3 Conditions and moments on the map. done (Nov 30: spots were already coloured by score for the chosen window; added lower-48 low cloud now from the GOES-18/19 grid (measured, under 90 min old) and the week's moments as markers (modeled). Shown at 4 of 4 test places with no page errors; first list unchanged (branch load profile))
-- 6.4 No API keys for users anywhere. todo
+- 6.2 Scores calibrated so 80+ means what it says (v2 reads low). doing (claude/score-calibration; Dec 6: no rescale, it made 82-86% of windows 80+; measuring vivid colour by score band in imagerate.json first)
+- 6.3 Conditions and moments on the map. doing (map-moments)
+- 6.4 No API keys for users anywhere. doing (claude/score-calibration; Dec 6: eBird key form removed, app reads pipeline tiles; done once EBIRD_KEY is added and the first tiles publish)
 
 ## Baseline (Nov 23) to measure against
 Formula vs colour: webcams 0.12, rated sky photos 0.09. Spots with measured quality ~19%. Fog (old check) hit 0.09,
