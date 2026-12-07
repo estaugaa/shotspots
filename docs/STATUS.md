@@ -1,6 +1,7 @@
 # Status (update at the end of every work session)
 
 ## Running
+- 2026-12-07 Historical training sets building on Actions (job.yml histfc / hrrrhist / goeshist, scheduler daily, self-chaining): data/hist/fc (day-ahead total cloud, 4 models, vs airport reports, since Mar 2024), data/hist/hrrr (HRRR layers 12-40 h), data/hist/goes (GOES cloud tops incl. high cloud). For the blend, calibration and deck probability (leadgrade.py) to fit on years, not days.
 - 2026-12-06 Model picks: east ECMWF should switch on by itself ~Dec 7 (day 1) and ~Dec 8-9 (days 2-3), applied 9-72 h ahead only; check feed/leadgrade.json `pick` and run `python tools/pickab.py east` after. Webcam grades now ridge cameras only (`ridge` rows; negative rho = good).
 - 2026-12-06 Roadmap 6.4: eBird rare birds now come from feed/ebird/ tiles (pipeline/ebirdtiles.py, conditions job); off until the EBIRD_KEY secret exists. Users are never asked for a key.
 - 2026-12-06 Roadmap 6.2 measuring: imagerate.json gains vivid_by_score (webcam frames and rated sky photos, chance of vivid colour per 20-point score band, ready at 100+ frames). Read it after a week of runs; then map the displayed score to it. No displayed number changed yet.

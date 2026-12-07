@@ -51,6 +51,9 @@ jobs:
             ss-cache-job-
             ss-cache-
       - run: pip install -r requirements.lock
+      - name: GRIB decoding (hrrrhist only)
+        if: inputs.job == 'hrrrhist'
+        run: sudo apt-get update -q && sudo apt-get install -y -q libeccodes0 && pip install eccodes==2.50.1
       - name: Image model packages (imagerate only)
         if: inputs.job == 'imagerate'
         run: pip install -r requirements-ml.txt

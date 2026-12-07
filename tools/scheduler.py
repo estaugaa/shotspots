@@ -6,6 +6,9 @@ import json, os, subprocess, datetime as dt
 NOW = dt.datetime.now(dt.timezone.utc)
 # name, due hour (UTC), how to tell when it last ran, how to start it
 JOBS = [
+    ("historical HRRR layers", 15, ("status", "hrrrhist"), ["job.yml", "-f", "job=hrrrhist"]),   # training set #2: chains itself until done
+    ("historical GOES cloud tops", 17, ("status", "goeshist"), ["job.yml", "-f", "job=goeshist"]),   # training set #3: chains itself until done
+    ("historical forecasts", 14, ("status", "histfc"), ["job.yml", "-f", "job=histfc"]),   # training set #1: ~110 airports a day until all are in, then a no-op
     ("nightly check", 11, ("history", "data/test_history.jsonl"), ["regress.yml"]),
     ("fog chance", 3, ("status", "fogprob"), ["job.yml", "-f", "job=fogprob"]),
     ("walking routes", 10, ("status", "deeproutes"), ["job.yml", "-f", "job=deeproutes"]),
