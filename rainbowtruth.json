@@ -1,0 +1,159 @@
+{
+ "gen": "2026-12-07T19:11:43.924037Z",
+ "n_photos": 1667,
+ "dropped": {
+  "same photographer, same day": 795,
+  "sun not 1-45 deg up at the photo time": 303,
+  "place with rainbow photos on 6+ days (named place / spray)": 122
+ },
+ "events": 447,
+ "rules": {
+  "app: sun here + showers 25 km opposite": {
+   "fit": {
+    "hit": 0.152,
+    "ctrl": 0.0761,
+    "lift": 2.0,
+    "n": 230
+   },
+   "check": {
+    "hit": 0.129,
+    "ctrl": 0.0776,
+    "lift": 1.66,
+    "n": 217
+   },
+   "all": {
+    "hit": 0.141,
+    "within_1h": 0.26,
+    "ctrl": 0.0768,
+    "lift": 1.83,
+    "n": 447
+   }
+  },
+  "app: showery + sun breaks at the spot": {
+   "fit": {
+    "hit": 0.152,
+    "ctrl": 0.0732,
+    "lift": 2.08,
+    "n": 230
+   },
+   "check": {
+    "hit": 0.124,
+    "ctrl": 0.0822,
+    "lift": 1.51,
+    "n": 217
+   },
+   "all": {
+    "hit": 0.139,
+    "within_1h": 0.264,
+    "ctrl": 0.0776,
+    "lift": 1.79,
+    "n": 447
+   }
+  },
+  "sun here (>=20 min) + showers opposite": {
+   "fit": {
+    "hit": 0.143,
+    "ctrl": 0.0743,
+    "lift": 1.93,
+    "n": 230
+   },
+   "check": {
+    "hit": 0.115,
+    "ctrl": 0.0741,
+    "lift": 1.55,
+    "n": 217
+   },
+   "all": {
+    "hit": 0.13,
+    "within_1h": 0.248,
+    "ctrl": 0.0742,
+    "lift": 1.75,
+    "n": 447
+   }
+  },
+  "sun here (>=5 min) + showers opposite": {
+   "fit": {
+    "hit": 0.157,
+    "ctrl": 0.079,
+    "lift": 1.98,
+    "n": 230
+   },
+   "check": {
+    "hit": 0.143,
+    "ctrl": 0.0803,
+    "lift": 1.78,
+    "n": 217
+   },
+   "all": {
+    "hit": 0.15,
+    "within_1h": 0.268,
+    "ctrl": 0.0796,
+    "lift": 1.88,
+    "n": 447
+   }
+  },
+  "sun here + any rain opposite (>=0.05 mm)": {
+   "fit": {
+    "hit": 0.152,
+    "ctrl": 0.0768,
+    "lift": 1.98,
+    "n": 230
+   },
+   "check": {
+    "hit": 0.129,
+    "ctrl": 0.0803,
+    "lift": 1.61,
+    "n": 217
+   },
+   "all": {
+    "hit": 0.141,
+    "within_1h": 0.26,
+    "ctrl": 0.0785,
+    "lift": 1.8,
+    "n": 447
+   }
+  },
+  "sun here + rain opposite + dry toward the sun": {
+   "fit": {
+    "hit": 0.083,
+    "ctrl": 0.0388,
+    "lift": 2.13,
+    "n": 230
+   },
+   "check": {
+    "hit": 0.078,
+    "ctrl": 0.0365,
+    "lift": 2.15,
+    "n": 217
+   },
+   "all": {
+    "hit": 0.081,
+    "within_1h": 0.148,
+    "ctrl": 0.0377,
+    "lift": 2.14,
+    "n": 447
+   }
+  },
+  "sun here + rain here or opposite": {
+   "fit": {
+    "hit": 0.196,
+    "ctrl": 0.0982,
+    "lift": 1.99,
+    "n": 230
+   },
+   "check": {
+    "hit": 0.161,
+    "ctrl": 0.1052,
+    "lift": 1.53,
+    "n": 217
+   },
+   "all": {
+    "hit": 0.179,
+    "within_1h": 0.32,
+    "ctrl": 0.1016,
+    "lift": 1.76,
+    "n": 447
+   }
+  }
+ }
+}

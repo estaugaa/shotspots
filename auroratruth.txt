@@ -1,0 +1,22 @@
+Night-sky photographers by geomagnetic latitude and Kp (Commons, lower 48, 2005-; GFZ Kp). 191 photographer-nights.
+ratio = photographer-nights per night at that Kp / per night at Kp 0-3 (n in brackets). 2+ on 10+ = aurora being photographed.
+nights: Kp 0-3: 6917, Kp 4: 729, Kp 5: 243, Kp 6: 80, Kp 7: 30, Kp 8-9: 10
+
+mlat 36-38: Kp0-3 1.0(1)  Kp4 0.0(0)  Kp5 0.0(0)  Kp6 0.0(0)  Kp7 0.0(0)  Kp8-9 0.0(0)   -> first Kp with 2x: None
+mlat 38-40: Kp0-3 1.0(5)  Kp4 1.9(1)  Kp5 0.0(0)  Kp6 0.0(0)  Kp7 0.0(0)  Kp8-9 0.0(0)   -> first Kp with 2x: None
+mlat 40-42: Kp0-3 1.0(10)  Kp4 1.9(2)  Kp5 2.85(1)  Kp6 0.0(0)  Kp7 0.0(0)  Kp8-9 69.17(1)   -> first Kp with 2x: None
+mlat 42-44: Kp0-3 1.0(15)  Kp4 1.9(3)  Kp5 0.0(0)  Kp6 5.76(1)  Kp7 15.37(1)  Kp8-9 184.45(4)   -> first Kp with 2x: None
+mlat 44-46: Kp0-3 1.0(14)  Kp4 2.03(3)  Kp5 2.03(1)  Kp6 6.18(1)  Kp7 0.0(0)  Kp8-9 197.63(4)   -> first Kp with 2x: None
+mlat 46-48: Kp0-3 1.0(13)  Kp4 1.46(2)  Kp5 6.57(3)  Kp6 0.0(0)  Kp7 17.74(1)  Kp8-9 372.45(7)   -> first Kp with 2x: None
+mlat 48-50: Kp0-3 1.0(6)  Kp4 1.58(1)  Kp5 0.0(0)  Kp6 0.0(0)  Kp7 76.86(2)  Kp8-9 691.7(6)   -> first Kp with 2x: None
+mlat 50-52: Kp0-3 1.0(16)  Kp4 1.19(2)  Kp5 1.78(1)  Kp6 5.4(1)  Kp7 14.41(1)  Kp8-9 389.08(9)   -> first Kp with 2x: None
+mlat 52-54: Kp0-3 1.0(12)  Kp4 0.79(1)  Kp5 7.12(3)  Kp6 7.21(1)  Kp7 76.86(4)  Kp8-9 518.77(9)   -> first Kp with 2x: None
+mlat 54-56: Kp0-3 1.0(12)  Kp4 2.37(3)  Kp5 2.37(1)  Kp6 14.41(2)  Kp7 0.0(0)  Kp8-9 57.64(1)   -> first Kp with 2x: None
+mlat 56-58: Kp0-3 1.0(2)  Kp4 0.0(0)  Kp5 0.0(0)  Kp6 0.0(0)  Kp7 0.0(0)  Kp8-9 0.0(0)   -> first Kp with 2x: None
+  Washougal (45.58 N) is at mlat 51.1
+  Seattle (47.6 N) is at mlat 53.1
+  Bend (44.06 N) is at mlat 49.7
+  Denver (39.74 N) is at mlat 47.4
+  Duluth (46.79 N) is at mlat 55.5
+  Acadia (44.35 N) is at mlat 53.6
+  Chicago (41.88 N) is at mlat 50.8

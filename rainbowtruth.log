@@ -1,0 +1,50 @@
+0/447 events, 0 without weather
+50/447 events, 0 without weather
+100/447 events, 0 without weather
+150/447 events, 0 without weather
+200/447 events, 0 without weather
+250/447 events, 0 without weather
+300/447 events, 0 without weather
+350/447 events, 0 without weather
+400/447 events, 0 without weather
+/home/runner/work/shotspots/shotspots/tools/rainbowtruth.py:183: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  lines = [f"Rainbow rule vs Commons rainbow photos ({dt.datetime.utcnow():%Y-%m-%d}; ERA5 hourly via the Open-Meteo archive)",
+/home/runner/work/shotspots/shotspots/tools/rainbowtruth.py:188: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  out = {"gen": dt.datetime.utcnow().isoformat() + "Z", "n_photos": nraw, "dropped": dict(drop), "events": done, "rules": {}}
+Rainbow rule vs Commons rainbow photos (2026-12-07; ERA5 hourly via the Open-Meteo archive)
+Photos flagged rainbow: 1667. Dropped:
+  795: same photographer, same day
+  303: sun not 1-45 deg up at the photo time
+  122: place with rainbow photos on 6+ days (named place / spray)
+Events checked (random sample of the rest, max 700): 447; ERA5 found for 447, missing 0.
+hit = rule fires at the photo hour; ctrl = fires at the same hour on the 12 surrounding days at the same place.
+lift = hit / ctrl. fit = even years, check = odd years (a variant is chosen on fit and judged on check).
+
+app: sun here + showers 25 km opposite
+  all: hit 0.141 (within 1 h 0.26), ctrl 0.0768, lift 1.83, n=447
+  fit: {'hit': 0.152, 'ctrl': 0.0761, 'lift': 2.0, 'n': 230}
+  check: {'hit': 0.129, 'ctrl': 0.0776, 'lift': 1.66, 'n': 217}
+app: showery + sun breaks at the spot
+  all: hit 0.139 (within 1 h 0.264), ctrl 0.0776, lift 1.79, n=447
+  fit: {'hit': 0.152, 'ctrl': 0.0732, 'lift': 2.08, 'n': 230}
+  check: {'hit': 0.124, 'ctrl': 0.0822, 'lift': 1.51, 'n': 217}
+sun here (>=20 min) + showers opposite
+  all: hit 0.13 (within 1 h 0.248), ctrl 0.0742, lift 1.75, n=447
+  fit: {'hit': 0.143, 'ctrl': 0.0743, 'lift': 1.93, 'n': 230}
+  check: {'hit': 0.115, 'ctrl': 0.0741, 'lift': 1.55, 'n': 217}
+sun here (>=5 min) + showers opposite
+  all: hit 0.15 (within 1 h 0.268), ctrl 0.0796, lift 1.88, n=447
+  fit: {'hit': 0.157, 'ctrl': 0.079, 'lift': 1.98, 'n': 230}
+  check: {'hit': 0.143, 'ctrl': 0.0803, 'lift': 1.78, 'n': 217}
+sun here + any rain opposite (>=0.05 mm)
+  all: hit 0.141 (within 1 h 0.26), ctrl 0.0785, lift 1.8, n=447
+  fit: {'hit': 0.152, 'ctrl': 0.0768, 'lift': 1.98, 'n': 230}
+  check: {'hit': 0.129, 'ctrl': 0.0803, 'lift': 1.61, 'n': 217}
+sun here + rain opposite + dry toward the sun
+  all: hit 0.081 (within 1 h 0.148), ctrl 0.0377, lift 2.14, n=447
+  fit: {'hit': 0.083, 'ctrl': 0.0388, 'lift': 2.13, 'n': 230}
+  check: {'hit': 0.078, 'ctrl': 0.0365, 'lift': 2.15, 'n': 217}
+sun here + rain here or opposite
+  all: hit 0.179 (within 1 h 0.32), ctrl 0.1016, lift 1.76, n=447
+  fit: {'hit': 0.196, 'ctrl': 0.0982, 'lift': 1.99, 'n': 230}
+  check: {'hit': 0.161, 'ctrl': 0.1052, 'lift': 1.53, 'n': 217}
