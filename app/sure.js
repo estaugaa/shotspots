@@ -76,11 +76,15 @@ function sureFor(s, w, f0) {
   if (e && (e.colour <= 0.1 || e.colour >= 0.9)) { lvl++; measured = false; basis += `; ${Math.round(e.colour * 100)}% of ${e.n} ECMWF ensemble runs give colour here (ESTIMATED: still being graded)`; }
   const why = (f && f.why || []).slice(0, 3).join(" ");
   if (lead >= 2 && /\bfog\b/i.test(why)) { lvl--; const a = typeof accFor === "function" && accFor(s, "fog"); down.push(a ? `rests on a fog forecast (day-ahead fog forecasts came true ${oneIn(a.e.hit, a.e.hit + a.e.false_alarm)} times last month)` : "rests on a fog forecast"); }
+  else if (lead >= 2 && /low cloud deck|cloud deck/i.test(why) && deckChance(s, w) != null) {   // graded chance (modelpick.js): only a toss-up lowers the label
+    const pd = deckChance(s, w), txt = `${Math.round(pd * 100)}% chance of a low cloud deck (calibrated against airport reports, held out by day)`;
+    if (pd > 0.25 && pd < 0.75) { lvl--; down.push(`rests on a low cloud deck that's a toss-up: ${txt}`); } else basis += `; ${txt}`; }
   else if (lead >= 2 && /low cloud deck|cloud deck/i.test(why)) { lvl--; const a = typeof accFor === "function" && accFor(s, "low"); down.push(a ? `rests on a low cloud forecast (day-ahead ones came true ${oneIn(a.e.hit, a.e.hit + a.e.false_alarm)} times last month)` : "rests on a low cloud forecast"); }
   if (typeof dataDepth === "function" && dataDepth(s).filter(x => x.on).length <= 1) { lvl--; down.push("little is measured about the spot itself"); }
   lvl = Math.max(0, Math.min(2, lvl));
   return { lvl, word: SURE_WORD[lvl], basis, down, measured };
 }
+function deckChance(s, w) { const k = typeof skyAt === "function" ? skyAt(s, w) : null; return k && k.pDeck != null ? k.pDeck : null; }
 function sureTag(s, w, f) {
   const c = sureFor(s, w, f); if (!c) return "";
   const tip = `How sure: ${c.word}. ${c.basis[0].toUpperCase() + c.basis.slice(1)}${c.down.length ? "; less sure because it " + c.down.join(" and ") : ""}.`;
