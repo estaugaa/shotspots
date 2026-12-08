@@ -33,7 +33,7 @@ All of these run on GitHub Actions against the live site. Run one with
 | Ensemble chance of colour vs webcam warm sky, next to the app's sky score on the same events (`ens`: rho overall and per camera, by lead; `use`) | job=leadgrade -> feed/leadgrade.json `ens`; tests/test_ensemble.py | daily |
 | Prediction log: live site ranks the next sunrise/sunset for 8 places (top 20, layers, sky inputs), and the sky model at ~540 webcams | `tools/scoretest.py --live` -> data/archive/predictions, predcams | nightly (regress.yml) |
 | Predictions vs truth (webcam colour, airport low cloud and fog; Spearman, spot and night level; webcam points by camera, event, lead time) | diag.yml `tools/predeval.py [days]` -> branch `diag-predeval` | weekly, once windows are over |
-| Canvas curve per truth source (ridge, road, photos), held out by day | `python tools/canvascheck.py` (needs data/ from the data branch) | before changing canvasFloor |
+| Canvas curve per truth source (ridge, road, photos; also with GOES-measured and HRRR day-ahead cloud from data/hist, and photos by season), held out by day | `python tools/canvascheck.py` (needs data/ from the data branch) | before changing canvasFloor |
 | Unified sky model (features, beats the formula only where the truth isn't the formula, thin sources not judged) | `pytest tests/test_unified.py` | with the unit tests |
 | Weekly tuner (weights from app.js, held-out fit recovers known weights, 2+ sources rule, forward check) | `pytest tests/test_tuner.py` | with the unit tests |
 | Archive (append, de-dup, monthly files, readers' windows, old-file migration) | `pytest tests/test_archive.py` | every pipeline push |
@@ -55,6 +55,7 @@ Rules
 - Judge ranking changes on the same forecast (scorecmp), not on runs from different days.
 
 ## Latest results
+- 2026-12-08: canvas curve with satellite cloud (tools/canvascheck.py): ridge cameras + GOES prefer a flat curve (held out 0.343 vs 0.081), rated photos + GOES over 445 days don't beat the current 0.32 held out (0.189 vs 0.204); no change (DECISIONS).
 - 2026-12-06: data depth of the week's top 10s on the live site (Playwright, dataDepth per pick): one-part picks Washougal 20/70, Denver 28/75, Bend 11/54, Moab 3/38, Acadia 0/19; every one of them a starter view spot without a horizon card (fixed as deepnat runs). With road times for the week's picks and for starter spots at home: Washougal routed picks 33/70 -> 53/58, one-part 20 -> 2; Denver routed 28/77 -> 52/63, one-part 26 -> 6. Scoring test 6/6.
 - 2026-12-03: moments grading re-run locally on the data branch's archive (Dec 1-3): align 67% seen of 136 graded (332 without an airport within 60 km), aurora 65% of 287 (was 0 graded: Alaska not covered). Northern Minnesota Kp 5 call for Dec 4 03 UTC dropped by the cloud check (100% forecast). Tests: show rule, night grading at the hour, cloud check.
 - 2026-12-01: moments engine run locally on 8 tiles (Gorge, Rainier, Moab, Grand Canyon, Denver): 15 alignments in 5 of them, all with plausible geometry (e.g. December sunrise at 121.5 deg behind Mount Waas from Balanced Rock); first version listed grazing rise/set pairs minutes apart and the same alignment 5-7 days running (fixed, test added). In the live app with the tiles served: rows appear under 'Moments this week' at Moab, Grand Canyon and Washougal, no page errors.
