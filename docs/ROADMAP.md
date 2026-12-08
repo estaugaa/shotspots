@@ -115,6 +115,8 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
   mid is now report-only and the app applies none of it.
   Dec 7: median-bin calibration, GFS+ECMWF blend and low-deck chance per region and lead (pipeline/mos.py, held out,
   self-switching); ICON and GEM captured. On for day 1 east and west from the first run; tools/mosexp.py re-runs the test.
+  Dec 8: refit on years of history (data/hist, tools/histmos.py) loses to the nightly fit on the same events (history has
+  total cloud only, no ECMWF layers), so it stays off; GOES checks high cloud (fair) and mid (weak truth). Left: ensemble gate.
 - 5.3 Staleness monitor: re-run or flag jobs whose status is older than expected. done (Nov 30, claude/staleness-weekly-report: pipeline/staleness.py after every GOES run -> feed/staleness.json; scheduler re-starts one stale job a pass; Settings shows the list. Dry run on the Nov 30 data: nothing stale)
 - 5.4 Weekly one-page report (accuracy by source, changes, rollbacks): Eric's only review. done (Nov 30, claude/staleness-weekly-report: pipeline/review.py at the end of Monday's weekly run -> feed/review.json; Settings > Weekly review or #review. First real one Dec 7)
 - 5.5 One-tap outing rating after each sunrise/sunset (colour + fog) for spots opened or saved that day, sent only on tap through the outcome form, so real outcomes reach the tuner. done (Nov 30: app/rateout.js; checked in a local preview; first real rows to read once Eric logs some)

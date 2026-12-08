@@ -1,6 +1,7 @@
 # Status (update at the end of every work session)
 
 ## Running
+- 2026-12-08 History refit tested (tools/histmos.py; diag.yml script=histmos.py -> diag-histmos): years of history lose to the nightly 7-day fit on the same nightly events because history has no ECMWF cloud layers (west MAE 18.6 vs 22.4, east 12.0 vs 15.1), so the gate keeps mos.py on the nightly archive; nothing changed live. GOES check: HRRR high cloud agrees fairly (rank 0.53-0.57), mid barely (0.17-0.25, weak truth). Details in DECISIONS.
 - 2026-12-07 Training set #4, sky colour (data/hist/colour/colour.csv.gz + summary.json), rebuilt after every image-rating run (job=imagerate daily; also job=colourhist): 1,070 sky photos at 60 airports on Dec 7, forecast columns fill as hist/fc, hrrr, goes reach those airports; ~5,500 rows after ~20 rating runs. For the unified model / tuner (3.1, 5.1).
 - 2026-12-07 How-sure label graded against camera colour (tools/suregrade.py): spread rule holds, pick raise dropped for sunrise/sunset, ensemble raise off until leadgrade ens.use. 6.2 calibration waits for steady vivid_by_score bands (Dec 7 webcams: 3/8/4/6/16% vivid by band, one snapshot; 40-59 has 74 frames).
 - 2026-12-07 Historical training sets building on Actions (job.yml histfc / hrrrhist / goeshist, scheduler daily, self-chaining): data/hist/fc (day-ahead total cloud, 4 models, vs airport reports, since Mar 2024), data/hist/hrrr (HRRR layers 12-40 h), data/hist/goes (GOES cloud tops incl. high cloud). For the blend, calibration and deck probability (leadgrade.py) to fit on years, not days.
