@@ -1,0 +1,138 @@
+Load profile http://127.0.0.1:40627/ (local checkout build ss2-v89) at 45.582,-122.353: Chromium, 150 ms RTT, 1.6 Mbit/s, CPU x4, 375x812
+
+=== cold (first visit) ===
+first paint 1600 ms | picks shown 10458 ms | forecast 8554 ms | core data 8554 ms | picks changed 0x, moved 0x (last - ms) | other cards changed 4x | list redraws 27 | layout shift 0.005
+205 requests, 5310 KB transferred (scripts 936, feed 4334, other sites 40); last request done 37008 ms | long script tasks 72 totalling 17409 ms
+largest downloads: 776KB /feed/spotphotos.json (done 35912 ms); 523KB /feed/hrrr.json (done 33242 ms); 326KB /data.js (done 5658 ms); 300KB /feed/light/45_-123.json (done 34060 ms); 229KB /feed/nps.json (done 20171 ms); 161KB /feed/deep/45_-123.json (done 35088 ms); 158KB /feed/deep/46_-123.json (done 36730 ms); 132KB /feed/darkgrid.json (done 16023 ms); 129KB /app.js (done 3977 ms); 124KB /feed/light/45_-122.json (done 28608 ms)
+timeline:
+  6108ms long task 352ms
+  6130ms page height 812 -> 1650
+  7937ms page height 1650 -> 1892
+  8543ms long task 522ms
+  8554ms forecast loaded
+  8554ms core data ready (BOOT.core)
+  8554ms page height 1892 -> 2361
+  8931ms long task 203ms
+  10456ms long task 1394ms
+  10459ms picks shown: multnomah | lan-su-garden | lacamas (first at y=688)
+  10459ms page height 2448 -> 2990
+  10884ms page height 3080 -> 3589
+  11311ms long task 364ms
+  11313ms page height 3589 -> 4485
+  11659ms long task 322ms
+  15615ms long task 333ms
+  16206ms long task 295ms
+  16790ms long task 294ms
+  17395ms long task 287ms
+  18040ms long task 324ms
+  18352ms page height 4485 -> 5280
+  24293ms long task 1325ms
+  25303ms long task 454ms
+  26121ms long task 486ms
+  26927ms long task 406ms
+  28484ms long task 529ms
+  30212ms long task 455ms
+  31854ms long task 440ms
+  31854ms long task 748ms
+  33238ms long task 997ms
+  34311ms long task 447ms
+  35446ms long task 408ms
+  36015ms long task 445ms
+  36791ms long task 521ms
+layout shifts:
+  6107ms 0.004 top>topr y8->8 h36->36 'Loading weather…
+    ⚙
+    ◐'
+
+=== warm (returning, service worker) ===
+first paint 588 ms | picks shown 8360 ms | forecast 5051 ms | core data 11193 ms | picks changed 0x, moved 0x (last - ms) | other cards changed 3x | list redraws 10 | layout shift 0.002
+206 requests, 1335 KB transferred (scripts 12, feed 1321, other sites 0); last request done 21259 ms | long script tasks 64 totalling 13727 ms
+largest downloads: 712KB /feed/planner.json (done 11044 ms); 569KB /feed/wildlife.json (done 10271 ms); 1KB /endpoints.json (done 1871 ms); 0KB fonts.googleapis.com (done 411 ms); 0KB cdnjs.cloudflare.com (done 411 ms); 0KB /style.css (done 566 ms); 0KB /astro.js (done 574 ms); 0KB /data.js (done 581 ms); 0KB cdnjs.cloudflare.com (done 413 ms); 0KB /app.js (done 604 ms)
+timeline:
+  1049ms long task 232ms
+  5051ms forecast loaded
+  8358ms long task 3266ms
+  8360ms picks shown: multnomah | lan-su-garden | wahkeena (first at y=688)
+  8360ms page height 2853 -> 3877
+  9585ms long task 431ms
+  9889ms long task 212ms
+  9890ms page height 4023 -> 4843
+  10989ms long task 455ms
+  10990ms page height 4843 -> 5058
+  11193ms core data ready (BOOT.core)
+  15579ms long task 529ms
+  16551ms long task 522ms
+  17323ms long task 441ms
+  17830ms long task 502ms
+  18605ms long task 428ms
+  19137ms long task 528ms
+  19892ms long task 412ms
+  20413ms long task 517ms
+  20741ms page height 5058 -> 5678
+  24986ms long task 985ms
+layout shifts:
+  8357ms 0.002 top>topr y8->8 h36->36 'Updated now
+    ⚙
+    ◐'
+CPU, warm load (self time = in the function itself; total = including what it calls):
+  self    1378 ms  cosd astro.js:5
+  self    1213 ms  atan2d astro.js:5
+  self    1141 ms  sind astro.js:5
+  self     942 ms  nearestPt app.js:207
+  self     602 ms  km app.js:79
+  self     438 ms  driveMin app.js:104
+  self     343 ms  terrainLightDay terrainsun.js:8
+  self     320 ms  rev astro.js:4
+  self     298 ms  fitFor app.js:565
+  self     249 ms  hourAt app.js:224
+  self     211 ms  fitFor live.js:173
+  self     178 ms  scrollIntoView
+  self     173 ms  skyAt app.js:361
+  self     170 ms  hourAt modelpick.js:78
+  self     166 ms  fitFor feed.js:159
+  self     164 ms  laYMD astro.js:72
+  self     143 ms  (anonymous) app.js:476
+  self     125 ms  horiz astro.js:35
+  self     117 ms  sunEcl astro.js:10
+  self     112 ms  refr astro.js:43
+  self     110 ms  hrrrId feed.js:66
+  self     109 ms  fitFor extras.js:176
+  self     109 ms  hourAt nowcast.js:90
+  self     103 ms  dest app.js:87
+  self     100 ms  rankFor app.js:685
+  self      91 ms  (anonymous) live.js:35
+  self      89 ms  (anonymous) access.js:14
+  self      80 ms  modelAt modelpick.js:68
+  self      79 ms  liveFacts live.js:162
+  self      78 ms  extrasHtml extras.js:200
+  total  12437 ms  rankFor app.js:685
+  total  11463 ms  fitFor perf.js:9
+  total  11385 ms  fitFor phototime.js:21
+  total  11351 ms  fitFor score2.js:57
+  total  11118 ms  fitFor nowcast.js:107
+  total  10706 ms  fitFor hours.js:39
+  total  10473 ms  fitFor extras.js:176
+  total   8711 ms  fitFor access.js:22
+  total   8611 ms  __topsOne app.js:753
+  total   8580 ms  fitFor alerts.js:11
+  total   8403 ms  fitFor feed.js:159
+  total   6462 ms  step app.js:759
+  total   5587 ms  renderNow seed.js:69
+  total   5586 ms  renderNow camera.js:128
+  total   5581 ms  renderNow nearby.js:72
+  total   5570 ms  renderNow forms.js:84
+  total   5568 ms  renderNow alerts.js:191
+  total   5548 ms  renderNow alerts.js:60
+  total   5515 ms  renderNow shots.js:185
+  total   5511 ms  renderNow app.js:1260
+  total   5511 ms  renderNow app.js:818
+  total   5494 ms  renderNow ensemble.js:53
+  total   5493 ms  renderNow confidence.js:42
+  total   5492 ms  renderNow rateout.js:88
+  total   5490 ms  renderNow moments.js:145
+  total   5459 ms  renderNow extras.js:229
+  total   5313 ms  renderNow now.js:39
+  total   5083 ms  paint perf.js:17
+  total   5083 ms  paint live.js:171
+  total   5083 ms  paint app.js:1174
+  garbage collection 431 ms
