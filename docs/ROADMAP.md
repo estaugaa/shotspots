@@ -88,6 +88,8 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
 - 3.2 Event models with their own truth: rainbows (Commons 'rainbow' photos), fog (airports), fresh snow (SNODAS),
   aurora (OVATION), wildlife gatherings (eBird counts vs normal). done for rainbow, snow, aurora (Dec 1: rainbow rule 1.8x usual on 447 Commons rainbows; fresh snow 83% caught, 69% confirmed by SNODAS; aurora: Commons too thin, 191 photographer-nights; no score change, reasons labelled modeled with the skill). Wildlife waits on EBIRD_KEY
 - 3.3 Night and Wildlife scoring onto measured truth (v1 today). doing (claude/night-33, Dec 1), Night part: pipeline/nightcal.py
+  Wildlife half: doing (claude/wild-33, Dec 8): pipeline/wildscore.py backtests which eBird measure (recent week, same week last
+  year, all-time species) predicts next week's species at ~150 hotspots vs the current score; ranking changes only for a winner.
   measures how often night skies were clear (airport reports through the dark hours, below 12,000 ft) for each same-day
   forecast low/mid cloud amount, ~88 airports in 11 regions since 2025-03, held out from 2026-03; app/sky.js uses the curve
   in place of the old step only if it beats it on held-out nights (feed nightcal.json live). High cloud stays forecast

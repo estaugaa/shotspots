@@ -1,0 +1,34 @@
+name: Wildlife ranking check
+# Roadmap 3.3 (Wildlife): which eBird measure predicts next week's sightings at a hotspot (pipeline/wildscore.py).
+# A branch push touching it runs the backtest with the project's eBird key and saves the result to branch
+# diag-wildscore, so the ranking is changed only after the test, and before anything is merged.
+on:
+  push:
+    branches-ignore: [main]
+    paths: ["pipeline/wildscore.py", ".github/workflows/wild-check.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      EBIRD_KEY: ${{ secrets.EBIRD_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/data
+        with:
+          mode: setup
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.lock
+      - run: python -m pipeline wildscore 2>&1 | tail -n 200 | tee wildscore.log
+      - name: Push the result to the diag-wildscore branch
+        if: always()
+        run: |
+          mkdir -p out && cp wildscore.log out/ 2>/dev/null; cp feed/wildscore.json feed/status/wildscore.json out/ 2>/dev/null || true
+          cd out && git init -q && git checkout -q -b diag-wildscore && git add -A
+          git -c user.name=diag -c user.email=diag@users.noreply.github.com commit -qm "wildscore ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" diag-wildscore
