@@ -44,16 +44,6 @@ def _gz(p):
     except FileNotFoundError: return []
 
 
-def load_colour(kind):
-    """Rated sky photos with GOES ('g') or HRRR day-ahead ('h') low/mid/high; no rain or sun-gap input in this set."""
-    rows = []
-    for r in _gz(DATA / "hist" / "colour" / "colour.csv.gz"):
-        v = {k: _f(r.get(f"{kind}_{k}")) for k in ("low", "mid", "high")}; y = _f(r.get("vivid_sky"))
-        if None in v.values() or y is None: continue
-        rows.append(dict(v, pop=0, p_low=None, p_mid=None, y=y, day=r["date"], event=r["event"], region=r["sid"]))
-    return rows
-
-
 def _km(a, b, c, d):
     return 6371 * math.hypot(math.radians(c - a), math.radians(d - b) * math.cos(math.radians(a)))
 
@@ -121,7 +111,7 @@ def main():
     web = tuner.load_webcams(today)
     ridge = [r for r in web if r["region"] == "ac" and r.get("face") is not None and r["face"] <= 50]
     sources = {"ridge": ridge, "road": [r for r in web if r["region"] != "ac"], "photos": tuner.load_photos(),
-               "ridge_goes": ridge_goes(ridge, today), "photos_goes": load_colour("g"), "photos_hrrr": load_colour("h")}
+               "ridge_goes": ridge_goes(ridge, today), "photos_goes": tuner.load_colour("g"), "photos_hrrr": tuner.load_colour("h")}
     print(f"current {cur}")
     for k, rows in sources.items():
         o = check(k, rows, cur)

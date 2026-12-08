@@ -13,11 +13,11 @@ Not yet, because no truth row has them: fog vs spot height, fresh snow on the gr
 (facing, water, height, forest/waterfall). They are listed in the report under 'missing' so nobody reads them as tested.
 
 Target: each source's outcome turned into a percentile within that source (webcams: colour vs the camera's own median;
-image-model vivid share for webcam frames and Commons sky photos), sources weighted equally; a per-source intercept is fitted
+image-model vivid share for webcam frames and Commons sky photos; colour: photos near airports with HRRR's day-ahead cloud), sources weighted equally; a per-source intercept is fitted
 and dropped (Spearman within a source doesn't see it).
 Held out by day (tuner.fold_of: the same day out in every source) and, for webcams, by camera network. Compared with the
 app's formula at its current weights on the same rows: Spearman, and the 5th percentile of the gain over a day bootstrap.
-It would switch only if better on 2+ sources with enough days (tuner.MIN_DAYS); until then this is a report:
+It would switch only if better on both truth families (tuner.FAMILY: cameras and photos) with enough days (tuner.MIN_DAYS); until then this is a report:
 feed/unified.json and data/unified/log.jsonl. Runs in the weekly tuner job.
 
     python -m pipeline unified
@@ -119,9 +119,11 @@ def evaluate(sources, cur):
 
 def run():
     today = utcnow().date(); cur = tuner.current_weights()
-    sources = {"webcams": tuner.load_webcams(today), "camvivid": tuner.load_camvivid(today), "photos": tuner.load_photos()}
+    sources = {"webcams": tuner.load_webcams(today), "camvivid": tuner.load_camvivid(today), "photos": tuner.load_photos(),
+               "colour": tuner.load_colour()}
     ev = evaluate(sources, cur)
-    verdict = "would switch" if len(ev["better_on"]) >= 2 else f"keep the formula (model better held-out on {len(ev['better_on'])} source(s): {', '.join(ev['better_on']) or 'none'}; needs 2+)"
+    fam = tuner.families(ev)
+    verdict = "would switch" if len(fam) >= 2 else f"keep the formula (model better held-out on {', '.join(ev['better_on']) or 'no source'}: {len(fam)} truth family; needs cameras and photos)"
     rec = {"at": iso(utcnow()), "shadow": True, "verdict": verdict, "formula_weights": cur, "missing": MISSING,
            "outcomes": tuner.outcomes_tracking(), **ev}
     D.mkdir(parents=True, exist_ok=True)

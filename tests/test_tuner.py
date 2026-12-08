@@ -46,7 +46,7 @@ def test_one_source_is_not_enough(monkeypatch):
     ev = tuner.evaluate(src, CUR)
     assert "not enough" in ev["sources"]["photos"]["note"]
     prop, why = tuner.decide(ev, CUR)
-    assert prop is None and "needs 2+" in why
+    assert prop is None and "needs cameras and photos" in why
 
 
 def test_thin_data_proposes_nothing():
@@ -60,3 +60,30 @@ def test_forward_check_judges_only_new_days():
     fwd = tuner.forward_check(prev, {"webcams": old + new}, CUR)
     assert fwd["sources"]["webcams"]["n"] == len(new) and fwd["verdict"] == "better"
     assert tuner.forward_check(None, {"webcams": new}, CUR) is None
+
+
+def test_two_photo_sources_are_one_truth_family(monkeypatch):
+    monkeypatch.setattr(tuner, "BOOT", 60)
+    src = {"photos": synth(25, 30, TRUE, 8, 9), "colour": synth(25, 30, TRUE, 8, 10)}   # same photos, other cloud inputs
+    ev = tuner.evaluate(src, CUR)
+    assert set(ev["better_on"]) == {"photos", "colour"}
+    prop, why = tuner.decide(ev, CUR)
+    assert prop is None and "1 truth family" in why
+
+
+def test_colour_set_reads_hrrr_or_goes(tmp_path, monkeypatch):
+    import gzip
+    d = tmp_path / "hist" / "colour"; d.mkdir(parents=True)
+    with gzip.open(d / "colour.csv.gz", "wt", encoding="utf-8") as f:
+        f.write("date,event,sid,vivid_sky,h_low,h_mid,h_high,g_low,g_mid,g_high\n"
+                "2025-06-01,sunset,PDX,0.4,10,50,0,5,60,20\n2025-06-02,sunrise,PDX,0.2,,,,1,2,3\n")
+    monkeypatch.setattr(tuner, "DATA", tmp_path)
+    h, g = tuner.load_colour("h"), tuner.load_colour("g")
+    assert len(h) == 1 and h[0]["mid"] == 50 and h[0]["p_low"] is None and h[0]["day"] == "2025-06-01"
+    assert len(g) == 2 and g[1]["high"] == 3
+
+
+def test_a_family_with_a_losing_member_does_not_count():
+    ev = {"better_on": ["webcams", "photos"], "sources": {"webcams": {"gain": 0.1}, "photos": {"gain": 0.08}, "colour": {"gain": -0.09},
+                                                         "camvivid": {"n": 5}}}
+    assert tuner.families(ev) == ["cameras"]
