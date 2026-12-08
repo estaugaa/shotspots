@@ -35,7 +35,8 @@ PROMPTS = {"vivid": ["a photo of a vivid colourful sunset sky", "a photo of a su
            "other": ["a photo of a building", "a photo of people", "an indoor photo"]}
 PER_RUN = 3000
 BUDGET_MIN = 150
-COLS = ["pid", "cell", "date", "event", "vivid", "aes", "dull", "fog", "night", "plain", "other", "words"]
+COLS = ["pid", "cell", "date", "event", "vivid", "aes", "dull", "fog", "night", "plain", "other", "words", "lat", "lon"]
+FC_SHARE = 0.5   # of each run: photos since 2024-03 near a forecast-set airport first (colourhist.py, training set #4)
 SKY_MIN = 0.5   # a sky photo: at least half the model's answer is a sky/weather prompt (vivid, plain, dull, fog)
 
 
@@ -208,14 +209,35 @@ def run():
         return "photo file with page ids (v3) not ready yet"
     cells = {f.name[:-8] for f in photoweather.WX.glob("*.json.gz")}
     rated = _rated(); random.seed(len(rated))
-    cand = [(f"{ck[0]:g}_{ck[1]:g}", d, ev, r["pid"], r["words"]) for ck, d, ev, r in photoweather.photo_events(pf)
-            if ev and r.get("pid") and f"{ck[0]:g}_{ck[1]:g}" in cells and (r["pid"] not in rated or not rated[r["pid"]].get("plain"))]
-    random.shuffle(cand); cand.sort(key=lambda c: "s" not in c[4])   # files named sunset/sunrise/afterglow first (stable: shuffled within)
-    cand = cand[:PER_RUN]
+    from . import colourhist, histfc
+    try:
+        st = histfc.stations()
+    except Exception as e:
+        soft_fail("imagerate: forecast-set airports", e); st = {}
+    near = {}
+    def by_airport(la, lo):   # within 50 km of a forecast-set airport (cached on a ~1 km grid)
+        k = (round(la, 2), round(lo, 2))
+        if k not in near:
+            near[k] = colourhist.nearest_station(st, la, lo) is not None
+        return near[k]
+    cand, fcand = [], []
+    for ck, d, ev, r in photoweather.photo_events(pf, years=(photoweather.Y0, utcnow().year)):
+        if not ev or not r.get("pid") or (r["pid"] in rated and rated[r["pid"]].get("plain")):
+            continue
+        c = (f"{ck[0]:g}_{ck[1]:g}", d, ev, r["pid"], r["words"], r["lat"], r["lon"])
+        if d >= str(colourhist.START) and st and by_airport(float(r["lat"]), float(r["lon"])):
+            fcand.append(c)
+        elif c[0] in cells and int(d[:4]) <= photoweather.Y1:
+            cand.append(c)
+    for x in (cand, fcand):
+        random.shuffle(x); x.sort(key=lambda c: "s" not in c[4])   # files named sunset/sunrise/afterglow first (stable: shuffled within)
+    nf = min(len(fcand), int(PER_RUN * FC_SHARE))
+    cand = fcand[:nf] + cand[:PER_RUN - nf]
+    log.info("imagerate: %d candidates near forecast airports since %s (%d this run), %d with ERA5", len(fcand), colourhist.START, nf, len(cand) - nf)
     rater = Rater()
     urls = _thumbs([c[3] for c in cand])
     new = 0
-    for cell, d, ev, pid, words in cand:
+    for cell, d, ev, pid, words, la, lo in cand:
         if left() < 15:
             break
         u = urls.get(pid)
@@ -223,7 +245,7 @@ def run():
             continue
         try:
             img = http(u, headers=H, timeout=30).content
-            rated[pid] = {"pid": pid, "cell": cell, "date": d, "event": ev, "words": words, **rater.rate(img)}; new += 1
+            rated[pid] = {"pid": pid, "cell": cell, "date": d, "event": ev, "words": words, "lat": la, "lon": lo, **rater.rate(img)}; new += 1
         except Exception as e:
             soft_fail("imagerate: photo", e)
         time.sleep(0.5)
@@ -233,5 +255,9 @@ def run():
     res = {"gen": iso(utcnow()), "kind": "MODELED (CLIP ViT-B/32 + LAION aesthetic v1) on MEASURED photos", "photos": analyse(rated), "webcams": webcams(rater)}
     FEED.mkdir(parents=True, exist_ok=True); json.dump(res, open(OUT, "w"), separators=(",", ":"))
     p = res["photos"]
+    try:
+        ch = colourhist.build(st)
+    except Exception as e:
+        soft_fail("imagerate: colour training set", e); ch = "colour set not rebuilt"
     return (f"{new} photos rated this run ({len(rated)} in all, {p.get('n', 0)} sky photos with weather); formula vs vivid {p.get('spearman_formula_vivid')}; "
-            f"webcam warm-pixel share vs vivid {res['webcams'].get('spearman_skywarm_vivid')}")
+            f"webcam warm-pixel share vs vivid {res['webcams'].get('spearman_skywarm_vivid')}; colour set: {ch}")

@@ -353,7 +353,8 @@ function hzBlock(p, w) {
       x = Math.floor(x); y = Math.floor(y); return x < 0 || y < 0 || x >= g.nx || y >= g.ny ? null : +g.d9[y * g.nx + x] * 10 + 5; };
     const v = HZ_KM.map(k => cell(dest(best, best.az, k))); if (v.every(x => x != null)) sat = Math.round(Math.max(...v.map((x, i) => HZ_KM[i] >= 190 ? x * 0.6 : x)));
   }
-  if (sat != null) { const wS = lead < 1 ? 0.7 : 0.5; return { block: Math.round(wS * sat + (1 - wS) * block), worst, sat, fc: Math.round(block) }; }
+  // satellite share: fitted per lead against airport reports at sunrise/sunset once there are enough pairs (pipeline/nowcast.py blend), else fixed
+  if (sat != null) { const bl = g.blend && g.blend[String(Math.min(3, Math.max(1, Math.round(lead))))], wS = bl && bl.w != null ? bl.w : lead < 1 ? 0.7 : 0.5; return { block: Math.round(wS * sat + (1 - wS) * block), worst, sat, fc: Math.round(block) }; }
   return { block: Math.round(block), worst };
 }
 let __skyMemo = {}, __skyMemoAt = 0;

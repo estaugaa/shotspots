@@ -77,7 +77,7 @@ def _stations():
     return s
 
 
-def photo_events(photos_file):
+def photo_events(photos_file, years=None):
     """Each photo with a time zone and in the years covered: (cell, local date, "r" sunrise / "s" sunset / "" other, row).
     Shared with imagerate.py so both use the same golden-hour windows."""
     import numpy as np
@@ -102,7 +102,7 @@ def photo_events(photos_file):
             t = dt.datetime.strptime(r["taken"], "%Y-%m-%d %H:%M")
         except ValueError:
             continue   # impossible camera dates (Feb 30) in files from before the extraction checked them
-        if not (Y0 <= t.year <= Y1):
+        if not ((years or (Y0, Y1))[0] <= t.year <= (years or (Y0, Y1))[1]):
             continue
         day = t.date()
         if (ck, day) not in sunc:

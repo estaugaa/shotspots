@@ -19,7 +19,14 @@
      sat      under 3 h ahead with a satellite scan under 50 min old over the spot (goes_grid, the nowcast): as "live".
               ESTIMATED until the nowcast's grading is in
      ens      the ECMWF ensemble (ensemble.js) near the planning point nearly unanimous on colour (<= 10% or >= 90% of
-              51 runs) raises a golden-hour window one level. ESTIMATED until pipeline/ensemble.py has graded it */
+              51 runs) raises a golden-hour window one level. ESTIMATED until pipeline/ensemble.py has graded it
+   Graded Dec 7 (tools/suregrade.py, 3,231 ridge/road camera sunrises and sunsets, 7 days, forecasts 1-3 days ahead vs
+   measured sky colour): the spread label holds (the score ranks real colour 0.23 when "sure", -0.01 when "unsure";
+   difference 90% CI 0.18-0.33 by day bootstrap). Events the pick rule raised ranked colour like unsure ones (0.03 vs
+   0.01, CI -0.06 to 0.12), so pick no longer raises sunrise/sunset windows; it stays (ESTIMATED) for other windows,
+   which cameras can't grade. The ensemble raise is off until leadgrade.json ens.use (Dec 7: 25 events, rho -0.32).
+   Neither label narrows how far colour strays for the same score: "sure" means the score ranks well, not a tighter
+   colour. */
 "use strict";
 const SURE_WORD = ["unsure", "fair", "sure"];
 let __cloudShift = 0;   // non-zero only inside pickRobust: every hourAt answer shifted to one model's cloud
@@ -59,7 +66,10 @@ function sureFor(s, w, f0) {
   const o = typeof fd === "function" && fd("obs"), near = o && (o.stations || []).some(x => x.lat && km(s, x) < 25 && Date.now() - new Date(x.t) < 2 * 36e5);
   const satAge = lead < 3 ? satFresh(s) : null;
   if ((w.kind === "now" || w.live || lead < 2) && near) { err = 8; basis = "an airport report within 25 km steers this window (ESTIMATED: not separately measured)"; measured = false; }
-  else if (satAge != null) { err = 10; basis = `the satellite scan from ${satAge} min ago covers this spot and the next 3 hours (ESTIMATED: the satellite nowcast is still being graded)`; measured = false; }
+  else if (satAge != null) {   // graded against airport reports (pipeline/nowcast.py skill): MEASURED once each lead has 2,000+ reports
+    const g = fd("goes_grid"), sk = g && g.skill && g.skill[String(Math.min(3, Math.max(1, Math.round(lead))))];
+    if (sk && sk.mae != null && sk.n >= 2000) { err = sk.mae; basis = `the satellite scan from ${satAge} min ago covers this spot; ${Math.max(1, Math.round(lead))} h on, its cloud misses by about ${Math.round(sk.mae)} points (MEASURED against ${sk.n.toLocaleString()} airport reports)`; }
+    else { err = 10; basis = `the satellite scan from ${satAge} min ago covers this spot and the next 3 hours (ESTIMATED: the satellite nowcast is still being graded)`; measured = false; } }
   else {
     const c = typeof confAt === "function" ? confAt(at) : null;
     const sk = typeof CALIB !== "undefined" && CALIB && CALIB.skill && CALIB.skill[`best_match/${s.lon < -100 ? "west" : "east"}`];
@@ -70,9 +80,9 @@ function sureFor(s, w, f0) {
     else { err = est; measured = false; basis = `${ahead} the sky usually misses by ${Math.round(err)}+ points (ESTIMATED: ${lead <= 36 ? "no measured skill loaded for here" : "not yet measured this far out"})`; }
   }
   let lvl = err <= 10 ? 2 : err <= 20 ? 1 : 0; const down = [];
-  const rb = lvl < 2 ? pickRobust(s, w) : null;
+  const rb = lvl < 2 && !GOLDK.has(w.kind) ? pickRobust(s, w) : null;   // graded Dec 7 (tools/suregrade.py): at sunrise/sunset it did not hold
   if (rb && rb.lvl > lvl) { lvl = rb.lvl; measured = false; basis += `; but its score stays ${rb.lo}–${rb.hi} with each model's cloud, so the pick holds either way`; }
-  const e = lvl < 2 && typeof ensAt === "function" && GOLDK.has(w.kind) && km(LOC, s) < 60 ? ensAt(w) : null;
+  const e = lvl < 2 && typeof LEADENS !== "undefined" && LEADENS && LEADENS.use && typeof ensAt === "function" && GOLDK.has(w.kind) && km(LOC, s) < 60 ? ensAt(w) : null;   // only once graded better (leadgrade.json ens.use)
   if (e && (e.colour <= 0.1 || e.colour >= 0.9)) { lvl++; measured = false; basis += `; ${Math.round(e.colour * 100)}% of ${e.n} ECMWF ensemble runs give colour here (ESTIMATED: still being graded)`; }
   const why = (f && f.why || []).slice(0, 3).join(" ");
   if (lead >= 2 && /\bfog\b/i.test(why)) { lvl--; const a = typeof accFor === "function" && accFor(s, "fog"); down.push(a ? `rests on a fog forecast (day-ahead fog forecasts came true ${oneIn(a.e.hit, a.e.hit + a.e.false_alarm)} times last month)` : "rests on a fog forecast"); }
