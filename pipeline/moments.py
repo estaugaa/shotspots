@@ -23,7 +23,7 @@ Output: feed/moments/<tile>.json {gen, moments: [...]}, feed/moments/index.json 
 import datetime as dt, glob, json, math, os, re
 import numpy as np
 from .common import FEED, DATA, read_json, write_json, log, iso, utcnow, km, http, soft_fail
-from . import archive
+from . import archive, gatherings
 
 OD = FEED / "moments"
 DAYS, STEP = 7, 60
@@ -257,6 +257,12 @@ def run():
         if moments: tiles[k] = moments
     cloud_check(tiles)
     tiles = {k: v for k, v in tiles.items() if v}
+    try:   # bird gatherings (pipeline/gatherings.py): eBird counts well above the hotspot's normal; no cloud check, birds don't need a clear sky
+        gt, gmsg = gatherings.moments(now)
+        for k, ms in gt.items():
+            for m in ms: m["rv"] = RULES_V
+            tiles[k] = sorted(tiles.get(k, []) + ms, key=lambda m: m["t"])
+    except Exception as e: soft_fail("moments: bird gatherings", e); gmsg = "birds failed"
     archive_rows = [dict(m, tile=k, made=iso(now)) for k, ms in tiles.items() for m in ms]
     for f in glob.glob(str(OD / "*_*.json")):
         if os.path.basename(f)[:-5] not in tiles: os.remove(f)
@@ -267,7 +273,7 @@ def run():
     by = {}
     for ms in tiles.values():
         for m in ms: by[m["kind"]] = by.get(m["kind"], 0) + 1
-    return f"{sum(by.values())} moments in {len(tiles)} tiles ({', '.join(f'{k} {v}' for k, v in sorted(by.items()))}); graded: {g}"
+    return f"{sum(by.values())} moments in {len(tiles)} tiles ({', '.join(f'{k} {v}' for k, v in sorted(by.items()))}); graded: {g}; {gmsg}"
 
 
 CLOUD_MAX = 70   # % total cloud forecast at the hour: at or above it a moment is dropped
@@ -386,13 +392,20 @@ def grade(days=45):
     try: nobs = night_obs()
     except Exception as e: soft_fail("moments: night reports", e); nobs = {}
     out, old = {}, {}
+    gb = gatherings.grader()
     for r in last.values():
         t = dt.datetime.fromisoformat(r["t"].replace("Z", "+00:00"))
         if not (now - dt.timedelta(days=days) <= t <= now - dt.timedelta(hours=12)): continue
+        if r["kind"] == "birds" and t > now - dt.timedelta(days=gatherings.STAY_DAYS + 1): continue   # the stay days and a day for late checklists
         o = (out if r.get("rv", 1) == RULES_V else old.setdefault(r.get("rv", 1), {})).setdefault(r["kind"], {"n": 0, "graded": 0, "seen": 0, "chance_sum": 0, "chance_n": 0, "why": {}})
         o["n"] += 1
         la, lo = map(int, r["tile"].split("_"))
         lat, lon = (r["lat"], r["lon"]) if r.get("lat") is not None else (la + 0.5, lo + 0.5)
+        if r["kind"] == "birds":   # graded by later eBird reports from the hotspot, not the sky
+            hit = gb(r)
+            if not isinstance(hit, bool): o["why"][hit] = o["why"].get(hit, 0) + 1; continue
+            if not hit: o["why"]["miss: gone"] = o["why"].get("miss: gone", 0) + 1
+            o["graded"] += 1; o["seen"] += 1 if hit else 0; continue
         local = t + dt.timedelta(hours=lon / 15)
         if r.get("ev") == "n" or r["kind"] in ("aurora", "meteors", "milkyway"):   # night (older records said "s")
             ev = _nearest_low(sky, (local - dt.timedelta(hours=12)).strftime("%Y-%m-%d"), "sunset", lat, lon, GRADE_KM_NIGHT)
@@ -416,6 +429,7 @@ def grade(days=45):
             if not hit: o["why"]["miss: cloud"] = o["why"].get("miss: cloud", 0) + 1
         o["graded"] += 1; o["seen"] += 1 if hit else 0
         if r.get("chance") is not None: o["chance_sum"] += r["chance"]; o["chance_n"] += 1
+    gb.save()
     res = {}
     for k, v in out.items():
         hp = round(v["seen"] / v["graded"] * 100) if v["graded"] else None
@@ -424,5 +438,5 @@ def grade(days=45):
     older = {f"v{v}": {k: {"graded": x["graded"], "hit_pct": round(x["seen"] / x["graded"] * 100) if x["graded"] else None} for k, x in ks.items()} for v, ks in sorted(old.items())}
     write_json("moments/grades.json", {"gen": iso(now), "days": days, "rules": RULES_V, "kinds": res, "older_rules": older,
                                        "show_rule": f"shown once {SHOW_MIN_GRADED}+ made under the current rules (v{RULES_V}) are graded and {SHOW_MIN_HIT}%+ were seen",
-                                       "note": "seen = low cloud under 50% at the nearest airport at that sunrise/sunset (alignments, 60 km), or for night moments the report at that hour where there is one (Alaska) and otherwise the mean of the evening before and morning after (100 km); aurora also needs SWPC's observed Kp at or above the area's need. Geometry is not graded: a clear sky is counted as seen. MEASURED against MODELED."})
+                                       "note": "seen = low cloud under 50% at the nearest airport at that sunrise/sunset (alignments, 60 km), or for night moments the report at that hour where there is one (Alaska) and otherwise the mean of the evening before and morning after (100 km); aurora also needs SWPC's observed Kp at or above the area's need. Geometry is not graded: a clear sky is counted as seen. Bird gatherings: seen if an eBird report from the hotspot that day or the next 2 had at least half the called count. MEASURED against MODELED."})
     return ", ".join(f"{k} {v['hit_pct']}% of {v['graded']}/{v['predicted']}{' shown' if v['show'] else ''}" for k, v in sorted(res.items())) or "nothing past yet"
