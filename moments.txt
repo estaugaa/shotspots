@@ -1,0 +1,100 @@
+== Washougal: at 15 s rows 5, windows not ranked 0, picks top 687 px; at 45 s rows 5, not ranked 0, picks top 687 px, timeline top 1289 px
+alert line: Sun behind Mt. Hood today 3:57pm
+72%
++4
+›
+Moments this week modeled
+
+Tomorrow
+
+Fresh snow: Columbia Crest
+Tomorrow sunrise 7:40 AM · score 56 · fresh snow on Mt. Rainier (78 cm in 2 days; modeled, SNODAS confirms 7 in 10)
+medium
+
+Sun
+
+Fresh snow: Horseshoe Lake
+Sunday sunset 4:25 PM · score 40 · fresh snow on the trees
+medium
+
+Tue
+
+Fresh snow: Santiam Pass
+Tuesday sunrise 7:43 AM · score 40 · fresh snow on the trees
+low
+Rainbow chance: Vista House at Crown Point
+Tuesday midday 1:00 PM · score 77 · showers and sun: rainbow about 2x likelier than usual (modeled), look NNE
+low
+
+Thu
+
+Rainbow chance: Short Sand Beach (Oswald West State Park)
+Thursday midday 1:00 PM · score 58 · rainbow chance (modeled, ~2x usual): sun on you, showers to the north; face north
+low
+
+One per kind per day: the best-scoring spot with it (within 70% of that window's top score). Confidence: high within a day, medium to 3 days, low after, one step lower when the weather models disagree about cloud.
+page errors: []  soft errors: {"Kp forecast": {"n": 1, "first": "Cannot read properties of undefined (reading 'replace')"}}
+map: 0 moment markers, satellite grid shown; legend: Colored for morning (now): ● great ● good ● fair
+White: fog/low cloud now (GOES-18, 9:33 AM)
+Light grey: low cloud now, tops below 4 km (GOES-18 west of -105, GOES-19 east, 9:33 AM) measured
+Moments: none on the map until a kind has a good checked record; soft error keys: ['Kp forecast']
+== Moab: at 15 s rows 0, windows not ranked 0, picks top None px; at 45 s rows 0, not ranked 0, picks top None px, timeline top 836 px
+alert line: None
+Moments this week modeled
+
+No rainbow, above-the-fog, fresh-snow, moon-on-the-horizon or aurora moments at well-scoring spots you can reach in the next 7 days.
+
+One per kind per day: the best-scoring spot with it (within 70% of that window's top score). Confidence: high within a day, medium to 3 days, low after, one step lower when the weather models disagree about cloud.
+page errors: []  soft errors: {"Kp forecast": {"n": 1, "first": "Cannot read properties of undefined (reading 'replace')"}}
+map: 0 moment markers, satellite grid shown; legend: Colored for morning (now): ● great ● good ● fair
+White: fog/low cloud now (GOES-18, 10:33 AM)
+Light grey: low cloud now, tops below 4 km (GOES-18 west of -105, GOES-19 east, 10:33 AM) measured
+Moments: none on the map until a kind has a good checked record; soft error keys: ['Kp forecast']
+== Acadia: at 15 s rows 2, windows not ranked 0, picks top 738 px; at 45 s rows 2, not ranked 0, picks top 738 px, timeline top 1300 px
+alert line: None
+Moments this week modeled
+
+Mon
+
+Rainbow chance: Penobscot Narrows Bridge Observatory
+Monday afternoon 2:51 PM · score 42 · showers and sun: rainbow about 2x likelier than usual (modeled), look NE
+low
+
+Fri
+
+Rainbow chance: Bass Harbor Head Light Upper Viewing Platform
+Friday morning 9:25 AM · score 35 · showers and sun: rainbow about 2x likelier than usual (modeled), look NNW
+low
+
+One per kind per day: the best-scoring spot with it (within 70% of that window's top score). Confidence: high within a day, medium to 3 days, low after, one step lower when the weather models disagree about cloud.
+page errors: []  soft errors: {"Kp forecast": {"n": 1, "first": "Cannot read properties of undefined (reading 'replace')"}}
+map: 0 moment markers, satellite grid shown; legend: Colored for midday (now): ● great ● good ● fair
+White: fog/low cloud now (GOES-18, 12:33 PM)
+Light grey: low cloud now, tops below 4 km (GOES-18 west of -105, GOES-19 east, 12:33 PM) measured
+Moments: none on the map until a kind has a good checked record; soft error keys: ['Kp forecast']
+== Denver: at 15 s rows 3, windows not ranked 0, picks top None px; at 45 s rows 3, not ranked 0, picks top None px, timeline top 939 px
+alert line: None
+Moments this week modeled
+
+Mon
+
+Fresh snow: Loveland Pass
+Monday sunrise 7:13 AM · score 49 · fresh snow on the trees
+low
+Rainbow chance: Calypso Cascades
+Monday morning 9:27 AM · score 47 · rainbow chance (modeled, ~2x usual): sun on you, showers to the northwest; face northwest
+low
+
+Tue
+
+Rainbow chance: Bridal Veil Falls
+Tuesday morning 9:28 AM · score 43 · rainbow chance (modeled, ~2x usual): sun on you, showers to the northwest; face northwest
+low
+
+One per kind per day: the best-scoring spot with it (within 70% of that window's top score). Confidence: high within a day, medium to 3 days, low after, one step lower when the weather models disagree about cloud.
+page errors: []  soft errors: {"Kp forecast": {"n": 1, "first": "Cannot read properties of undefined (reading 'replace')"}}
+map: 0 moment markers, satellite grid shown; legend: Colored for morning (now): ● great ● good ● fair
+White: fog/low cloud now (GOES-18, 10:33 AM)
+Light grey: low cloud now, tops below 4 km (GOES-18 west of -105, GOES-19 east, 10:33 AM) measured
+Moments: none on the map until a kind has a good checked record; soft error keys: ['Kp forecast']
+timelines shown: 4 of 4
