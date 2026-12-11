@@ -78,9 +78,9 @@ async function pushState() {
   return { can: true, on: !!sub && Notification.permission === "granted", denied: Notification.permission === "denied", sub };
 }
 function goNowHtml(ps) {
-  const k = store.get("goKinds", ["color", "dark"]), box = (id, t) => `<label class="chk"><input type="checkbox" data-gokind="${id}"${k.includes(id) ? " checked" : ""}> ${t}</label>`;
+  const k = store.get("goKinds", ["color", "dark", "moments"]), box = (id, t) => `<label class="chk"><input type="checkbox" data-gokind="${id}"${k.includes(id) ? " checked" : ""}> ${t}</label>`;
   return `<div class="sect"><p><b>Go-now alerts, wherever you are.</b> ${km(LOC, HOME) < 60 ? "Away from home, alerts" : "Alerts"} are worked out for where you are and your travel limit (${maxTravel()} min ${PREFS.travel === "walk" ? "on foot" : "by car"}): a strong sunrise or sunset 45–120 minutes ahead, checked against the latest satellite scan, and clear dark nights by late afternoon. At most two a week. Your location is sent rounded to about 5 km.</p>
-    ${box("color", "Strong sunrise or sunset")} ${box("dark", "Clear, dark night")}</div>`;
+    ${box("color", "Strong sunrise or sunset")} ${box("dark", "Clear, dark night")} ${box("moments", "Moments near you that have checked out against airport reports (now: sun or moon behind a peak), a day ahead, at most one a day")}</div>`;
 }
 document.addEventListener("change", e => { const t = e.target.closest("[data-gokind]"); if (!t) return;
   const k = [...document.querySelectorAll("[data-gokind]")].filter(x => x.checked).map(x => x.dataset.gokind); store.set("goKinds", k); store.set("pushLoc", null); pushMoved().catch(() => { }); toast("Saved"); });
@@ -131,7 +131,7 @@ async function pushOn() {
 }
 // 'Go now' alerts are worked out for where you are: send a rough location (about 5 km), travel limit and time zone
 function pushWhere() { const r = v => (Math.round(v * 20) / 20).toFixed(2);
-  return { lat: r(LOC.lat), lon: r(LOC.lon), travel: PREFS.travel, limit: String(maxTravel()), kinds: store.get("goKinds", ["color", "dark"]).join(","), tzoff: String(-new Date().getTimezoneOffset() * 60) }; }
+  return { lat: r(LOC.lat), lon: r(LOC.lon), travel: PREFS.travel, limit: String(maxTravel()), kinds: store.get("goKinds", ["color", "dark", "moments"]).join(","), tzoff: String(-new Date().getTimezoneOffset() * 60) }; }
 async function pushMoved() {   // you've moved more than ~20 km (a trip): update the subscription so alerts follow you
   if (!store.get("pushOn", false) || !("serviceWorker" in navigator)) return; const last = store.get("pushLoc", null);
   if (last && km(last, LOC) < 20) return;

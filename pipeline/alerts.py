@@ -716,6 +716,11 @@ def push(shown, st, now):
         msgs += gonow.run({ep: v for ep, v in subs.items() if ep not in home_eps}, sent)
     except Exception as e:
         log.warning("go-now alerts failed: %s", e)
+    try:   # the moments engine's per-tile list, for each device's own area (roadmap 4.2)
+        from . import momentpush
+        msgs += momentpush.run(subs, sent, st, set(home_eps))
+    except Exception as e:
+        soft_fail("alerts: moment push", e)
     fresh = [a for a in shown if a["rule"] in st["push_rules"] and a["key"] not in sent["keys"]]
     aur = [a for a in fresh if a["rule"] == "aurora" and (not quiet or st.get("aurora_overrides_quiet", True))][:1]
     todo = aur + ([] if quiet else sorted([a for a in fresh if a["rule"] != "aurora" and a["t"] > now + 45],
