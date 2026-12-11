@@ -42,10 +42,10 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
   (job=seedclean, monthly); Denver sunset top 8 all views on the same forecast (was a ride tower #1). Birding hotspots unchanged
   (they already score x0.55 outside Wildlife).
 - 1.3 National layers: GOES grid for the lower 48, airport reports nationwide, fog model trained per region, eBird
-  notable + counts in tiles (needs an EBIRD_KEY secret, Eric). doing (main, Nov 24). Airport reports: already national
+  notable + counts in tiles (needs an EBIRD_KEY secret, Eric). done (Dec 11: eBird key in, 3,249 notable sightings in 476 tiles daily). Airport reports: already national
   (metar.py 5-degree obsnow tiles). Satellite gap grid: GOES-19 (East) added east of 105W, grid now 130W-65W, 24N-50N (was
   the West only); falls back to the western grid if the East scan fails (tested with stand-in data; first real run on
-  the next GOES job). Left: eBird (key). Fog model per region: doing (claude/fog-national, Nov 30), see 2.4.
+  the next GOES job). Fog model per region: see 2.4.
 - 1.4 Alerts per area for every user, not per home. done in the app (Nov 24: app/moments.js finds moments in the next
   48 h from the app's own ranking, anywhere: rainbow chance, above the fog, fresh snow on a peak, moon on the horizon,
   aurora watch; one per kind, up to 4, in the alert line and alerts sheet; outside coverage the line used to be off.
@@ -72,6 +72,8 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
   every US airport report; the app's sun-path check looks upstream only once moving wins at every lead (>= 2,000 reports
   each). On Nov 30 scans, moving cut the error vs the next scan by ~30% where motion was found. Left: h9 in the app's canvas
   (needs its own grade, e.g. webcams), webcams as a second truth.
+  Dec 7 graded: moving beats not moving at 1-3 h over ~500,000 airport reports per lead (Brier 0.299 vs 0.301 at 1 h), so
+  it stays on; satellite-vs-forecast weight fitted per lead. Nowcast done; h9 canvas and webcam truth still left.
 - 2.4 Fog model out of shadow wherever it beats climatology (PNW now: Brier 0.116 vs 0.152). doing (claude/fog-national, Nov 30):
   pipeline/fognat.py, 11 regions x ~20 airports, held-out dawns from 2025-09; a region goes live only after it also beats
   climatology and the visibility rule on >= 300 live shadow dawns (the rule can't be backtested: no free archive of
@@ -79,6 +81,8 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
   Dec 3 held-out (dawns from 2025-09, ~8,500 per region): the model beats climatology on Brier in 10 of 11 regions
   (e.g. Upper Midwest 0.079 vs 0.093, Northeast 0.065 vs 0.078, Southwest 0.027 vs 0.034; AUC 0.80-0.92 vs 0.62-0.89);
   Hawaii ties (fog on 1% of dawns). Live shadow: 3 dawns so far; no region is past the 300-dawn gate yet.
+  Dec 11: live in Ohio Valley and Northeast (model beats climatology and the visibility rule live); the rest stay in
+  shadow and switch themselves when they pass (Dec 7 rule: Brier 2%+ better and ETS 0.02+ above the rule).
 
 ## Phase 3: one data-fitted scoring model
 - 3.1 Unified feature model (cloud by level, sun gap, rain/clearing, sun breaks, fog vs height, snow, wind; spot facts as
@@ -86,14 +90,16 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
   job; first run photos 0.29 vs formula 0.191 held out, webcams 10 days; Dec 8 colour source: the model loses on day-ahead HRRR cloud, 0.033 vs 0.119). Left: truth for fog/snow cover/wind/spot facts;
   switch once better on 2+ sources (~Dec 10+): table as a data file the app reads, gated on the scoring test.
 - 3.2 Event models with their own truth: rainbows (Commons 'rainbow' photos), fog (airports), fresh snow (SNODAS),
-  aurora (OVATION), wildlife gatherings (eBird counts vs normal). done for rainbow, snow, aurora (Dec 1: rainbow rule 1.8x usual on 447 Commons rainbows; fresh snow 83% caught, 69% confirmed by SNODAS; aurora: Commons too thin, 191 photographer-nights; no score change, reasons labelled modeled with the skill). Wildlife waits on EBIRD_KEY
+  aurora (OVATION), wildlife gatherings (eBird counts vs normal). done for rainbow, snow, aurora (Dec 1: rainbow rule 1.8x usual on 447 Commons rainbows; fresh snow 83% caught, 69% confirmed by SNODAS; aurora: Commons too thin, 191 photographer-nights; no score change, reasons labelled modeled with the skill). Wildlife: bird gatherings vs the hotspot's normal (4.1, merged Dec 11), hidden until graded
 - 3.3 Night and Wildlife scoring onto measured truth (v1 today). doing (claude/night-33, Dec 1), Night part: pipeline/nightcal.py
-  Wildlife half: doing (claude/wild-33, Dec 8): pipeline/wildscore.py backtests which eBird measure (recent week, same week last
-  year, all-time species) predicts next week's species at ~150 hotspots vs the current score; ranking changes only for a winner.
   measures how often night skies were clear (airport reports through the dark hours, below 12,000 ft) for each same-day
   forecast low/mid cloud amount, ~88 airports in 11 regions since 2025-03, held out from 2026-03; app/sky.js uses the curve
   in place of the old step only if it beats it on held-out nights (feed nightcal.json live). High cloud stays forecast
-  only; darkness (VIIRS) and the moon are physics/model. Wildlife half waits on EBIRD_KEY (Eric).
+  only; darkness (VIIRS) and the moon are physics/model.
+  Wildlife half: doing (pipeline/wildscore.py, merged Dec 11): which eBird measure predicts next week's species at a hotspot.
+  Dec 8, 43 hotspots (eBird ~4.6 s a request capped the run): species in the last 7 days rank 0.72 / 0.63 (Spearman, two
+  anchors) vs the current score 0.53 / 0.42; +-0.1 at this size. Left: grow to ~150 hotspots across runs, then (only if it
+  holds) rank the Wildlife filter by recent activity with 'N species reported here this week (eBird, MEASURED)'.
 
 ## Phase 4: moments engine + Moments view
 - 4.1 Daily per-tile list of the week's moments with chance, confidence and the source that grades it: alignments behind
@@ -124,10 +130,12 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
 - 5.5 One-tap outing rating after each sunrise/sunset (colour + fog) for spots opened or saved that day, sent only on tap through the outcome form, so real outcomes reach the tuner. done (Nov 30: app/rateout.js; checked in a local preview; first real rows to read once Eric logs some)
 
 ## Phase 6: UI
-- 6.1 Confidence label per pick (lead time, ensemble spread, data depth). doing (claude/confidence-label)
+- 6.1 Confidence label per pick (lead time, ensemble spread, data depth). done (Dec 7: 'how sure' graded on 3,231 camera
+  sunrises/sunsets: when sure the score ranks colour (rho 0.23), when unsure it doesn't (-0.01); the pick raise was dropped
+  for golden hour, the ensemble raise waits for leadgrade ens.use)
 - 6.2 Scores calibrated so 80+ means what it says (v2 reads low). doing (claude/score-calibration; Dec 6: no rescale, it made 82-86% of windows 80+; measuring vivid colour by score band in imagerate.json first)
 - 6.3 Conditions and moments on the map. done (Dec 7: spots already coloured by score for the chosen window; added lower-48 low cloud now from the GOES-18/19 grid (measured, under 90 min old) and moment markers for kinds the moments feed shows (alignments, 55% seen); grid at 4 of 4 test places, markers at 3, no page errors; scoring test 6/6; first list unchanged (branch load profile))
-- 6.4 No API keys for users anywhere. doing (claude/score-calibration; Dec 6: eBird key form removed, app reads pipeline tiles; done once EBIRD_KEY is added and the first tiles publish)
+- 6.4 No API keys for users anywhere. done (Dec 11: eBird key form removed Dec 6; the pipeline's key is in and its tiles publish daily)
 
 ## Baseline (Nov 23) to measure against
 Formula vs colour: webcams 0.12, rated sky photos 0.09. Spots with measured quality ~19%. Fog (old check) hit 0.09,
