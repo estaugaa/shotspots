@@ -22,6 +22,7 @@ JOBS = [
     ("commons photos", 7, ("status", "commonsphotos"), ["job.yml", "-f", "job=commonsphotos"]),   # bulk validation history; chains itself
     ("terrain horizons", 12, ("status", "deepnat"), ["job.yml", "-f", "job=deepnat"]),   # horizons for starter spots with photo evidence; chains itself, then only new spots
     ("moments", 16, ("status", "moments"), ["job.yml", "-f", "job=moments"]),   # the week's moments per tile + grading (roadmap 4.1)
+    ("moments satellite truth", 19, ("status", "momsat"), ["job.yml", "-f", "job=momsat"]),   # GOES cloud at past moments with no airport near, then regrades; chains itself
     ("starter clean", 14, ("status", "seedclean"), ["job.yml", "-f", "job=seedclean"]),
     ("night cloud calibration", 17, ("status", "nightcal"), ["job.yml", "-f", "job=nightcal"]),   # monthly: night clear-sky curve vs airports (roadmap 3.3)
     ("wildlife backtest", 18, ("status", "wildscore"), ["job.yml", "-f", "job=wildscore"]),   # roadmap 3.3: grows the eBird backtest to ~150 hotspots (chains), then the daily recent-week feed

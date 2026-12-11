@@ -393,11 +393,13 @@ def grade(days=45):
     except Exception as e: soft_fail("moments: night reports", e); nobs = {}
     out, old = {}, {}
     gb = gatherings.grader()
+    from . import momsat
+    satv = momsat.load(); pairs = {"day": [], "night": []}; sat_only = []
     for r in last.values():
         t = dt.datetime.fromisoformat(r["t"].replace("Z", "+00:00"))
         if not (now - dt.timedelta(days=days) <= t <= now - dt.timedelta(hours=12)): continue
         if r["kind"] == "birds" and t > now - dt.timedelta(days=gatherings.STAY_DAYS + 1): continue   # the stay days and a day for late checklists
-        o = (out if r.get("rv", 1) == RULES_V else old.setdefault(r.get("rv", 1), {})).setdefault(r["kind"], {"n": 0, "graded": 0, "seen": 0, "chance_sum": 0, "chance_n": 0, "why": {}})
+        o = (out if r.get("rv", 1) == RULES_V else old.setdefault(r.get("rv", 1), {})).setdefault(r["kind"], {"n": 0, "graded": 0, "seen": 0, "chance_sum": 0, "chance_n": 0, "why": {}, "src": {}})
         o["n"] += 1
         la, lo = map(int, r["tile"].split("_"))
         lat, lon = (r["lat"], r["lon"]) if r.get("lat") is not None else (la + 0.5, lo + 0.5)
@@ -405,7 +407,8 @@ def grade(days=45):
             hit = gb(r)
             if not isinstance(hit, bool): o["why"][hit] = o["why"].get(hit, 0) + 1; continue
             if not hit: o["why"]["miss: gone"] = o["why"].get("miss: gone", 0) + 1
-            o["graded"] += 1; o["seen"] += 1 if hit else 0; continue
+            o["graded"] += 1; o["seen"] += 1 if hit else 0
+            x = o["src"].setdefault("eBird", {"graded": 0, "seen": 0}); x["graded"] += 1; x["seen"] += 1 if hit else 0; continue
         local = t + dt.timedelta(hours=lon / 15)
         if r.get("ev") == "n" or r["kind"] in ("aurora", "meteors", "milkyway"):   # night (older records said "s")
             ev = _nearest_low(sky, (local - dt.timedelta(hours=12)).strftime("%Y-%m-%d"), "sunset", lat, lon, GRADE_KM_NIGHT)
@@ -416,27 +419,61 @@ def grade(days=45):
         else:
             x = _nearest_low(sky, local.strftime("%Y-%m-%d"), "sunrise" if r.get("ev") == "r" else "sunset", lat, lon, GRADE_KM.get(r["kind"], GRADE_KM_NIGHT))
             lows = [x] if x is not None else []
-        if not lows: o["why"]["no airport report near"] = o["why"].get("no airport report near", 0) + 1; continue
+        sv = satv.get(momsat.mkey(r))
+        cls = ("day" if momsat.is_day(sv) else "night") if sv else None
+        if not lows:
+            if sv: sat_only.append((r, o, t, sv["low4"] < 50, cls))   # decided once the agreement is known (below)
+            else: o["why"]["no airport report near"] = o["why"].get("no airport report near", 0) + 1
+            continue
         clear = sum(lows) / len(lows) < 50
-        if r["kind"] == "aurora":
-            m0 = int(t.timestamp() // 60); obs = [v for m, v in kps.items() if abs(m - m0) <= 360]
-            if not obs: o["why"]["no observed Kp"] = o["why"].get("no observed Kp", 0) + 1; continue
-            kp_ok = max(obs) >= r.get("need", 9)
-            hit = clear and kp_ok
-            if not hit: o["why"]["miss: cloud" if not clear else "miss: Kp fell short"] = o["why"].get("miss: cloud" if not clear else "miss: Kp fell short", 0) + 1
-        else:
-            hit = clear
-            if not hit: o["why"]["miss: cloud"] = o["why"].get("miss: cloud", 0) + 1
-        o["graded"] += 1; o["seen"] += 1 if hit else 0
-        if r.get("chance") is not None: o["chance_sum"] += r["chance"]; o["chance_n"] += 1
+        if sv: pairs[cls].append((clear, sv["low4"] < 50, sv["low2"] < 50))
+        _tally(o, r, t, clear, "airport", kps)
+    agree = {c: _agreement(p) for c, p in pairs.items()}
+    for r, o, t, clear, cls in sat_only:
+        if agree[cls]["on"]: _tally(o, r, t, clear, "satellite", kps)
+        else:   # published apart (by_source 'satellite, not counted'), never in the kind's hit rate or show flag
+            k = f"no airport near; satellite not used at {cls}"; o["why"][k] = o["why"].get(k, 0) + 1
+            _tally(o.setdefault("apart", {"graded": 0, "seen": 0, "chance_sum": 0, "chance_n": 0, "why": {}, "src": {}}), r, t, clear, f"satellite at {cls}, not counted", kps)
     gb.save()
     res = {}
     for k, v in out.items():
         hp = round(v["seen"] / v["graded"] * 100) if v["graded"] else None
         res[k] = {"predicted": v["n"], "graded": v["graded"], "hit_pct": hp, "mean_chance": round(v["chance_sum"] / v["chance_n"]) if v["chance_n"] else None,
+                  "by_source": {s_: {"graded": x["graded"], "hit_pct": round(x["seen"] / x["graded"] * 100) if x["graded"] else None} for s_, x in sorted({**v["src"], **v.get("apart", {}).get("src", {})}.items())},
                   "why": v["why"], "show": bool(v["graded"] >= SHOW_MIN_GRADED and hp is not None and hp >= SHOW_MIN_HIT)}
     older = {f"v{v}": {k: {"graded": x["graded"], "hit_pct": round(x["seen"] / x["graded"] * 100) if x["graded"] else None} for k, x in ks.items()} for v, ks in sorted(old.items())}
-    write_json("moments/grades.json", {"gen": iso(now), "days": days, "rules": RULES_V, "kinds": res, "older_rules": older,
+    write_json("moments/grades.json", {"gen": iso(now), "days": days, "rules": RULES_V, "kinds": res, "older_rules": older, "sat_agreement": agree,
                                        "show_rule": f"shown once {SHOW_MIN_GRADED}+ made under the current rules (v{RULES_V}) are graded and {SHOW_MIN_HIT}%+ were seen",
-                                       "note": "seen = low cloud under 50% at the nearest airport at that sunrise/sunset (alignments, 60 km), or for night moments the report at that hour where there is one (Alaska) and otherwise the mean of the evening before and morning after (100 km); aurora also needs SWPC's observed Kp at or above the area's need. Geometry is not graded: a clear sky is counted as seen. Bird gatherings: seen if an eBird report from the hotspot that day or the next 2 had at least half the called count. MEASURED against MODELED."})
+                                       "note": "seen = low cloud under 50% at the nearest airport at that sunrise/sunset (alignments, 60 km), or for night moments the report at that hour where there is one (Alaska) and otherwise the mean of the evening before and morning after (100 km); aurora also needs SWPC's observed Kp at or above the area's need. Where no airport is near, the GOES satellite scan nearest the moment (lower 48, cloud tops below 4 km on under half of a ~30 km box) is used, by day and by night separately and only while it agrees with airports where both exist (sat_agreement); until then its hit rate is published apart ('satellite at day/night, not counted') and never counts toward hit_pct or show. Geometry is not graded: a clear sky is counted as seen. Bird gatherings: seen if an eBird report from the hotspot that day or the next 2 had at least half the called count. MEASURED against MEASURED (airport, satellite) and MODELED."})
     return ", ".join(f"{k} {v['hit_pct']}% of {v['graded']}/{v['predicted']}{' shown' if v['show'] else ''}" for k, v in sorted(res.items())) or "nothing past yet"
+
+
+AGREE_PAIRS, AGREE_MIN, KAPPA_MIN = 100, 80, 0.5   # satellite grades a class (day/night) only with this many pairs, % agreement and Cohen's kappa
+
+
+def _agreement(p):
+    """Satellite (cloud tops below 4 km on under half the box = clear) vs airport (low cloud under 50%) where both exist."""
+    n = len(p)
+    if not n: return {"pairs": 0, "agree_pct": None, "kappa": None, "low2_agree_pct": None, "on": False}
+    a = sum(x == y for x, y, _ in p) / n; a2 = sum(x == z for x, _, z in p) / n
+    px, py = sum(x for x, _, _ in p) / n, sum(y for _, y, _ in p) / n
+    pe = px * py + (1 - px) * (1 - py); kappa = (a - pe) / (1 - pe) if pe < 1 else 0.0
+    return {"pairs": n, "agree_pct": round(100 * a), "kappa": round(kappa, 2), "low2_agree_pct": round(100 * a2),
+            "airport_clear_pct": round(100 * px), "sat_clear_pct": round(100 * py),
+            "on": bool(n >= AGREE_PAIRS and 100 * a >= AGREE_MIN and kappa >= KAPPA_MIN)}
+
+
+def _tally(o, r, t, clear, src, kps):
+    """Count one graded moment (aurora also needs the observed Kp)."""
+    if r["kind"] == "aurora":
+        m0 = int(t.timestamp() // 60); obs = [v for m, v in kps.items() if abs(m - m0) <= 360]
+        if not obs: o["why"]["no observed Kp"] = o["why"].get("no observed Kp", 0) + 1; return
+        kp_ok = max(obs) >= r.get("need", 9)
+        hit = clear and kp_ok
+        if not hit: o["why"]["miss: cloud" if not clear else "miss: Kp fell short"] = o["why"].get("miss: cloud" if not clear else "miss: Kp fell short", 0) + 1
+    else:
+        hit = clear
+        if not hit: o["why"]["miss: cloud"] = o["why"].get("miss: cloud", 0) + 1
+    o["graded"] += 1; o["seen"] += 1 if hit else 0
+    x = o["src"].setdefault(src, {"graded": 0, "seen": 0}); x["graded"] += 1; x["seen"] += 1 if hit else 0
+    if r.get("chance") is not None: o["chance_sum"] += r["chance"]; o["chance_n"] += 1
