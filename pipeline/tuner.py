@@ -10,10 +10,15 @@ Truth sources (each a list of frames/photos with the forecast cloud at that mome
   camvivid  the same thumbnails rated by the image model: share of 'vivid colourful sky' (data/imagerate/webcams.csv.gz)
   photos    Commons golden-hour sky photos rated by the image model, with ERA5 cloud for that cell and hour
             (data/imagerate/rated.csv.gz + data/photoweather/wx), all years
+  colour    rated Commons sky photos near a forecast airport (data/hist/colour, pipeline/colourhist.py) with HRRR's
+            day-ahead low/mid/high (12 UTC run the day before): the setting the app forecasts in. No rain or sun-gap input
+            in that set. vivid_sky ranks, it isn't odds (people post their best skies)
   outcomes  one-tap outing ratings (data/outcomes.json): they carry the app's score, not the cloud inputs, so they are
             counted and tracked here (current model vs colour seen) but can't refit the weights yet
 
-webcams and camvivid are two measures of the same frames; photos are independent of both.
+webcams and camvivid are two measures of the same frames, and photos and colour largely the same photos with other cloud
+inputs, so '2+ sources' means both independent truth families (FAMILY: cameras and photos), each with a member better
+held out and none worse.
 
 Held out by day: every day goes to one of 5 folds by a hash of its date (the same day is held out in every source at once).
 For each fold the grid point with the best mean Spearman over the sources on the other days is applied to that fold's
@@ -22,7 +27,7 @@ the gain over 300 bootstrap resamples of whole days is above 0. A source needs 2
 Webcams are also held out by region (camera network) and reported.
 
 Decision: a change is proposed only if the full-data best differs from the current weights AND it is better on 2+
-sources. In shadow mode nothing is published: the proposal, one changelog line, and next week's forward check (did last
+truth families. In shadow mode nothing is published: the proposal, one changelog line, and next week's forward check (did last
 week's proposal beat the current weights on the days since? if a published change does worse there, it is rolled back)
 go to feed/tune.json, data/tune/log.jsonl and data/tune/changelog.txt.
 Leaving shadow mode needs: the app reading feed/weights.json, and the workflow re-running the scoring test (#1
@@ -39,6 +44,7 @@ SHADOW = True
 KEYS = ("canvasFloor", "lowBroken", "lowDeck")
 GRID = {"canvasFloor": (0.2, 0.32, 0.45, 0.6), "lowBroken": (0.5, 0.7, 0.85, 1.0), "lowDeck": (0.2, 0.3, 0.4, 0.6)}
 FOLDS, BOOT, MIN_DAYS, MIN_ROWS, WEBCAM_DAYS = 5, 300, 20, 100, 60
+FAMILY = {"webcams": "cameras", "camvivid": "cameras", "photos": "photos", "colour": "photos"}
 SKY_MIN = 0.5   # as imagerate: at least half the image model's answer is a sky prompt
 D = DATA / "tune"; LOG = D / "log.jsonl"; CHANGES = D / "changelog.txt"
 
@@ -124,6 +130,30 @@ def load_photos():
                      "y": float(r["vivid"]) / max(skyp, 1e-6), "day": r["date"], "region": r["cell"],
                      "event": {"r": "sunrise", "s": "sunset"}.get(r["event"], r["event"]), "prev": prev, "snow": snow})
     return rows
+
+
+def load_colour(kind="h"):
+    """Rated sky photos near forecast airports with HRRR day-ahead ('h') or GOES-measured ('g') low/mid/high."""
+    try:
+        rated = list(csv.DictReader(gzip.open(DATA / "hist" / "colour" / "colour.csv.gz", "rt", encoding="utf-8")))
+    except FileNotFoundError:
+        return []
+    except Exception as e:
+        soft_fail("tuner: colour set", e); return []
+    rows = []
+    for r in rated:
+        v = {k: _num(r.get(f"{kind}_{k}")) for k in ("low", "mid", "high")}; y = _num(r.get("vivid_sky"))
+        if None in v.values() or y is None: continue
+        rows.append(dict(v, pop=0, p_low=None, p_mid=None, y=y, day=r["date"], region=r["sid"], event=r["event"]))
+    return rows
+
+
+def families(ev):
+    """Truth families the fit is better on: one member better (gain 5th pct > 0) and no judged member losing (gain < 0)."""
+    s = ev.get("sources", {}); fam = {}
+    for k, v in s.items():
+        if v.get("gain") is not None: fam.setdefault(FAMILY.get(k, k), []).append(k)
+    return sorted(f for f, ks in fam.items() if any(k in ev["better_on"] for k in ks) and all(s[k]["gain"] >= 0 for k in ks))
 
 
 def outcomes_tracking():
@@ -228,7 +258,8 @@ def decide(ev, cur):
     cand = ev.get("candidate")
     if not cand: return None, "not enough truth yet"
     if all(abs(cand[k] - cur[k]) < 1e-9 for k in KEYS): return None, "current weights are still the best fit"
-    if len(ev["better_on"]) < 2: return None, f"best fit {cand} better held-out on {len(ev['better_on'])} source(s) ({', '.join(ev['better_on']) or 'none'}); needs 2+"
+    fam = families(ev)
+    if len(fam) < 2: return None, f"best fit {cand} better held-out on {', '.join(ev['better_on']) or 'no source'} ({len(fam)} truth famil{'y' if len(fam) == 1 else 'ies'}); needs cameras and photos"
     return cand, f"better held-out on {', '.join(ev['better_on'])}"
 
 
@@ -238,7 +269,7 @@ def _fmt(cur, p):
 
 def run():
     today = utcnow().date(); cur = current_weights()
-    sources = {"webcams": load_webcams(today), "camvivid": load_camvivid(today), "photos": load_photos()}
+    sources = {"webcams": load_webcams(today), "camvivid": load_camvivid(today), "photos": load_photos(), "colour": load_colour()}
     ev = evaluate(sources, cur)
     proposal, why = decide(ev, cur)
     prev = None

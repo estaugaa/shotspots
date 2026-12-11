@@ -83,7 +83,7 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
 ## Phase 3: one data-fitted scoring model
 - 3.1 Unified feature model (cloud by level, sun gap, rain/clearing, sun breaks, fog vs height, snow, wind; spot facts as
   inputs), fitted on sun-facing ridge cams + road cams + rated sky photos, held out by day/region; shadow, then switch. doing: shadow from Nov 30 (pipeline/unified.py, in the weekly tuner
-  job; first run photos 0.29 vs formula 0.191 held out, webcams 10 days). Left: truth for fog/snow cover/wind/spot facts;
+  job; first run photos 0.29 vs formula 0.191 held out, webcams 10 days; Dec 8 colour source: the model loses on day-ahead HRRR cloud, 0.033 vs 0.119). Left: truth for fog/snow cover/wind/spot facts;
   switch once better on 2+ sources (~Dec 10+): table as a data file the app reads, gated on the scoring test.
 - 3.2 Event models with their own truth: rainbows (Commons 'rainbow' photos), fog (airports), fresh snow (SNODAS),
   aurora (OVATION), wildlife gatherings (eBird counts vs normal). done for rainbow, snow, aurora (Dec 1: rainbow rule 1.8x usual on 447 Commons rainbows; fresh snow 83% caught, 69% confirmed by SNODAS; aurora: Commons too thin, 191 photographer-nights; no score change, reasons labelled modeled with the skill). Wildlife waits on EBIRD_KEY
@@ -102,7 +102,7 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
 ## Phase 5: self-improvement loop
 - 5.1 Weekly tuner: refit weights on rolling truth, held-out test, publish as a data file only if better on 2+ sources
   with the scoring test and expectations passing; changelog line; automatic rollback. doing: shadow mode running from Nov 30 (pipeline/tuner.py, weekly; first run: photos gain held out,
-  webcams 10 days, no proposal). Left: app reads feed/weights.json; publish gated on the scoring test and expect.py;
+  webcams 10 days, no proposal; Dec 8: colour source added, 2+ sources = both truth families). Left: app reads feed/weights.json; publish gated on the scoring test and expect.py;
   leave shadow ~Dec 10 once webcams have 20+ days and forward checks agree.
 - 5.2 Calibration on/off per region and model, extended to mid/high cloud and ensembles. doing (claude/calib-auto): leadgrade.py
   fits low and mid cloud per model, region and lead day nightly (even/odd days held out) and switches each on only where
