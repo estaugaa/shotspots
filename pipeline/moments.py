@@ -23,7 +23,7 @@ Output: feed/moments/<tile>.json {gen, moments: [...]}, feed/moments/index.json 
 import datetime as dt, glob, json, math, os, re
 import numpy as np
 from .common import FEED, DATA, read_json, write_json, log, iso, utcnow, km, http, soft_fail
-from . import archive, gatherings
+from . import archive, gatherings, winter
 
 OD = FEED / "moments"
 DAYS, STEP = 7, 60
@@ -175,12 +175,22 @@ def run():
     except Exception as e: soft_fail("moments: SWPC Kp", e); kp = []
     climo = _climo_index(); photos = (read_json(FEED / "spotphotos.json", {}) or {}).get("spots", {})
     seed_cache, tiles, archive_rows = {}, {}, []
+    snow_c = {}   # high summit id -> (peak, spot id, spot name, lat, lon): the most photographed spot with it on the skyline
     month = now.strftime("%Y-%m")
     for k in read_json(FEED / "deep" / "index.json", []) or []:
         cards = (read_json(FEED / "deep" / f"{k}.json", {}) or {}).get("spots") or {}
         seeds = {s["id"]: s for s in (seed_cache.setdefault(k, (read_json(FEED / "seed" / f"{k}.json", {}) or {}).get("spots", [])))}
         la, lo = map(int, k.split("_")); clat, clon = la + 0.5, lo + 0.5
         peaks = _peaks_near(k, seed_cache)
+        high = [p for p in peaks if p["ele"] >= winter.SNOW_MIN_ELE]
+        if high:
+            for sid, c in cards.items():
+                s = seeds.get(sid)
+                if not s: continue
+                w = (photos.get(sid) or [0])[0]
+                for _, pid, *_ in skyline_peaks(c, s["lat"], s["lon"], high):
+                    if pid not in snow_c or w > snow_c[pid][0]:
+                        snow_c[pid] = (w, (next(p for p in high if p["id"] == pid), sid, s["name"], s["lat"], s["lon"]))
         sun_alt_c, _ = ephem.altaz(*G["sun"][:2], G["gast"], clat, clon)
         moon_ok = (G["illum"] >= 0.4) & (sun_alt_c < 3)
         moments = []
@@ -257,6 +267,14 @@ def run():
         if moments: tiles[k] = moments
     cloud_check(tiles)
     tiles = {k: v for k, v in tiles.items() if v}
+    try:   # fresh snow then clearing on high summits (pipeline/winter.py); its own summit cloud check
+        st_, smsg = winter.snow_moments({k: (*v[1], v[0]) for k, v in snow_c.items()}, now, climo, clear_chance)
+        for k, ms in st_.items():
+            for m in ms:
+                lead = (dt.datetime.fromisoformat(m["t"].replace("Z", "+00:00")) - now).total_seconds() / 3600
+                m["conf"] = conf_for(lead, "snow"); m["rv"] = RULES_V
+            tiles[k] = sorted(tiles.get(k, []) + ms, key=lambda m: m["t"])
+    except Exception as e: soft_fail("moments: fresh snow", e); smsg = "snow failed"
     try:   # bird gatherings (pipeline/gatherings.py): eBird counts well above the hotspot's normal; no cloud check, birds don't need a clear sky
         gt, gmsg = gatherings.moments(now)
         for k, ms in gt.items():
@@ -273,7 +291,7 @@ def run():
     by = {}
     for ms in tiles.values():
         for m in ms: by[m["kind"]] = by.get(m["kind"], 0) + 1
-    return f"{sum(by.values())} moments in {len(tiles)} tiles ({', '.join(f'{k} {v}' for k, v in sorted(by.items()))}); graded: {g}; {gmsg}"
+    return f"{sum(by.values())} moments in {len(tiles)} tiles ({', '.join(f'{k} {v}' for k, v in sorted(by.items()))}); graded: {g}; {gmsg}; {smsg}"
 
 
 CLOUD_MAX = 70   # % total cloud forecast at the hour: at or above it a moment is dropped
@@ -288,21 +306,27 @@ def cloud_check(tiles):
     Every graded miss so far was cloud: alignments seen 36-41% where the week's climatology is under 40% clear, ~65% above
     (Dec 7, 470 graded); aurora 261 of 409 misses cloud with the Kp reached."""
     import requests, time
-    want = [(k, m) for k, ms in tiles.items() for m in ms if m.pop("_cc", False)]
+    want = [(k, m) for k, ms in tiles.items() for m in ms if m.get("_cc")]
+    mode = {id(m): m.pop("_cc") for _, m in want}   # True: total cloud; "above": mid and high only (a spot above the fog)
     checked, beyond = {id(m) for _, m in want}, set()
     if not want: return
     cc = {}
     for i in range(0, len(want), 50):
         chunk = want[i:i + 50]
         p = {"latitude": ",".join(f"{m['lat']:.3f}" for _, m in chunk), "longitude": ",".join(f"{m['lon']:.3f}" for _, m in chunk),
-             "hourly": "cloud_cover", "forecast_days": 8, "timezone": "UTC"}   # 8: the week from a 16 UTC run
+             "hourly": "cloud_cover,cloud_cover_mid,cloud_cover_high", "forecast_days": 8, "timezone": "UTC"}   # 8: the week from a 16 UTC run
         try:
             r = requests.get("https://api.open-meteo.com/v1/forecast", params=p, timeout=60); r.raise_for_status(); j = r.json()
             for (k, m), loc in zip(chunk, j if isinstance(j, list) else [j]):
                 h = loc.get("hourly") or {}; hr = m["t"][:13]
                 if h.get("time") and hr > h["time"][-1][:13]: beyond.add(id(m))
-                for t, c in zip(h.get("time", []), h.get("cloud_cover", [])):
-                    if t[:13] == hr and c is not None: cc[id(m)] = c
+                for i_, t in enumerate(h.get("time", [])):
+                    if t[:13] != hr: continue
+                    if mode[id(m)] is True: c = h["cloud_cover"][i_]
+                    else:
+                        lay = [(h.get(f"cloud_cover_{x}") or [None] * (i_ + 1))[i_] for x in ("mid", "high")]
+                        c = None if None in lay else max(lay)
+                    if c is not None: cc[id(m)] = c
         except Exception as e:
             soft_fail("moments: cloud forecast", e)
         time.sleep(1)
@@ -313,7 +337,7 @@ def cloud_check(tiles):
             elif id(m) in checked:
                 c = cc.get(id(m))
                 if c is None or c >= CLOUD_MAX: continue
-                m["cloud"] = c; m["detail"] += f"; {c}% cloud forecast then"
+                m["cloud"] = c; m["detail"] += f"; {c}% {'mid and high ' if mode[id(m)] == 'above' else ''}cloud forecast then"
             keep.append(m)
         tiles[k] = keep
 
@@ -327,7 +351,7 @@ def _skill_rows(since):
 
 
 SHOW_MIN_GRADED, SHOW_MIN_HIT = 15, 50   # a kind is shown in the app once this many are graded and at least this % were seen
-GRADE_KM = {"align": 60}                 # nearest airport: sun/moon alignments need the local sky; night moments take 100 km
+GRADE_KM = {"align": 60, "snow": 60}                 # nearest airport: sun/moon alignments need the local sky; night moments take 100 km
 GRADE_KM_NIGHT = 100
 
 
@@ -395,10 +419,14 @@ def grade(days=45):
     gb = gatherings.grader()
     from . import momsat
     satv = momsat.load(); pairs = {"day": [], "night": []}; sat_only = []
+    gf = winter.fog_grader()
+    try: gs = winter.snow_grader([r for r in last.values() if r["kind"] == "snow"], now)
+    except Exception as e: soft_fail("moments: SNODAS grading", e); gs = lambda r: "SNODAS unavailable"
     for r in last.values():
         t = dt.datetime.fromisoformat(r["t"].replace("Z", "+00:00"))
         if not (now - dt.timedelta(days=days) <= t <= now - dt.timedelta(hours=12)): continue
-        if r["kind"] == "birds" and t > now - dt.timedelta(days=gatherings.STAY_DAYS + 1): continue   # the stay days and a day for late checklists
+        if r["kind"] == "birds" and t > now - dt.timedelta(days=gatherings.STAY_DAYS + 1): continue
+        if r["kind"] == "snow" and t > now - dt.timedelta(days=2): continue   # SNODAS posts a day or so late   # the stay days and a day for late checklists
         o = (out if r.get("rv", 1) == RULES_V else old.setdefault(r.get("rv", 1), {})).setdefault(r["kind"], {"n": 0, "graded": 0, "seen": 0, "chance_sum": 0, "chance_n": 0, "why": {}, "src": {}})
         o["n"] += 1
         la, lo = map(int, r["tile"].split("_"))
@@ -409,6 +437,14 @@ def grade(days=45):
             if not hit: o["why"]["miss: gone"] = o["why"].get("miss: gone", 0) + 1
             o["graded"] += 1; o["seen"] += 1 if hit else 0
             x = o["src"].setdefault("eBird", {"graded": 0, "seen": 0}); x["graded"] += 1; x["seen"] += 1 if hit else 0; continue
+        if r["kind"] == "fog":   # valley fog reported at the airport that dawn (the fog model's log)
+            hit = gf(r)
+            if not isinstance(hit, bool): o["why"][hit] = o["why"].get(hit, 0) + 1; continue
+            _count(o, r, hit, "airport fog report", "miss: no fog"); continue
+        if r["kind"] == "snow":   # SNODAS first: no fresh snow is a miss whatever the sky did
+            sn = gs(r)
+            if not isinstance(sn, bool): o["why"][sn] = o["why"].get(sn, 0) + 1; continue
+            if not sn: _count(o, r, False, "SNODAS", "miss: no fresh snow (SNODAS)"); continue
         local = t + dt.timedelta(hours=lon / 15)
         if r.get("ev") == "n" or r["kind"] in ("aurora", "meteors", "milkyway"):   # night (older records said "s")
             ev = _nearest_low(sky, (local - dt.timedelta(hours=12)).strftime("%Y-%m-%d"), "sunset", lat, lon, GRADE_KM_NIGHT)
@@ -444,7 +480,7 @@ def grade(days=45):
     older = {f"v{v}": {k: {"graded": x["graded"], "hit_pct": round(x["seen"] / x["graded"] * 100) if x["graded"] else None} for k, x in ks.items()} for v, ks in sorted(old.items())}
     write_json("moments/grades.json", {"gen": iso(now), "days": days, "rules": RULES_V, "kinds": res, "older_rules": older, "sat_agreement": agree,
                                        "show_rule": f"shown once {SHOW_MIN_GRADED}+ made under the current rules (v{RULES_V}) are graded and {SHOW_MIN_HIT}%+ were seen",
-                                       "note": "seen = low cloud under 50% at the nearest airport at that sunrise/sunset (alignments, 60 km), or for night moments the report at that hour where there is one (Alaska) and otherwise the mean of the evening before and morning after (100 km); aurora also needs SWPC's observed Kp at or above the area's need. Where no airport is near, the GOES satellite scan nearest the moment (lower 48, cloud tops below 4 km on under half of a ~30 km box) is used, by day and by night separately and only while it agrees with airports where both exist (sat_agreement); until then its hit rate is published apart ('satellite at day/night, not counted') and never counts toward hit_pct or show. Geometry is not graded: a clear sky is counted as seen. Bird gatherings: seen if an eBird report from the hotspot that day or the next 2 had at least half the called count. MEASURED against MEASURED (airport, satellite) and MODELED."})
+                                       "note": "seen = low cloud under 50% at the nearest airport at that sunrise/sunset (alignments, 60 km), or for night moments the report at that hour where there is one (Alaska) and otherwise the mean of the evening before and morning after (100 km); aurora also needs SWPC's observed Kp at or above the area's need. Where no airport is near, the GOES satellite scan nearest the moment (lower 48, cloud tops below 4 km on under half of a ~30 km box) is used, by day and by night separately and only while it agrees with airports where both exist (sat_agreement); until then its hit rate is published apart ('satellite at day/night, not counted') and never counts toward hit_pct or show. Geometry is not graded: a clear sky is counted as seen. Above the fog: seen if the airport reported fog at that dawn (the fog top and the sky above aren't graded). Fresh snow then clearing: SNODAS depth at the summit up 3+ cm over the 48 h, and then the airport sky as for alignments. Bird gatherings: seen if an eBird report from the hotspot that day or the next 2 had at least half the called count. MEASURED against MEASURED (airport, satellite) and MODELED."})
     return ", ".join(f"{k} {v['hit_pct']}% of {v['graded']}/{v['predicted']}{' shown' if v['show'] else ''}" for k, v in sorted(res.items())) or "nothing past yet"
 
 
@@ -461,6 +497,13 @@ def _agreement(p):
     return {"pairs": n, "agree_pct": round(100 * a), "kappa": round(kappa, 2), "low2_agree_pct": round(100 * a2),
             "airport_clear_pct": round(100 * px), "sat_clear_pct": round(100 * py),
             "on": bool(n >= AGREE_PAIRS and 100 * a >= AGREE_MIN and kappa >= KAPPA_MIN)}
+
+
+def _count(o, r, hit, src, miss):
+    if not hit: o["why"][miss] = o["why"].get(miss, 0) + 1
+    o["graded"] += 1; o["seen"] += 1 if hit else 0
+    x = o["src"].setdefault(src, {"graded": 0, "seen": 0}); x["graded"] += 1; x["seen"] += 1 if hit else 0
+    if r.get("chance") is not None: o["chance_sum"] += r["chance"]; o["chance_n"] += 1
 
 
 def _tally(o, r, t, clear, src, kps):

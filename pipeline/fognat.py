@@ -539,10 +539,17 @@ def run(budget_min=300):
                 out["stations"][x.st] = [x.lat, x.lon, x.p, x.sr, x.region]
     _write(STATE, state)
     write_json("fognat.json", out)
+    fogm = ""
+    if out["stations"]:   # above-the-fog moments for the dawns just predicted (pipeline/winter.py)
+        try:
+            from . import winter
+            fogm = "; moments: " + winter.fog_publish()
+        except Exception as e:
+            soft_fail("fognat: above-the-fog moments", e)
     if more == "time":
         open(".more", "w").write("1")
     live = [r for r, v in out["regions"].items() if v["status"] == "live"]
     fit_n = sum(1 for v in out["regions"].values() if v.get("heldout"))
     beats = [r for r, v in out["regions"].items() if v.get("heldout") and v["heldout"]["brier_model"] < v["heldout"]["brier_clim"]]
     return (f"{fit_n}/{len(REGIONS)} regions fitted ({len(beats)} beat climatology held-out), live: {', '.join(live) or 'none yet'}; "
-            f"{len(new)} predictions tonight; Open-Meteo {int(state.get('om_used', 0))}/{OM_DAILY} today{'; building (' + more + ')' if more else ''}")
+            f"{len(new)} predictions tonight; Open-Meteo {int(state.get('om_used', 0))}/{OM_DAILY} today{'; building (' + more + ')' if more else ''}{fogm}")
