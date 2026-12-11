@@ -94,7 +94,7 @@ function weekMoments(all) {
    it (feed/moments/grades.json: hit rates once past). Shown in this timeline only, below the list, so tiles that arrive
    late can't move the picks or add an alert line. Alignments: from spots you can reach; sky moments: your own tile. */
 const PM = { k: "", idx: null, tiles: {}, grades: null };
-const PM_ICON = { align: "⛰", aurora: "🌌", meteors: "☄", milkyway: "✨", birds: "🦅" };
+const PM_ICON = { align: "⛰", aurora: "🌌", meteors: "☄", milkyway: "✨", birds: "🦅", fog: "🌫", snow: "❄" };
 function pmLoad() {
   if (!LOC || typeof FEED === "undefined" || !FEED.m) return;
   const la = Math.floor(LOC.lat), lo = Math.floor(LOC.lon), k = la + "_" + lo + "|" + FEED.m.gen; if (PM.k === k) return; PM.k = k;
@@ -127,8 +127,8 @@ function pmRow(x) {
 }
 function pmGradeNote() {
   const g = PM.grades && PM.grades.kinds; if (!g) return "";
-  const nm = { align: "alignments", aurora: "aurora nights", meteors: "meteor peaks", milkyway: "Milky Way nights", birds: "bird gatherings" };
-  const t = Object.entries(g).filter(([k]) => pmShown(k)).map(([k, v]) => `${nm[k] || k} ${v.hit_pct}% ${k === "birds" ? "were still there in later eBird reports" : "had a clear sky" + (k === "aurora" ? " and the Kp" : "")} (${v.graded} checked)`);
+  const nm = { align: "alignments", aurora: "aurora nights", meteors: "meteor peaks", milkyway: "Milky Way nights", birds: "bird gatherings", fog: "above-the-fog dawns", snow: "fresh-snow clearings" };
+  const t = Object.entries(g).filter(([k]) => pmShown(k)).map(([k, v]) => `${nm[k] || k} ${v.hit_pct}% ${k === "birds" ? "were still there in later eBird reports" : k === "fog" ? "had fog reported at the airport below" : k === "snow" ? "had fresh snow (SNODAS) and a clear sky" : "had a clear sky" + (k === "aurora" ? " and the Kp" : "")} (${v.graded} checked)`);
   return t.length ? ` Checked over the last ${PM.grades.days} days (airport reports for the sky, later eBird reports for birds): ${t.join("; ")}.` : "";
 }
 function weekMomentsHtml() {
@@ -139,7 +139,7 @@ function weekMomentsHtml() {
   const none = !list.length && !pm.length ? `<p class="muted">${pending ? "Checking the week…" : "No rainbow, above-the-fog, fresh-snow, moon-on-the-horizon or aurora moments at well-scoring spots you can reach in the next 7 days."}</p>` : "";
   const wait = list.length && pending ? `<p class="muted" style="font-size:13px">Still checking ${pending} more window${pending > 1 ? "s" : ""} of the week…</p>` : "";
   return `<div class="sect momweek"><h3>Moments this week <span class="prov p-modeled" title="From the forecast and the same reasons the scores use; not yet checked against what happened">modeled</span></h3>${rows}${none}${wait}
-    <p class="muted" style="font-size:12px;margin-top:6px">One per kind per day: the best-scoring spot with it (within 70% of that window's top score). Confidence: high within a day, medium to 3 days, low after, one step lower when the weather models disagree about cloud.${pm.length ? " ⛰ ☄ 🌌 ✨ 🦅 rows: worked out daily from terrain horizons, the sky and the aurora forecast (sun or moon behind a peak from a spot you can reach; sky events here), and eBird counts far above a hotspot's normal for the week." : ""}${pmGradeNote()}</p></div>`;
+    <p class="muted" style="font-size:12px;margin-top:6px">One per kind per day: the best-scoring spot with it (within 70% of that window's top score). Confidence: high within a day, medium to 3 days, low after, one step lower when the weather models disagree about cloud.${pm.length ? " ⛰ ☄ 🌌 ✨ 🌫 ❄ 🦅 rows: worked out daily from terrain horizons, the sky, the aurora, fog and summit snow forecasts (sun or moon behind a peak from a spot you can reach; sky events here), and eBird counts far above a hotspot's normal for the week." : ""}${pmGradeNote()}</p></div>`;
 }
 const _renderNowMom = renderNow;
 renderNow = function () {
