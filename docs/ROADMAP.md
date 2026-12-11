@@ -124,7 +124,7 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
 ## Phase 6: UI
 - 6.1 Confidence label per pick (lead time, ensemble spread, data depth). doing (claude/confidence-label)
 - 6.2 Scores calibrated so 80+ means what it says (v2 reads low). doing (claude/score-calibration; Dec 6: no rescale, it made 82-86% of windows 80+; measuring vivid colour by score band in imagerate.json first)
-- 6.3 Conditions and moments on the map. todo
+- 6.3 Conditions and moments on the map. done (Dec 7: spots already coloured by score for the chosen window; added lower-48 low cloud now from the GOES-18/19 grid (measured, under 90 min old) and moment markers for kinds the moments feed shows (alignments, 55% seen); grid at 4 of 4 test places, markers at 3, no page errors; scoring test 6/6; first list unchanged (branch load profile))
 - 6.4 No API keys for users anywhere. doing (claude/score-calibration; Dec 6: eBird key form removed, app reads pipeline tiles; done once EBIRD_KEY is added and the first tiles publish)
 
 ## Baseline (Nov 23) to measure against
