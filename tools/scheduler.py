@@ -24,6 +24,7 @@ JOBS = [
     ("moments", 16, ("status", "moments"), ["job.yml", "-f", "job=moments"]),   # the week's moments per tile + grading (roadmap 4.1)
     ("starter clean", 14, ("status", "seedclean"), ["job.yml", "-f", "job=seedclean"]),
     ("night cloud calibration", 17, ("status", "nightcal"), ["job.yml", "-f", "job=nightcal"]),   # monthly: night clear-sky curve vs airports (roadmap 3.3)
+    ("wildlife backtest", 18, ("status", "wildscore"), ["job.yml", "-f", "job=wildscore"]),   # roadmap 3.3: grows the eBird backtest to ~150 hotspots (chains), then the daily recent-week feed
     ("weekly tuner", 15, ("status", "tuner"), ["job.yml", "-f", "job=tuner"]),   # sky weights vs webcam/photo truth, held out by day (shadow)   # current rules on the starter tiles (control towers, borrowed fame); newly seeded states too
 ]
 EVERY_DAYS = {"night cloud calibration": 30, "commons photos": 30, "starter clean": 30, "weekly tuner": 7}   # jobs not run daily: due again this many days after their last run
