@@ -23,7 +23,7 @@ Output: feed/moments/<tile>.json {gen, moments: [...]}, feed/moments/index.json 
 import datetime as dt, glob, json, math, os, re
 import numpy as np
 from .common import FEED, DATA, read_json, write_json, log, iso, utcnow, km, http, soft_fail
-from . import archive
+from . import archive, gatherings
 
 OD = FEED / "moments"
 DAYS, STEP = 7, 60
@@ -201,7 +201,8 @@ def run():
             body = "Sun" if e["body"] == "sun" else f"Moon ({e['illum']}% lit)"
             moments.append({"kind": "align", "t": iso(when), "spot": e["spot"], "title": f"{body} {'rises' if e['ev'] == 'rise' else 'sets'} behind {e['peak']}",
                             "detail": f"from {e['spot_name']}: {e['peak']} {e['km']} km away at {e['peak_az']} deg, {e['angle']} deg up; the {e['body']} crosses the skyline at {e['az']} deg",
-                            "chance": ch, "station": st, "grade": "airport low cloud at sunrise/sunset (" + ("morning" if morning else "evening") + ")", "ev": "r" if morning else "s"})
+                            "chance": ch, "station": st, "grade": "airport low cloud at sunrise/sunset (" + ("morning" if morning else "evening") + ")", "ev": "r" if morning else "s",
+                            "lat": e["lat"], "lon": e["lon"], "_cc": True})
         # aurora: forecast Kp in darkness at the tile centre, only where a researched spot has a low northern horizon
         # (<= 3 deg from 330 to 30 deg), and kept only if the cloud forecast for that hour is under 70% (cloud_check, below)
         need = kp_need(clat, clon)
@@ -212,7 +213,7 @@ def run():
             for m, v, kind in kp:
                 if kind == "observed" or m * 60 < t0: continue
                 i = int((m * 60 - t0) // STEP)
-                if 0 <= i < len(u) and sun_alt_c[i] < -12 and v >= need:
+                if 0 <= i < len(u) and sun_alt_c[i] < -12 and v >= need + KP_MARGIN:
                     day = dt.datetime.fromtimestamp(m * 60 - 12 * 3600, dt.timezone.utc).strftime("%Y-%m-%d")
                     if v > nights.get(day, (0, 0))[0]: nights[day] = (v, m)
             for day, (v, m) in nights.items():
@@ -233,7 +234,7 @@ def run():
                     ch, st = clear_chance(climo, clat, clon, pk, "s")
                     moments.append({"kind": "meteors", "t": iso(pk), "spot": None, "title": f"{name} meteor shower peak (up to ~{zhr}/h in a dark sky)",
                                     "detail": f"moon {il}% lit" + ("; moonlight washes out the fainter ones" if il >= 50 else ""), "chance": ch, "station": st,
-                                    "grade": "the evening and next-morning airport low cloud (proxy for the night)", "ev": "n"})
+                                    "grade": "the evening and next-morning airport low cloud (proxy for the night)", "ev": "n", "lat": clat, "lon": clon, "_cc": True})
         # Milky Way core: best night of the week at the tile centre
         ca, _ = ephem.altaz(*G["mwcore"][:2], G["gast"], clat, clon)
         ma, _ = ephem.altaz(*G["moon"][:2], G["gast"], clat, clon, G["moon"][2])
@@ -248,14 +249,20 @@ def run():
                 ch, st = clear_chance(climo, clat, clon, when, "s")
                 moments.append({"kind": "milkyway", "t": iso(when), "spot": None, "title": f"Milky Way core: {bestd[1]:.1f} h of dark sky with the core up",
                                 "detail": "core 10 deg or more above the horizon, sun below -18 deg, no bright moon", "chance": ch, "station": st,
-                                "grade": "the evening and next-morning airport low cloud (proxy for the night)", "ev": "n"})
+                                "grade": "the evening and next-morning airport low cloud (proxy for the night)", "ev": "n", "lat": clat, "lon": clon, "_cc": True})
         for m in moments:
             lead = (dt.datetime.fromisoformat(m["t"].replace("Z", "+00:00")) - now).total_seconds() / 3600
-            m["conf"] = conf_for(lead, m["kind"])
+            m["conf"] = conf_for(lead, m["kind"]); m["rv"] = RULES_V
         moments.sort(key=lambda m: m["t"])
         if moments: tiles[k] = moments
     cloud_check(tiles)
     tiles = {k: v for k, v in tiles.items() if v}
+    try:   # bird gatherings (pipeline/gatherings.py): eBird counts well above the hotspot's normal; no cloud check, birds don't need a clear sky
+        gt, gmsg = gatherings.moments(now)
+        for k, ms in gt.items():
+            for m in ms: m["rv"] = RULES_V
+            tiles[k] = sorted(tiles.get(k, []) + ms, key=lambda m: m["t"])
+    except Exception as e: soft_fail("moments: bird gatherings", e); gmsg = "birds failed"
     archive_rows = [dict(m, tile=k, made=iso(now)) for k, ms in tiles.items() for m in ms]
     for f in glob.glob(str(OD / "*_*.json")):
         if os.path.basename(f)[:-5] not in tiles: os.remove(f)
@@ -266,36 +273,44 @@ def run():
     by = {}
     for ms in tiles.values():
         for m in ms: by[m["kind"]] = by.get(m["kind"], 0) + 1
-    return f"{sum(by.values())} moments in {len(tiles)} tiles ({', '.join(f'{k} {v}' for k, v in sorted(by.items()))}); graded: {g}"
+    return f"{sum(by.values())} moments in {len(tiles)} tiles ({', '.join(f'{k} {v}' for k, v in sorted(by.items()))}); graded: {g}; {gmsg}"
 
 
-CLOUD_MAX = 70   # % total cloud forecast at the hour: above it an aurora call is dropped
+CLOUD_MAX = 70   # % total cloud forecast at the hour: at or above it a moment is dropped
+KP_MARGIN = 1.0  # forecast Kp must reach the area's need + this: the Kp was reached 16% of the time at margin 0, 66% at 1, ~100% at 2+ (Dec 7, 596 graded)
+RULES_V = 3      # rules version stamped on every moment; grades and the app's show/hide use only the current version
+                 # (1: Nov 30; 2: Dec 3 aurora north view + cloud; 3: Dec 7 cloud check for every moment, Kp margin)
 
 
 def cloud_check(tiles):
-    """Drop aurora calls whose hour has >= CLOUD_MAX % cloud in the Open-Meteo forecast (best match), in batches of 50. If the
-    forecast can't be read, aurora calls are dropped too: without it they called aurora under cloud (0 of 354 graded seen-able, Dec 3)."""
+    """Drop moments (aurora, alignments, meteors, Milky Way: those marked _cc) whose hour has >= CLOUD_MAX % cloud in the
+    Open-Meteo forecast (best match, 7 days), in batches of 50; a moment whose forecast can't be read is dropped too.
+    Every graded miss so far was cloud: alignments seen 36-41% where the week's climatology is under 40% clear, ~65% above
+    (Dec 7, 470 graded); aurora 261 of 409 misses cloud with the Kp reached."""
     import requests, time
     want = [(k, m) for k, ms in tiles.items() for m in ms if m.pop("_cc", False)]
+    checked, beyond = {id(m) for _, m in want}, set()
     if not want: return
     cc = {}
     for i in range(0, len(want), 50):
         chunk = want[i:i + 50]
         p = {"latitude": ",".join(f"{m['lat']:.3f}" for _, m in chunk), "longitude": ",".join(f"{m['lon']:.3f}" for _, m in chunk),
-             "hourly": "cloud_cover", "forecast_days": 4, "timezone": "UTC"}
+             "hourly": "cloud_cover", "forecast_days": 8, "timezone": "UTC"}   # 8: the week from a 16 UTC run
         try:
             r = requests.get("https://api.open-meteo.com/v1/forecast", params=p, timeout=60); r.raise_for_status(); j = r.json()
             for (k, m), loc in zip(chunk, j if isinstance(j, list) else [j]):
                 h = loc.get("hourly") or {}; hr = m["t"][:13]
+                if h.get("time") and hr > h["time"][-1][:13]: beyond.add(id(m))
                 for t, c in zip(h.get("time", []), h.get("cloud_cover", [])):
                     if t[:13] == hr and c is not None: cc[id(m)] = c
         except Exception as e:
-            soft_fail("moments: cloud forecast for aurora", e)
+            soft_fail("moments: cloud forecast", e)
         time.sleep(1)
     for k in tiles:
         keep = []
         for m in tiles[k]:
-            if m["kind"] == "aurora":
+            if id(m) in beyond: m["detail"] += "; past the cloud forecast's range"   # read, but not that far ahead: kept unchecked
+            elif id(m) in checked:
                 c = cc.get(id(m))
                 if c is None or c >= CLOUD_MAX: continue
                 m["cloud"] = c; m["detail"] += f"; {c}% cloud forecast then"
@@ -376,14 +391,21 @@ def grade(days=45):
     kps = {int(k): v for k, v in (read_json(DATA / "moments" / "kp.json", {}) or {}).items()}
     try: nobs = night_obs()
     except Exception as e: soft_fail("moments: night reports", e); nobs = {}
-    out = {}
+    out, old = {}, {}
+    gb = gatherings.grader()
     for r in last.values():
         t = dt.datetime.fromisoformat(r["t"].replace("Z", "+00:00"))
         if not (now - dt.timedelta(days=days) <= t <= now - dt.timedelta(hours=12)): continue
-        o = out.setdefault(r["kind"], {"n": 0, "graded": 0, "seen": 0, "chance_sum": 0, "chance_n": 0, "why": {}})
+        if r["kind"] == "birds" and t > now - dt.timedelta(days=gatherings.STAY_DAYS + 1): continue   # the stay days and a day for late checklists
+        o = (out if r.get("rv", 1) == RULES_V else old.setdefault(r.get("rv", 1), {})).setdefault(r["kind"], {"n": 0, "graded": 0, "seen": 0, "chance_sum": 0, "chance_n": 0, "why": {}})
         o["n"] += 1
         la, lo = map(int, r["tile"].split("_"))
         lat, lon = (r["lat"], r["lon"]) if r.get("lat") is not None else (la + 0.5, lo + 0.5)
+        if r["kind"] == "birds":   # graded by later eBird reports from the hotspot, not the sky
+            hit = gb(r)
+            if not isinstance(hit, bool): o["why"][hit] = o["why"].get(hit, 0) + 1; continue
+            if not hit: o["why"]["miss: gone"] = o["why"].get("miss: gone", 0) + 1
+            o["graded"] += 1; o["seen"] += 1 if hit else 0; continue
         local = t + dt.timedelta(hours=lon / 15)
         if r.get("ev") == "n" or r["kind"] in ("aurora", "meteors", "milkyway"):   # night (older records said "s")
             ev = _nearest_low(sky, (local - dt.timedelta(hours=12)).strftime("%Y-%m-%d"), "sunset", lat, lon, GRADE_KM_NIGHT)
@@ -407,11 +429,14 @@ def grade(days=45):
             if not hit: o["why"]["miss: cloud"] = o["why"].get("miss: cloud", 0) + 1
         o["graded"] += 1; o["seen"] += 1 if hit else 0
         if r.get("chance") is not None: o["chance_sum"] += r["chance"]; o["chance_n"] += 1
+    gb.save()
     res = {}
     for k, v in out.items():
         hp = round(v["seen"] / v["graded"] * 100) if v["graded"] else None
         res[k] = {"predicted": v["n"], "graded": v["graded"], "hit_pct": hp, "mean_chance": round(v["chance_sum"] / v["chance_n"]) if v["chance_n"] else None,
                   "why": v["why"], "show": bool(v["graded"] >= SHOW_MIN_GRADED and hp is not None and hp >= SHOW_MIN_HIT)}
-    write_json("moments/grades.json", {"gen": iso(now), "days": days, "kinds": res, "show_rule": f"shown once {SHOW_MIN_GRADED}+ are graded and {SHOW_MIN_HIT}%+ were seen",
-                                       "note": "seen = low cloud under 50% at the nearest airport at that sunrise/sunset (alignments, 60 km), or for night moments the report at that hour where there is one (Alaska) and otherwise the mean of the evening before and morning after (100 km); aurora also needs SWPC's observed Kp at or above the area's need. Geometry is not graded: a clear sky is counted as seen. MEASURED against MODELED."})
+    older = {f"v{v}": {k: {"graded": x["graded"], "hit_pct": round(x["seen"] / x["graded"] * 100) if x["graded"] else None} for k, x in ks.items()} for v, ks in sorted(old.items())}
+    write_json("moments/grades.json", {"gen": iso(now), "days": days, "rules": RULES_V, "kinds": res, "older_rules": older,
+                                       "show_rule": f"shown once {SHOW_MIN_GRADED}+ made under the current rules (v{RULES_V}) are graded and {SHOW_MIN_HIT}%+ were seen",
+                                       "note": "seen = low cloud under 50% at the nearest airport at that sunrise/sunset (alignments, 60 km), or for night moments the report at that hour where there is one (Alaska) and otherwise the mean of the evening before and morning after (100 km); aurora also needs SWPC's observed Kp at or above the area's need. Geometry is not graded: a clear sky is counted as seen. Bird gatherings: seen if an eBird report from the hotspot that day or the next 2 had at least half the called count. MEASURED against MODELED."})
     return ", ".join(f"{k} {v['hit_pct']}% of {v['graded']}/{v['predicted']}{' shown' if v['show'] else ''}" for k, v in sorted(res.items())) or "nothing past yet"

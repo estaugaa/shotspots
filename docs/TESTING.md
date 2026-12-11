@@ -7,6 +7,7 @@ All of these run on GitHub Actions against the live site. Run one with
 |---|---|---|
 | Consistency (pins, offline cache list) | `pytest tests/test_consistency.py` | every app push, nightly |
 | Unit tests (terrain horizon, GOES projection, verification maths, consistency) | `pytest tests/` (tests.yml) | every push touching pipeline/, tests/, config/, requirements |
+| Bird gatherings: normal from past visits, 3x rule, history cached, stayed/gone grading (eBird stubbed) | `pytest tests/test_gatherings.py`; live calls: diag.yml script=tools/ebirdprobe.py -> diag-ebirdprobe | on change |
 | Scoring, repeatable: app/ code ranks 6 situations on frozen feeds + forecast at a fixed clock, must match `tests/score/expected.json` | `tools/scoretest.py` (scoretest.yml: mode check / update / capture) | every app push, blocks publishing |
 | JavaScript unit tests (safeUrl) | `node tests/js/*.test.js` | every app push (app-publish) |
 | Daily ops watcher (cloud routine, claude.ai/code/routines): workflow health, feed freshness, soft errors, publish gate, diag outputs; mechanical fixes on ops/ branches only | report on branch `diag-ops` (ops.md) | daily 6:30 AM PT |
@@ -56,6 +57,7 @@ Rules
 - Judge ranking changes on the same forecast (scorecmp), not on runs from different days.
 
 ## Latest results
+- 2026-12-07: moments misses analysed on the data branch archive (scratch miss.py): alignments 55% of 470, all misses cloud; with a 70% day-ahead cloud filter 68% (174 dropped, 33% of those clear); aurora Kp reached 16% at margin 0, 66% at +1, ~100% at +2. Local run of rules v3 on 6 tiles: 3 alignments and 3 Geminids rows survive the cloud check (Pacific Northwest dropped as overcast). Tests: rules-version grading, cloud check incl. moments past the forecast.
 - 2026-12-06: data depth of the week's top 10s on the live site (Playwright, dataDepth per pick): one-part picks Washougal 20/70, Denver 28/75, Bend 11/54, Moab 3/38, Acadia 0/19; every one of them a starter view spot without a horizon card (fixed as deepnat runs). With road times for the week's picks and for starter spots at home: Washougal routed picks 33/70 -> 53/58, one-part 20 -> 2; Denver routed 28/77 -> 52/63, one-part 26 -> 6. Scoring test 6/6.
 - 2026-12-03: moments grading re-run locally on the data branch's archive (Dec 1-3): align 67% seen of 136 graded (332 without an airport within 60 km), aurora 65% of 287 (was 0 graded: Alaska not covered). Northern Minnesota Kp 5 call for Dec 4 03 UTC dropped by the cloud check (100% forecast). Tests: show rule, night grading at the hour, cloud check.
 - 2026-12-01: moments engine run locally on 8 tiles (Gorge, Rainier, Moab, Grand Canyon, Denver): 15 alignments in 5 of them, all with plausible geometry (e.g. December sunrise at 121.5 deg behind Mount Waas from Balanced Rock); first version listed grazing rise/set pairs minutes apart and the same alignment 5-7 days running (fixed, test added). In the live app with the tiles served: rows appear under 'Moments this week' at Moab, Grand Canyon and Washougal, no page errors.

@@ -17,6 +17,7 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       NETLIFY_TOKEN: ${{ secrets.NETLIFY_TOKEN }}
       EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN || secrets.EARTHKEY_TOKEN }}
+      EBIRD_KEY: ${{ secrets.EBIRD_KEY }}
       NETLIFY_SITE_ID: a54b42ef-afe7-4c95-922e-7d174dff4e98
     steps:
       - uses: actions/checkout@v7
