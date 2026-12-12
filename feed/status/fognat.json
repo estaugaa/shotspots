@@ -1,0 +1,1 @@
+{"ok":true,"kind":"MODELED","note":"11/11 regions fitted (10 beat climatology held-out), live: Ohio Valley, Northeast; 2269 predictions tonight; Open-Meteo 0/6500 today; moments: fog 3 of 5 foggy airports have a vantage 300 m above; 3 kept after the cloud check","at":"2026-12-12T03:44:37Z","secs":182.0,"soft":{"fognat: predict batch":{"n":1,"first":"HTTPError: HTTP 429"}}}

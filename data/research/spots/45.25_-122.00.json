@@ -1,0 +1,80 @@
+[
+ {
+  "id": "r-wildwood-recreation-site-cascade-streamwatch",
+  "name": "Wildwood Recreation Site: Cascade Streamwatch",
+  "region": "Mt. Hood \u00b7 Welches",
+  "cats": [
+   "wildlife"
+  ],
+  "lat": 45.35122,
+  "lon": -121.99116,
+  "months": [
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11
+  ],
+  "effort": "short",
+  "light": "overcast",
+  "tip": "BLM day-use site on the Salmon River where the paved 3/4-mile Cascade Streamwatch loop leads to an underwater fish-viewing chamber below stream level, one of the few places you can photograph native fish eye to eye without getting wet. Across the river bridge a 3/4-mile wetlands boardwalk loop adds marsh and forest scenes. Bright overcast keeps glare off the viewing glass and evens out the old-growth light; BLM photos show salmon spawning here, but ask BLM when fish are present before making the trip.",
+  "lens": "27 mm f/2.8 pressed against the viewing glass (lens hood or rubber hood cuts reflections), high ISO is fine; 16-50 for the river and boardwalk.",
+  "alert": "Day-use fee (credit card only at the machine, or interagency/BLM pass). Gate closes 30 min before sunset or 8 PM; BLM's brochure says the site is open early April to mid-November, while its web page says year-round but may close in severe weather: check 503-375-5646 in winter.",
+  "sources": [
+   [
+    "BLM: Wildwood Recreation Site",
+    "https://www.blm.gov/visit/search-details/234075/1"
+   ],
+   [
+    "BLM: Wildwood Recreation Site brochure (PDF)",
+    "https://www.blm.gov/sites/blm.gov/files/documents/files/nwo_wildwoodrecsite_brochure.pdf"
+   ]
+  ],
+  "confidence": "high",
+  "researched": "2026-12-06",
+  "reviewed": false
+ },
+ {
+  "id": "r-old-salmon-river-trail-old-growth-on-the-wild-sc",
+  "name": "Old Salmon River Trail (old growth on the Wild & Scenic Salmon River)",
+  "region": "Mt. Hood \u00b7 Welches",
+  "cats": [
+   "fallcolor",
+   "wildflowers"
+  ],
+  "lat": 45.30855,
+  "lon": -121.94315,
+  "months": [
+   4,
+   5,
+   6,
+   10,
+   11
+  ],
+  "effort": "short",
+  "light": "overcast",
+  "tip": "Near-level 1.9-mile riverside trail through moss-draped Douglas fir, cedar and hemlock over 150 years old, right beside the Wild and Scenic Salmon River. The best frames are within the first mile: short rapids at 0.1-0.5 mi, two bridges over cascading side streams at 0.7 mi, and a calm gravel shore at 0.75 mi for low, water-level shots. Go on overcast or drizzly days, when the canopy light is even and the moss glows; trillium in spring, vine maple along the bank in autumn.",
+  "lens": "16-50 at 16-23 mm for big trees and side-stream cascades (polarizer to cut leaf glare); 70-300 at 70-150 to isolate moss and logs; tripod for 1/2-1 s water blur.",
+  "alert": "Northwest Forest Pass required. In November 2026 the Forest Service partially closed Salmon River Road and the trail for hazard-tree removal: check Mt. Hood NF alerts before going.",
+  "park": [
+   45.30855,
+   -121.94315
+  ],
+  "sources": [
+   [
+    "USFS: Old Salmon River Trail #742A",
+    "https://www.fs.usda.gov/r06/mthood/recreation/trails/old-salmon-river-trail-742a"
+   ],
+   [
+    "Hikespeak: Old Salmon River Trail",
+    "https://www.hikespeak.com/trails/old-salmon-river-trail-mount-hood/"
+   ]
+  ],
+  "confidence": "high",
+  "researched": "2026-12-06",
+  "reviewed": false
+ }
+]

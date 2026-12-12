@@ -1,0 +1,1 @@
+{"ok":true,"kind":"MEASURED","note":"116 airports added this run (218,376 sunrise/sunset pairs), 536 of 600 done, 64 left; 8468 Open-Meteo units today","at":"2026-12-11T18:52:10Z","secs":15018.3,"soft":{"histfc: station":{"n":1,"first":"ReadTimeout: HTTPSConnectionPool(host='previous-runs-api.open-meteo.com', port=443): Read timed out. (read timeout=180)"}}}
