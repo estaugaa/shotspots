@@ -137,6 +137,55 @@ Status: `todo`, `doing (<branch>)`, `done (<date>: <result>)`, `dropped (<reason
 - 6.3 Conditions and moments on the map. done (Dec 7: spots already coloured by score for the chosen window; added lower-48 low cloud now from the GOES-18/19 grid (measured, under 90 min old) and moment markers for kinds the moments feed shows (alignments, 55% seen); grid at 4 of 4 test places, markers at 3, no page errors; scoring test 6/6; first list unchanged (branch load profile))
 - 6.4 No API keys for users anywhere. done (Dec 11: eBird key form removed Dec 6; the pipeline's key is in and its tiles publish daily)
 
+## Phase 7: user-test fixes (Dec 11-12: 7 testers as users on the live site)
+Personas: Gorge landscape, Colorado snow, Florida/Skagit wildlife, Moab night sky, LA-Yosemite-Grand Canyon road trip, Acadia
+trip planner, Chicago/NYC first-timer. Caveats: 6 shared one browser profile (saved place/filter overwritten) and all one IP
+(Open-Meteo 429s inflated). "Confirmed" = re-checked in a clean Playwright context or in code. Order = priority.
+- 7.1 Place change is atomic. setLoc clears and refetches every per-place cache (RBOW, MTN, LOCAL, eBird list, moments),
+  every reader ignores data whose key != locKey(), and a forecast from another place never scores (show "busy, retrying").
+  Gorge-only cards (mountains at midday, fresh snow on Hood/Adams/St. Helens, alerts-sheet close calls) only near the
+  Gorge, or local peaks (SNODAS peak list). Seen by 6 of 7; confirmed: Washougal -> Santa Monica / Bar Harbor without a
+  reload still shows Mt. Hood and fresh-snow cards after 25 s, RBOW/MTN keyed to Washougal (app/extras.js, no key check at
+  read, line 47 keeps old data on failure). Test: expect.py case "switch place, no Gorge text". todo
+- 7.2 Open-Meteo politeness: one shared back-off after a 429 (60 s on "minutely"), a cap on calls in flight, merged point
+  calls, the forwarder not tried in the same second; fewer calls before a place is chosen (~70 on first open); find why
+  the forwarder also answers 429 (shared egress) and 400 on ensemble requests. Seen by 5 of 7 (inflated by one IP; the
+  1-2 s retry loop is real). todo
+- 7.3 Missing data looks missing: no "sure", "leave now" or scores without a forecast (flat 43/54/56 on every day seen);
+  greyed placeholders; "Current weather unavailable" falls back to the airport report it already quotes; a new place's
+  list sorts itself on first load (was lowest first until "tap to re-sort"); nothing re-ranks under the reader without a
+  mark; week view and "Moments this week" say why when they can't fill (Acadia stuck on "Checking the week..."). Seen by 6. todo
+- 7.4 Time-zone safety: the persisted sun-time cache (ss2:dayev) and laDate's offset/base/step caches are keyed by place
+  and date, not zone; key them by TZ too. Reported +3 h at Bar Harbor and -3 h at Moab; not reproduced clean (likely
+  shared-profile), so hardening plus a test: Eastern place on a Pacific-zone phone. todo
+- 7.5 First open and travel: ask where you are (or GPS) instead of opening on Washougal; welcome line names the current
+  place (app/forms.js:80 is fixed text); quick picks = recent places + near the current place; zone label when the place's
+  zone differs from the phone's; identical search results deduped; Oregon Hikers links only in OR/WA; alerts sheet says
+  plainly what works outside the Gorge. Seen by all 7. todo
+- 7.6 Honest headlines and explanations: "Why this score" header from the final layers (showed 52 = 52 x 0.86) and the
+  sun-path cut under its own name (was "Alerts and closures"); no rainbow call when the sun path is blocked; colour % that
+  matches its own text (0% vs "gap in 18% of runs"; "96% odds" next to a 40); "soft light" on high overcast scores (blue
+  hour 84, morning 93 under a deck); damped day 5-7 headlines when unsure ("Strong color odds", 100 at 138 h); Chicago
+  "Clear now 0%" vs airport SCT/BKN cirrus to check. Gorge, road trip, city testers. todo
+- 7.7 Spot data: seasonal road closures (Tioga Rd, Glacier Point Rd: NPS status or a hand list) drop or mark spots; types
+  (Mather Point typed as a birding hotspot, a cave #1 for a light window, Union Station "out of season"); subtropical
+  seasons (Anhinga Trail "out of season" in December) and duplicate spots; boat-only spots (Boca Chita) not given drive
+  times; rare birds by true distance, no private locations, no duplicates. todo
+- 7.8 Event rules: wet-sand reflections only at low tide <= ~2 ft (claimed at 4.3 ft); bird-gathering normal from visits
+  that reported the species (Samish Flats swans/eagles "usually none": a median over non-reports) before it is graded;
+  moments respect the travel range (Rainier snow under a 2 h limit). todo
+- 7.9 Night list essentials: darkness class, moon-free window and Milky Way core window per spot, Kp as "visible at your
+  latitude?" on the list, not behind "Night sky details". todo
+- 7.10 Ranking checks at national parks: Acadia sunrise top 6 tied at 67 with a birding reason leading, Cadillac #11, Bass
+  Harbor Head Light and Jordan Pond missing; re-check in a clean context with the All filter (may be a leftover filter),
+  then tie-break on facing and horizon. todo
+- 7.11 Polish: "sureest" / "sureWaterfalls" run-together labels (accessibility), "Clearest sunsets: ... Aug the 2x"
+  garbled, moon rise times that disagree on one page, "from ... from", offline "Updated now" without the data's age,
+  the "Kp forecast ... reading 'replace'" soft error on every load. todo
+- 7.12 Transit for city users without a car: needs a free source (GTFS feeds are per agency); look before promising. todo
+- 7.13 Repeat these user tests on Actions monthly: one fresh Playwright context per persona, paced for one IP, results
+  to the weekly review; the fixed bugs above become expect.py cases. todo
+
 ## Baseline (Nov 23) to measure against
 Formula vs colour: webcams 0.12, rated sky photos 0.09. Spots with measured quality ~19%. Fog (old check) hit 0.09,
 false alarms 0.75. Nightly expectations 14/15. Return-visit picks 1.8-2.2 s (phone profile).

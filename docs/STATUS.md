@@ -1,6 +1,7 @@
 # Status (update at the end of every work session)
 
 ## Running
+- 2026-12-12 User tests (7 personas, live site) -> ROADMAP Phase 7. Top: place change leaves the old place's panels (confirmed clean), Open-Meteo 429 retry loop, scores and 'sure' shown without a forecast, first open on Washougal. Probe used: scratch Playwright, fresh context, timezone America/Los_Angeles.
 - 2026-12-11 Winter moments (pipeline/winter.py): 'fog' written by the fog job (job=fognat, status line ends 'moments: fog N of M foggy airports...'), 'snow' by the moments job (status ends 'snow N kept of M'); SNODAS depths cached in data/moments/snodas.json, airport heights in data/moments/stelev.json. Check: kinds fog/snow in feed/moments/grades.json once 2+ days past.
 - 2026-12-11 Moments satellite truth (job.yml job=momsat; scheduler daily 19 UTC, chains with .more; pipeline/momsat.py -> data/moments/sat.json): GOES cloud at each past lower-48 moment, then regrades. grades.json: kinds[k].by_source (airport / satellite / eBird) and sat_agreement (day, night; on = used). Check: feed/status/momsat.json, then sat_agreement in grades.json.
 - 2026-12-11 Wildlife backtest (job.yml job=wildscore; scheduler daily 18 UTC, chains with .more): grows the eBird test to ~150 hotspots on fixed anchors (data/wild/state.json; ~2.8 min a hotspot, so ~3 runs), then writes feed/wildscore.json with the winners and starts the daily recent-week feed (feed/wild/). The app's Wildlife ranking is unchanged until the full-sample result holds.
