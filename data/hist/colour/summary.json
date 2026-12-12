@@ -1,20 +1,20 @@
 {
- "gen": "2026-12-11T14:10:49Z",
- "rows": 2108,
- "rated_since_start": 14936,
- "with_fc": 1422,
- "with_airport_obs": 1422,
- "with_hrrr": 2097,
- "with_goes": 2090,
- "airports": 169,
+ "gen": "2026-12-12T14:06:05Z",
+ "rows": 2303,
+ "rated_since_start": 16518,
+ "with_fc": 1761,
+ "with_airport_obs": 1761,
+ "with_hrrr": 2286,
+ "with_goes": 2277,
+ "airports": 178,
  "by_year": {
-  "2025": 872,
-  "2024": 856,
-  "2026": 380
+  "2025": 956,
+  "2024": 914,
+  "2026": 433
  },
  "by_event": {
-  "sunset": 1544,
-  "sunrise": 564
+  "sunset": 1696,
+  "sunrise": 607
  },
- "bytes": 76800
+ "bytes": 85670
 }
