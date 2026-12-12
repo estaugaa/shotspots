@@ -1,1 +1,1 @@
-{"ok":true,"kind":"MEASURED","note":"SNOTEL unreachable; kept 38 spots' last depths; 14 access rules","at":"2026-12-11T11:26:37Z","secs":297.7,"soft":{"snow: SNOTEL station list":{"n":1,"first":"HTTPError: HTTP 503"}}}
+{"ok":true,"kind":"MEASURED","note":"38 high spots with SNOTEL depth from 19 stations; 14 access rules","at":"2026-12-12T11:23:41Z","secs":12.5}
