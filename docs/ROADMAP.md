@@ -160,13 +160,16 @@ trip planner, Chicago/NYC first-timer. Caveats: 6 shared one browser profile (sa
   shared-profile), so hardening plus a test: Eastern place on a Pacific-zone phone. todo
 - 7.5 First open and travel: ask where you are (or GPS) instead of opening on Washougal; welcome line names the current
   place (app/forms.js:80 is fixed text); quick picks = recent places + near the current place; zone label when the place's
-  zone differs from the phone's; identical search results deduped; Oregon Hikers links only in OR/WA; alerts sheet says
+  zone differs from the phone's; search results labelled by type ("Chicago" showed "South Chicago Township"; two identical
+  "New York" rows: city vs state) and no distances before a place is known; an add-to-home-screen hint; Oregon Hikers links only in OR/WA; alerts sheet says
   plainly what works outside the Gorge. Seen by all 7. todo
 - 7.6 Honest headlines and explanations: "Why this score" header from the final layers (showed 52 = 52 x 0.86) and the
   sun-path cut under its own name (was "Alerts and closures"); no rainbow call when the sun path is blocked; colour % that
   matches its own text (0% vs "gap in 18% of runs"; "96% odds" next to a 40); "soft light" on high overcast scores (blue
   hour 84, morning 93 under a deck); damped day 5-7 headlines when unsure ("Strong color odds", 100 at 138 h); Chicago
-  "Clear now 0%" vs airport SCT/BKN cirrus to check. Gorge, road trip, city testers. todo
+  "Clear now 0%" vs airport SCT/BKN cirrus (show the live layers, and say why when now and the window differ: front
+  arriving); the headline follows the active filter (City filter read "waterfalls, forest and birds"); one plain verdict
+  per window, internals behind "Why this score". Gorge, road trip, city testers. todo
 - 7.7 Spot data: seasonal road closures (Tioga Rd, Glacier Point Rd: NPS status or a hand list) drop or mark spots; types
   (Mather Point typed as a birding hotspot, a cave #1 for a light window, Union Station "out of season"); subtropical
   seasons (Anhinga Trail "out of season" in December) and duplicate spots; boat-only spots (Boca Chita) not given drive
