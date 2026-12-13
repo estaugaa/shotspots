@@ -11,11 +11,13 @@ async function loadNow(force) {
   try {
     const j = await (await omFetch(`https://api.open-meteo.com/v1/forecast?latitude=${LOC.lat.toFixed(3)}&longitude=${LOC.lon.toFixed(3)}&current=precipitation,rain,showers,snowfall,weather_code,temperature_2m,cloud_cover,wind_speed_10m&minutely_15=precipitation&forecast_minutely_15=16&past_minutely_15=2&timeformat=unixtime&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=GMT`)).json();   // omFetch: falls back to the forwarder when Open-Meteo is slow or refuses (Nov 19: line said unavailable while the forecast loaded)
     if (!j.current || Date.now() / 1000 - j.current.time > 45 * 60) throw new Error("current weather too old (forwarder's stale copy)");
+    if (NOW.key !== key) return;   // a newer place asked since
     NOW.d = j; NOW.fail = false; if (UI.view === "now") renderNow();
-  } catch (e) { NOW.d = null; NOW.fail = true; NOW.at = Date.now() - 9 * 6e4;   // retry in about a minute, not ten
+  } catch (e) { if (NOW.key !== key) return; NOW.d = null; NOW.fail = true; NOW.at = Date.now() - 9 * 6e4;   // retry in about a minute, not ten
     noteErr("now", e); if (UI.view === "now") renderNow(); }
 }
 function nowLine() {
+  if (NOW.key !== locKey()) { NOW.d = null; NOW.fail = false; }   // another place's weather: "checking" until this place answers
   const j = NOW.d;
   // until the first answer, hold the line's space so the cards below don't jump down when it arrives
   if (!j && !NOW.fail) return `<div class="nowline skel" aria-hidden="true"><span class="ni">&nbsp;</span><span class="muted">Checking the weather right now…</span></div>`;

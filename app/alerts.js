@@ -46,8 +46,9 @@ openSpot = function (id) {
 function upcoming() { const m = typeof momentsNow === "function" ? momentsNow() : [];
   const srv = (typeof outsideCoverage === "function" && outsideCoverage()) ? [] : serverAlerts(); const seen = new Set(srv.flatMap(x => x.spots || []));
   return [...srv, ...m.filter(x => !x.spots.some(id => seen.has(id)))].sort((a, b) => new Date(a.at) - new Date(b.at)); }
-function serverAlerts() { const a = fd("alerts"); if (!a) return []; const now = Date.now(); // alerts are worked out for the home area: only show ones whose spots you can actually reach from here
-  const near = x => { const sp = (x.spots || []).map(id => byId[id]).filter(Boolean); return sp.length ? sp.some(s => km(LOC, s) < 150 && !tooFar(s)) : km(LOC, HOME) < 60; };
+// alerts are worked out for the home area: only show ones whose spots you can actually reach from here (close calls too: 7.1)
+function alertNear(x) { const sp = (x.spots || []).map(id => byId[id]).filter(Boolean); return sp.length ? sp.some(s => km(LOC, s) < 150 && !tooFar(s)) : km(LOC, HOME) < 60; }
+function serverAlerts() { const a = fd("alerts"); if (!a) return []; const now = Date.now(); const near = alertNear;
   return a.alerts.filter(x => new Date(x.at).getTime() > now - 20 * 60000 && near(x)); }
 function alertRow(a) {
   const sp = (a.spots || [])[0];
@@ -86,7 +87,7 @@ document.addEventListener("change", e => { const t = e.target.closest("[data-gok
   const k = [...document.querySelectorAll("[data-gokind]")].filter(x => x.checked).map(x => x.dataset.gokind); store.set("goKinds", k); store.set("pushLoc", null); pushMoved().catch(() => { }); toast("Saved"); });
 async function openAlerts() {
   const el = ensureSheet("alSheet", "Alerts"); const a = fd("alerts"); const st = (a && a.settings) || {}; const ps = await pushState();
-  const u = upcoming(), nm = a ? a.near_misses.filter(x => new Date(x.at || x.t * 60000) > Date.now()) : [];
+  const u = upcoming(), nm = a ? a.near_misses.filter(x => new Date(x.at || x.t * 60000) > Date.now() && alertNear(x)) : [];
   let notif;
   if (ps.why === "ios-home") notif = `<p>To get alerts on your iPhone, add ShotSpots to your Home Screen first: tap <b>Share</b>, then <b>Add to Home Screen</b>, and open it from there. iPhones only allow notifications from web apps opened that way.</p>`;
   else if (!ps.can) notif = `<p class="muted">This browser can't receive notifications. Alerts still show on the Now tab.</p>`;

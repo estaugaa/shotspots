@@ -115,13 +115,15 @@ function zodiacalLight(month) { return [2, 3, 4].includes(month) ? "Zodiacal lig
 
 /* ---------- 7Timer astro (seeing/transparency) ---------- */
 let SEVEN = store.get("seven", null);
+PLACE_DROP.push(k => { if (SEVEN && SEVEN.key !== k) SEVEN = null; });
 async function loadSeven() {
   if (SEVEN && Date.now() - SEVEN.at < 3 * 36e5 && SEVEN.key === locKey()) return;
+  const key = locKey();
   try {
     const base = (typeof FORMS_URL !== "undefined" && FORMS_URL) || store.get("formsUrl", "") || "https://shotspots-forms.shotspots-eric.workers.dev";
     const r = await fetch(`${base}/seeing?lat=${LOC.lat.toFixed(2)}&lon=${LOC.lon.toFixed(2)}`); if (!r.ok) throw new Error("HTTP " + r.status);
-    const j = await r.json(); const i = j.init, t0 = Date.UTC(+i.slice(0, 4), +i.slice(4, 6) - 1, +i.slice(6, 8), +i.slice(8, 10));
-    SEVEN = { at: Date.now(), key: locKey(), rows: j.dataseries.map(x => ({ t: t0 + x.timepoint * 36e5, cc: x.cloudcover, see: x.seeing, tr: x.transparency })) };
+    const j = await r.json(); if (key !== locKey()) return; const i = j.init, t0 = Date.UTC(+i.slice(0, 4), +i.slice(4, 6) - 1, +i.slice(6, 8), +i.slice(8, 10));
+    SEVEN = { at: Date.now(), key, rows: j.dataseries.map(x => ({ t: t0 + x.timepoint * 36e5, cc: x.cloudcover, see: x.seeing, tr: x.transparency })) };
     store.set("seven", SEVEN); LIVE.status.seven = { ok: true, note: "seeing & transparency loaded" };
   } catch (e) { LIVE.status.seven = { ok: false, note: "7Timer didn't answer; trying again later" }; }
 }

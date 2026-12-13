@@ -21,9 +21,9 @@ async function loadInat() {
     return (j.results || []).filter(o => o.geojson && o.taxon).map(o => ({ g, lat: o.geojson.coordinates[1], lon: o.geojson.coordinates[0], n: o.taxon.preferred_common_name || o.taxon.name,
       sci: o.taxon.name, rank: o.taxon.rank, cnt: o.taxon.observations_count || 0, d: o.observed_on, img: o.photos && o.photos[0] && o.photos[0].url ? o.photos[0].url.replace("square", "small") : "",
       url: o.uri, mam: g === "mam" })); };
-  const got = await Promise.allSettled(INAT_Q.map(one)), rows = got.flatMap(x => x.status === "fulfilled" ? x.value : []);
+  const key = locKey(), got = await Promise.allSettled(INAT_Q.map(one)), rows = got.flatMap(x => x.status === "fulfilled" ? x.value : []);
   if (!rows.length && got.some(x => x.status === "rejected")) { mark("inat", false, String(got.find(x => x.status === "rejected").reason.message || "failed")); return; }
-  LIVE.inat = { at: Date.now(), key: locKey(), rows, v: 2 }; store.set("inat", LIVE.inat);
+  if (key !== locKey()) return; LIVE.inat = { at: Date.now(), key, rows, v: 2 }; store.set("inat", LIVE.inat);
   const c = g => rows.filter(r => r.g === g).length; mark("inat", true, `${c("bird")} bird, ${c("mam")} mammal and ${c("bloom")} in-bloom sightings`);
 }
 // most-reported species near a spot for one group, e.g. [["elk", 4], ["black bear", 1]]
@@ -52,6 +52,7 @@ function npsHtml(s) { const p = npsAt(s); if (!p) return "";
 /* ---- eBird notable: tiles from the pipeline (pipeline/ebirdtiles.py, the project's own key), no key on the phone ---- */
 async function loadEbird() {
   if (LIVE.ebird && Date.now() - LIVE.ebird.at < 30 * 60000 && LIVE.ebird.key === locKey()) return;
+  const key = locKey();
   try {
     const idx = await getJson("feed/ebird/index.json");
     if (!idx || !idx.on) { mark("ebird", false, "not switched on yet"); return; }
@@ -60,7 +61,7 @@ async function loadEbird() {
       for (let lo = Math.floor(LOC.lon - 0.7); lo <= Math.floor(LOC.lon + 0.7); lo++) if (have.has(`${la}_${lo}`)) want.push(`${la}_${lo}`);
     const got = await Promise.all(want.map(k => getJson(`feed/ebird/${k}.json`).catch(e => noteErr("eBird tile", e))));
     const rows = got.flatMap(j => (j && j.rows) || []).filter(o => km(LOC, o) <= 50).sort((a, b) => String(b.t).localeCompare(String(a.t)));
-    LIVE.ebird = { at: Date.now(), key: locKey(), rows }; store.set("ebird", LIVE.ebird); mark("ebird", true, rows.length + " notable sightings in 3 days");
+    if (key !== locKey()) return; LIVE.ebird = { at: Date.now(), key, rows }; store.set("ebird", LIVE.ebird); mark("ebird", true, rows.length + " notable sightings in 3 days");
   } catch (e) { mark("ebird", false, /404/.test(e.message) ? "not switched on yet" : String(e.message || e)); }
 }
 
@@ -75,8 +76,9 @@ async function loadKpNow() {
 /* ---- smoke / haze ---- */
 async function loadAq() {
   if (LIVE.aq && Date.now() - LIVE.aq.at < 60 * 60000 && LIVE.aq.key === locKey()) return;
+  const key = locKey();
   try { const j = await getJson(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${LOC.lat.toFixed(3)}&longitude=${LOC.lon.toFixed(3)}&hourly=pm2_5,aerosol_optical_depth&forecast_days=3&timeformat=unixtime&timezone=GMT`);
-    LIVE.aq = { at: Date.now(), key: locKey(), h: j.hourly }; store.set("aq", LIVE.aq); mark("aq", true, "smoke forecast loaded");
+    if (key !== locKey()) return; LIVE.aq = { at: Date.now(), key, h: j.hourly }; store.set("aq", LIVE.aq); mark("aq", true, "smoke forecast loaded");
   } catch (e) { mark("aq", false, String(e.message || e)); }
 }
 function aqAt(t) { const h = LIVE.aq && LIVE.aq.h; if (!h) return null; const ts = t.getTime() / 1000; let bi = 0, bd = 1e12;
@@ -274,5 +276,9 @@ async function loadLive() {
 const _refresh = refresh;
 refresh = async function (force) { await _refresh(force); loadLive(); };
 loadLive();
+// per-place: sightings, rare birds and smoke belong to the place they were asked for (roadmap 7.1)
+PLACE_DROP.push(k => { for (const n of ["inat", "ebird", "aq"]) if (LIVE[n] && LIVE[n].key !== k) LIVE[n] = null; });
+{ const _setLocL = setLoc; setLoc = function () { const r = _setLocL.apply(this, arguments); loadLive();
+    if (typeof loadSeven === "function") loadSeven().then(() => render()).catch(e => noteErr("7Timer", e)); return r; }; }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) loadLive(); });
 setInterval(() => { if (!document.hidden) loadLive(); }, 10 * 60000);
