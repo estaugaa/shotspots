@@ -160,8 +160,8 @@ trip planner, Chicago/NYC first-timer. Caveats: 6 shared one browser profile (sa
   mark; week view and "Moments this week" say why when they can't fill (Acadia stuck on "Checking the week..."). Seen by 6.
   DONE Dec 13 (claude/missing-data): haveWx() gates every score (rows, window chips, day tabs show a greyed "–"), the
   how-sure label and "leave"; the now line falls back to the nearest airport report (OBSNOW, within 40 km, 90 min,
-  measured); a list shown before the forecast, or in its first 10 s before you touch the page, sorts itself again
-  (with a "sorted again" line when the order changes); the open "more options" list keeps its order behind the
+  measured); a list shown before the forecast (placeholders) sorts itself when it arrives (the scores appear in the
+  same redraw, so the change is visible); the open "more options" list keeps its order behind the
   re-sort pill; Moments this week says why it can't fill (busy / waiting / N windows left). Not reproduced clean: the
   Acadia stuck case (fills in ~45 s with a forecast); it now says what it is waiting for. Tests: expect.py "Moab with
   the weather service down", tests/test_missing_data.py.

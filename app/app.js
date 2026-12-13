@@ -821,10 +821,10 @@ const pinKeyFor = w => [w.kind, w.start.getTime(), UI.group, locKey(), PREFS.tra
 function pinned(top, ranked, key) {   // returns { top, moved }: the shown order if it still holds, else the new one
   const fresh = () => { __pin = { key, ids: top.map(x => x.s.id), wx: haveWx(), at: Date.now() }; return { top, moved: false }; };
   if (!__pin || __pin.key !== key) return fresh();
-  // 7.3: a new place's list shown before the forecast (placeholders) or in its first seconds, before you touched the
-  // page, sorts itself again instead of keeping a stale order behind "tap to re-sort" (lowest first, Dec 11-12 tests)
-  const unseen = BOOT.input < __pin.at && Date.now() - __pin.at < 10000;
-  if (__pin.wx !== haveWx() || unseen) { const same = __pin.ids.join() === top.map(x => x.s.id).join(), was = __pin.at; fresh(); if (!same && haveWx()) __pin.resorted = Date.now(); else __pin.at = was; return { top, moved: false }; }
+  // 7.3: a list first shown without a forecast (placeholders, no scores) sorts itself when the forecast arrives instead
+  // of keeping a light-only order behind "tap to re-sort" (lowest first, Dec 11-12 tests). Only then: also re-sorting
+  // in the first seconds after that moved the picks 4 times in the Moab load profile.
+  if (__pin.wx !== haveWx()) return fresh();
   const by = new Map(ranked.map(x => [x.s.id, x])), keep = __pin.ids.map(id => by.get(id));
   if (keep.some(x => !x) || keep.length !== top.length) { __pin = { key, ids: top.map(x => x.s.id) }; return { top, moved: false }; }   // a pick left the list: show the new one
   return { top: keep, moved: keep.some((x, i) => x !== top[i]) };
@@ -858,9 +858,7 @@ function renderNow() {
       if (w.kind === "night") { const here = hourAt(nearestPt(LOC, 60), w.peak), there = typeof nightCloud === "function" ? nightCloud(t0.s, w) : null;   // sky.js loads after this file
         if (here && there && Math.abs(here.cc - there.cc) >= 30) forHere = `<p class="why forhere">The headline above is for here. At ${esc(t0.s.name)}: ${there.cc <= 20 ? "clear" : there.cc <= 50 ? "partly cloudy" : "cloudy"} (${Math.round(there.cc)}% cloud).</p>`; }
       else if (v && t0.f.sk) { const vt = verdict(t0.f.sk); if (vt.cls !== v.cls) forHere = `<p class="why forhere">The headline above is for here. At ${esc(t0.s.name)}: ${esc(vt.txt.split(". ")[0])}.</p>`; } } }
-  if (pin.moved || moreMoved) h += `<button class="resort" id="resortBtn">Updated picks · tap to re-sort</button>`;
-  else if (__pin && __pin.resorted && Date.now() - __pin.resorted < 8000) h += `<p class="muted resorted" role="status" style="font-size:13px;margin:2px 0">Picks sorted again for the forecast that just came in</p>`;
-  h += !ready ? skelRows(3) : top.length ? `<ul class="picks">${top.map(x => `<li>${pickRow(x, w)}</li>`).join("")}</ul>` : `<p class="empty">${typeof SEED !== "undefined" && SEED.busy ? "Still finding spots near you…" : !WX ? "Waiting for the forecast…" : w.kind === "night" && (() => { const c = hourAt(nearestPt(LOC, 60), w.peak); return c && c.cc > 60; })() ? "Too cloudy tonight for the night-sky spots. Try another night above." : UI.group !== "all" && !SPOTS.some(s => groupTest[UI.group] && groupTest[UI.group](s) && !tooFar(s)) ? `No ${(GROUPS.find(g => g[0] === UI.group) || [, "matching"])[1].toLowerCase()} spots within your travel limit here yet. Tap Show all above, or allow more travel time in Settings.` : "No spots you can reach in time. Pick a later window above, or allow more travel time in Settings."}</p>`;
+  if (pin.moved || moreMoved) h += `<button class="resort" id="resortBtn">Updated picks · tap to re-sort</button>`;  h += !ready ? skelRows(3) : top.length ? `<ul class="picks">${top.map(x => `<li>${pickRow(x, w)}</li>`).join("")}</ul>` : `<p class="empty">${typeof SEED !== "undefined" && SEED.busy ? "Still finding spots near you…" : !WX ? "Waiting for the forecast…" : w.kind === "night" && (() => { const c = hourAt(nearestPt(LOC, 60), w.peak); return c && c.cc > 60; })() ? "Too cloudy tonight for the night-sky spots. Try another night above." : UI.group !== "all" && !SPOTS.some(s => groupTest[UI.group] && groupTest[UI.group](s) && !tooFar(s)) ? `No ${(GROUPS.find(g => g[0] === UI.group) || [, "matching"])[1].toLowerCase()} spots within your travel limit here yet. Tap Show all above, or allow more travel time in Settings.` : "No spots you can reach in time. Pick a later window above, or allow more travel time in Settings."}</p>`;
   if (ready) h += forHere;
   if (more.length && ready) h += UI.more ? `<ul class="picks" style="border-top:0">${more.map(x => `<li>${pickRow(x, w)}</li>`).join("")}</ul>` : `<button class="more" id="moreBtn">${more.length} more options</button>`;
   h += `</div>`;
