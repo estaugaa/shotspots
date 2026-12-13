@@ -1,0 +1,101 @@
+Load profile http://127.0.0.1:40281/ (local checkout build ss2-v89) at 38.573,-109.55: Chromium, 150 ms RTT, 1.6 Mbit/s, CPU x4, 375x812
+
+=== cold (first visit) ===
+first paint 1592 ms | picks shown 17440 ms | forecast 6422 ms | core data 8209 ms | picks changed 0x, moved 1x (last 17885 ms) | other cards changed 1x | list redraws 32 | layout shift 0.006
+240 requests, 5591 KB transferred (scripts 945, feed 4606, other sites 40); last request done 32213 ms | long script tasks 40 totalling 5253 ms
+largest downloads: 776KB /feed/spotphotos.json (done 25118 ms); 712KB /feed/planner.json (done 32213 ms); 569KB /feed/wildlife.json (done 31462 ms); 326KB /data.js (done 5715 ms); 228KB /feed/nps.json (done 16628 ms); 193KB /feed/deep/38_-110.json (done 24271 ms); 132KB /feed/darkgrid.json (done 13906 ms); 130KB /app.js (done 3976 ms); 124KB /feed/deep/37_-108.json (done 22320 ms); 97KB /feed/trails.json (done 12233 ms)
+timeline:
+  5919ms page height 812 -> 1312
+  6422ms forecast loaded
+  8209ms core data ready (BOOT.core)
+  17437ms long task 633ms
+  17440ms picks shown: seed-n4827195651 | seed-n1548724841 | seed-eL689299 (first at y=618)
+  17440ms page height 1520 -> 1959
+  17885ms picks moved: card 1 19px, card 2 19px, card 3 19px; above: skyd 56->75px
+  17892ms long task 217ms
+  24350ms page height 2013 -> 2186
+  31779ms long task 356ms
+layout shifts:
+  5914ms 0.005 top>topr y8->8 h36->36 'Loading weather…
+    ⚙
+    ◐'
+
+=== warm (returning, service worker) ===
+first paint 384 ms | picks shown 5224 ms | forecast 4265 ms | core data 4265 ms | picks changed 0x, moved 0x (last - ms) | other cards changed 1x | list redraws 8 | layout shift 0.002
+212 requests, 57 KB transferred (scripts 13, feed 44, other sites 0); last request done 7093 ms | long script tasks 17 totalling 2834 ms
+largest downloads: 1KB /endpoints.json (done 1656 ms); 0KB fonts.googleapis.com (done 205 ms); 0KB cdnjs.cloudflare.com (done 205 ms); 0KB /style.css (done 366 ms); 0KB /astro.js (done 373 ms); 0KB cdnjs.cloudflare.com (done 207 ms); 0KB /data.js (done 381 ms); 0KB /app.js (done 388 ms); 0KB /live.js (done 395 ms); 0KB /sky.js (done 403 ms)
+timeline:
+  4265ms forecast loaded
+  4265ms core data ready (BOOT.core)
+  5221ms long task 950ms
+  5224ms picks shown: seed-n4827195651 | seed-n1548724841 | seed-eL689299 (first at y=637)
+  5224ms page height 1407 -> 1932
+  6394ms page height 1966 -> 2186
+  10827ms long task 204ms
+  20357ms long task 201ms
+layout shifts:
+  5218ms 0.002 top>topr y8->8 h36->36 'Updated now
+    ⚙
+    ◐'
+CPU, warm load (self time = in the function itself; total = including what it calls):
+  self     366 ms  cosd astro.js:5
+  self     311 ms  atan2d astro.js:5
+  self     272 ms  sind astro.js:5
+  self     240 ms  km app.js:79
+  self     160 ms  driveMin app.js:111
+  self     141 ms  terrainLightDay terrainsun.js:8
+  self     126 ms  nearestPt app.js:215
+  self     108 ms  scrollIntoView
+  self      80 ms  rev astro.js:4
+  self      65 ms  fetch
+  self      50 ms  fitFor live.js:175
+  self      47 ms  fitFor app.js:573
+  self      46 ms  renderNow app.js:826
+  self      46 ms  extrasHtml extras.js:203
+  self      43 ms  sunEcl astro.js:10
+  self      43 ms  laYMD astro.js:72
+  self      43 ms  horiz astro.js:35
+  self      42 ms  (anonymous) extras.js:124
+  self      40 ms  hourAt modelpick.js:78
+  self      40 ms  tick
+  self      38 ms  refr astro.js:43
+  self      35 ms  photoQ score2.js:39
+  self      30 ms  eclToEq astro.js:16
+  self      30 ms  alignOn app.js:484
+  self      29 ms  getBoundingClientRect
+  self      28 ms  (anonymous) app.js:484
+  self      27 ms  sunPos astro.js:44
+  self      27 ms  outsideCoverage nearby.js:22
+  self      26 ms  hourAt app.js:232
+  self      23 ms  dayTab app.js:749
+  total   2627 ms  rankFor app.js:693
+  total   2322 ms  fitFor perf.js:9
+  total   2307 ms  fitFor phototime.js:21
+  total   2303 ms  fitFor score2.js:57
+  total   2246 ms  fitFor nowcast.js:107
+  total   2151 ms  fitFor hours.js:39
+  total   2140 ms  fitFor extras.js:179
+  total   1913 ms  fitFor access.js:22
+  total   1897 ms  fitFor alerts.js:11
+  total   1893 ms  fitFor feed.js:159
+  total   1820 ms  __topsOne app.js:761
+  total   1567 ms  renderNow rateout.js:88
+  total   1567 ms  renderNow ensemble.js:54
+  total   1567 ms  renderNow confidence.js:42
+  total   1566 ms  renderNow moments.js:145
+  total   1550 ms  renderNow extras.js:233
+  total   1547 ms  renderNow seed.js:69
+  total   1546 ms  renderNow camera.js:128
+  total   1537 ms  renderNow nearby.js:72
+  total   1533 ms  renderNow forms.js:84
+  total   1533 ms  renderNow alerts.js:192
+  total   1523 ms  renderNow alerts.js:61
+  total   1496 ms  renderNow shots.js:185
+  total   1494 ms  renderNow app.js:1270
+  total   1491 ms  renderNow app.js:826
+  total   1461 ms  renderNow now.js:41
+  total   1410 ms  paint perf.js:17
+  total   1410 ms  paint live.js:173
+  total   1410 ms  paint app.js:1184
+  total   1410 ms  (anonymous) app.js:1182
+  garbage collection 193 ms
