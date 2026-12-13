@@ -1,0 +1,131 @@
+Load profile https://estaugaa.github.io/shotspots/ (live build ss2-v99cbe6bad6) at 45.582,-122.353: Chromium, 150 ms RTT, 1.6 Mbit/s, CPU x4, 375x812
+
+=== cold (first visit) ===
+first paint 1616 ms | picks shown 8721 ms | forecast 4946 ms | core data 4946 ms | picks changed 0x, moved 0x (last - ms) | other cards changed 6x | list redraws 20 | layout shift 0.006
+226 requests, 433 KB transferred (scripts 378, feed 41, other sites 40); last request done 21267 ms | long script tasks 48 totalling 14280 ms
+largest downloads: 101KB data.js (done 2704 ms); 49KB app.js (done 2441 ms); 36KB cdnjs.cloudflare.com (done 2306 ms); 15KB feed.js (done 1788 ms); 15KB sky.js (done 1796 ms); 12KB live.js (done 1661 ms); 10KB style.css (done 1533 ms); 10KB extras.js (done 1638 ms); 8KB alerts.js (done 1564 ms); 7KB shots.js (done 1503 ms)
+timeline:
+  3069ms long task 301ms
+  3070ms page height 812 -> 1630
+  3671ms page height 1630 -> 2116
+  4946ms forecast loaded
+  4946ms core data ready (BOOT.core)
+  4946ms page height 2116 -> 3174
+  5003ms long task 1049ms
+  8720ms long task 3282ms
+  8721ms picks shown: washougal-river-mp | scout-cape-horn-up | hathaway (first at y=691)
+  8721ms page height 3174 -> 3896
+  9497ms long task 290ms
+  9497ms long task 240ms
+  9952ms long task 309ms
+  9952ms page height 3973 -> 4554
+  10753ms long task 255ms
+  11628ms long task 239ms
+  12381ms long task 360ms
+  14930ms long task 433ms
+  15492ms long task 550ms
+  16275ms long task 435ms
+  16816ms long task 537ms
+  16986ms page height 4554 -> 4780
+  17717ms long task 433ms
+  18366ms long task 533ms
+  19005ms long task 429ms
+  19536ms long task 525ms
+  20178ms long task 430ms
+  20708ms long task 526ms
+  20907ms page height 4780 -> 5090
+  24941ms long task 688ms
+layout shifts:
+  3069ms 0.005 top>topr y8->8 h36->36 'Loading weather…
+    ⚙
+    ◐'
+
+=== warm (returning, service worker) ===
+first paint 100 ms | picks shown 4672 ms | forecast 184 ms | core data 4671 ms | picks changed 0x, moved 0x (last - ms) | other cards changed 3x | list redraws 11 | layout shift 0
+200 requests, 0 KB transferred (scripts 0, feed 0, other sites 0); last request done 14466 ms | long script tasks 36 totalling 9276 ms
+largest downloads: 0KB fonts.googleapis.com (done 71 ms); 0KB cdnjs.cloudflare.com (done 51 ms); 0KB style.css (done 54 ms); 0KB astro.js (done 55 ms); 0KB data.js (done 55 ms); 0KB cdnjs.cloudflare.com (done 69 ms); 0KB app.js (done 78 ms); 0KB live.js (done 81 ms); 0KB sky.js (done 81 ms); 0KB stars.js (done 79 ms)
+timeline:
+  184ms forecast loaded
+  404ms page height 812 -> 2276
+  1084ms long task 262ms
+  1094ms page height 2276 -> 2849
+  1488ms long task 237ms
+  1669ms page height 2849 -> 3247
+  4671ms long task 2652ms
+  4671ms core data ready (BOOT.core)
+  4672ms picks shown: washougal-river-mp | sams-walker | hathaway (first at y=691)
+  4672ms page height 3247 -> 3823
+  5090ms long task 236ms
+  5549ms long task 262ms
+  5558ms page height 3879 -> 4152
+  6398ms long task 303ms
+  6398ms page height 4130 -> 4554
+  10745ms long task 542ms
+  11623ms long task 541ms
+  12456ms long task 532ms
+  13270ms long task 533ms
+  14059ms long task 533ms
+  14279ms page height 4554 -> 4960
+  20343ms long task 721ms
+CPU, warm load (self time = in the function itself; total = including what it calls):
+  self    1161 ms  cosd astro.js:5
+  self     997 ms  atan2d astro.js:5
+  self     938 ms  sind astro.js:5
+  self     704 ms  nearestPt app.js:283
+  self     450 ms  km app.js:79
+  self     367 ms  terrainLightDay terrainsun.js:8
+  self     358 ms  rev astro.js:4
+  self     202 ms  fitFor app.js:641
+  self     201 ms  hourAt app.js:300
+  self     161 ms  hourAt modelpick.js:80
+  self     159 ms  driveMin app.js:111
+  self     151 ms  modelAt modelpick.js:70
+  self     144 ms  fitFor live.js:175
+  self     139 ms  scrollIntoView
+  self     130 ms  sunEcl astro.js:10
+  self     125 ms  (anonymous) app.js:552
+  self     112 ms  skyAt app.js:437
+  self     109 ms  alignOn app.js:552
+  self     105 ms  hourAt nowcast.js:90
+  self      97 ms  laYMD astro.js:72
+  self      97 ms  refr astro.js:43
+  self      95 ms  fitFor feed.js:159
+  self      90 ms  horiz astro.js:35
+  self      86 ms  (anonymous) access.js:14
+  self      81 ms  dest app.js:87
+  self      70 ms  fitFor extras.js:179
+  self      68 ms  hrrrId feed.js:66
+  self      67 ms  rankFor app.js:761
+  self      64 ms  liveFacts live.js:164
+  self      57 ms  (anonymous) feed.js:76
+  total   9650 ms  rankFor app.js:761
+  total   9251 ms  fitFor perf.js:9
+  total   9205 ms  fitFor phototime.js:21
+  total   9184 ms  fitFor score2.js:57
+  total   9029 ms  fitFor nowcast.js:107
+  total   8650 ms  fitFor hours.js:39
+  total   8474 ms  fitFor extras.js:179
+  total   7063 ms  fitFor access.js:22
+  total   6944 ms  fitFor alerts.js:11
+  total   6826 ms  fitFor feed.js:159
+  total   6721 ms  __topsOne app.js:829
+  total   4812 ms  renderNow rateout.js:88
+  total   4812 ms  renderNow ensemble.js:54
+  total   4812 ms  renderNow confidence.js:42
+  total   4811 ms  renderNow moments.js:145
+  total   4794 ms  renderNow extras.js:233
+  total   4722 ms  renderNow now.js:46
+  total   4720 ms  renderNow seed.js:69
+  total   4716 ms  renderNow camera.js:128
+  total   4714 ms  renderNow nearby.js:72
+  total   4706 ms  renderNow forms.js:84
+  total   4704 ms  renderNow alerts.js:192
+  total   4688 ms  renderNow alerts.js:61
+  total   4675 ms  renderNow shots.js:185
+  total   4673 ms  renderNow app.js:1346
+  total   4672 ms  renderNow app.js:899
+  total   4598 ms  step app.js:835
+  total   4056 ms  paint perf.js:17
+  total   4056 ms  paint live.js:173
+  total   4056 ms  paint app.js:1260
+  garbage collection 291 ms
