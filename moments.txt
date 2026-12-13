@@ -1,0 +1,42 @@
+== Washougal: at 15 s rows 0, windows not ranked 0, picks top 579 px; at 45 s rows 0, not ranked 0, picks top 579 px, timeline top 1100 px
+alert line: Sea of fog tomorrow 7:38am
+99%
+›
+Moments this week
+
+The forecast service is busy, so the week's moments can't be worked out yet; trying again in a few seconds.
+page errors: []  soft errors: {"ensemble": {"n": 8, "first": "Open-Meteo busy (Daily API request limit exceeded. Please try again tomorrow.); waiting 3600 s; Failed to fetch"}, "now": {"n": 1, "first": "Open-Meteo busy (Daily API request limit exceeded. Please try again tomorrow.); waiting 3599 s; Failed to fetch; Failed to fetch"}, "model spread": {"n": 7, "first": "Open-Meteo busy (Daily API request limit exceeded. Please tr
+map: 0 moment markers, satellite grid shown; legend: Colored for midday (now): ● great ● good ● fair
+White: fog/low cloud now (GOES-18, 1:33 PM)
+Light grey: low cloud now, tops below 4 km (GOES-18 west of -105, GOES-19 east, 1:33 PM) measured; soft error keys: ['ensemble', 'now', 'model spread', 'local weather (rain, snow)', 'marine forecast']
+== Moab: at 15 s rows 0, windows not ranked 0, picks top 528 px; at 45 s rows 0, not ranked 0, picks top 528 px, timeline top 1069 px
+alert line: None
+Moments this week
+
+The forecast service is busy, so the week's moments can't be worked out yet; trying again in a few seconds.
+page errors: []  soft errors: {"ensemble": {"n": 20, "first": "Open-Meteo busy (Daily API request limit exceeded. Please try again tomorrow.); waiting 3600 s; Failed to fetch"}, "now": {"n": 1, "first": "Open-Meteo busy (Daily API request limit exceeded. Please try again tomorrow.); waiting 3600 s; Failed to fetch; Failed to fetch"}, "model spread": {"n": 18, "first": "Open-Meteo busy (Daily API request limit exceeded. Please 
+map: 3 moment markers, satellite grid shown; legend: Colored for midday (now): ● great ● good ● fair
+White: fog/low cloud now (GOES-18, 2:33 PM)
+Light grey: low cloud now, tops below 4 km (GOES-18 west of -105, GOES-19 east, 2:33 PM) measured
+Moments this week (3), tap for the spot modeled: only kinds that checked out, ⛰ alignments (74% seen, 39 checked); soft error keys: ['ensemble', 'now', 'model spread', 'local weather (rain, snow)']
+== Acadia: at 15 s rows 0, windows not ranked 0, picks top 660 px; at 45 s rows 0, not ranked 0, picks top 660 px, timeline top 1100 px
+alert line: None
+Moments this week
+
+The forecast service is busy, so the week's moments can't be worked out yet; trying again in a few seconds.
+page errors: []  soft errors: {"ensemble": {"n": 14, "first": "Open-Meteo busy (Daily API request limit exceeded. Please try again tomorrow.); waiting 3599 s; Failed to fetch"}, "now": {"n": 1, "first": "Open-Meteo busy (Daily API request limit exceeded. Please try again tomorrow.); waiting 3599 s; Failed to fetch; Failed to fetch"}, "model spread": {"n": 13, "first": "Open-Meteo busy (Daily API request limit exceeded. Please 
+map: 29 moment markers, satellite grid shown; legend: Colored for evening blue hour (now): ● great ● good ● fair
+White: fog/low cloud now (GOES-18, 4:33 PM)
+Light grey: low cloud now, tops below 4 km (GOES-18 west of -105, GOES-19 east, 4:33 PM) measured
+Moments this week (31), tap for the spot modeled: only kinds that checked out, ⛰ alignments (74% seen, 39 checked); soft error keys: ['ensemble', 'now', 'model spread', 'local weather (rain, snow)', 'marine forecast']
+== Denver: at 15 s rows 0, windows not ranked 0, picks top 630 px; at 45 s rows 0, not ranked 0, picks top 630 px, timeline top 1071 px
+alert line: None
+Moments this week
+
+The forecast service is busy, so the week's moments can't be worked out yet; trying again in a few seconds.
+page errors: []  soft errors: {"ensemble": {"n": 12, "first": "Open-Meteo busy (Daily API request limit exceeded. Please try again tomorrow.); waiting 3599 s; Failed to fetch"}, "now": {"n": 1, "first": "Open-Meteo busy (Daily API request limit exceeded. Please try again tomorrow.); waiting 3599 s; Failed to fetch; Failed to fetch"}, "model spread": {"n": 11, "first": "Open-Meteo busy (Daily API request limit exceeded. Please 
+map: 18 moment markers, satellite grid shown; legend: Colored for midday (now): ● great ● good ● fair
+White: fog/low cloud now (GOES-18, 2:33 PM)
+Light grey: low cloud now, tops below 4 km (GOES-18 west of -105, GOES-19 east, 2:33 PM) measured
+Moments this week (22), tap for the spot modeled: only kinds that checked out, ⛰ alignments (74% seen, 39 checked); soft error keys: ['ensemble', 'now', 'model spread', 'local weather (rain, snow)', 'marine forecast']
+timelines shown: 4 of 4
