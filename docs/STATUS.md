@@ -1,6 +1,7 @@
 # Status (update at the end of every work session)
 
 ## Running
+- 2026-12-13 Missing data looks missing (7.3, branch claude/missing-data): no score, how-sure label or leave time without a forecast; airport report when current weather fails; first list sorts itself; Kp forecast reads SWPC's new format (aurora forecast was empty). Check: expect.py "Moab with the weather service down" passes nightly; the aurora line shows again on the next Kp 5+ night.
 - 2026-12-13 Place change is atomic (7.1, branch claude/place-atomic): nothing worked out for the old place is shown or scored after a switch; a refused forecast during a switch says "busy, trying again". Check: tools/expect.py case "Washougal -> Santa Monica without a reload" passes nightly.
 - 2026-12-12 User tests (7 personas, live site) -> ROADMAP Phase 7. Top: place change leaves the old place's panels (confirmed clean), Open-Meteo 429 retry loop, scores and 'sure' shown without a forecast, first open on Washougal. Probe used: scratch Playwright, fresh context, timezone America/Los_Angeles.
 - 2026-12-11 Winter moments (pipeline/winter.py): 'fog' written by the fog job (job=fognat, status line ends 'moments: fog N of M foggy airports...'), 'snow' by the moments job (status ends 'snow N kept of M'); SNODAS depths cached in data/moments/snodas.json, airport heights in data/moments/stelev.json. Check: kinds fog/snow in feed/moments/grades.json once 2+ days past.

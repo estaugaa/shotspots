@@ -157,7 +157,14 @@ trip planner, Chicago/NYC first-timer. Caveats: 6 shared one browser profile (sa
 - 7.3 Missing data looks missing: no "sure", "leave now" or scores without a forecast (flat 43/54/56 on every day seen);
   greyed placeholders; "Current weather unavailable" falls back to the airport report it already quotes; a new place's
   list sorts itself on first load (was lowest first until "tap to re-sort"); nothing re-ranks under the reader without a
-  mark; week view and "Moments this week" say why when they can't fill (Acadia stuck on "Checking the week..."). Seen by 6. todo
+  mark; week view and "Moments this week" say why when they can't fill (Acadia stuck on "Checking the week..."). Seen by 6.
+  DONE Dec 13 (claude/missing-data): haveWx() gates every score (rows, window chips, day tabs show a greyed "–"), the
+  how-sure label and "leave"; the now line falls back to the nearest airport report (OBSNOW, within 40 km, 90 min,
+  measured); a list shown before the forecast, or in its first 10 s before you touch the page, sorts itself again
+  (with a "sorted again" line when the order changes); the open "more options" list keeps its order behind the
+  re-sort pill; Moments this week says why it can't fill (busy / waiting / N windows left). Not reproduced clean: the
+  Acadia stuck case (fills in ~45 s with a forecast); it now says what it is waiting for. Tests: expect.py "Moab with
+  the weather service down", tests/test_missing_data.py.
 - 7.4 Time-zone safety: the persisted sun-time cache (ss2:dayev) and laDate's offset/base/step caches are keyed by place
   and date, not zone; key them by TZ too. Reported +3 h at Bar Harbor and -3 h at Moab; not reproduced clean (likely
   shared-profile), so hardening plus a test: Eastern place on a Pacific-zone phone. todo
@@ -187,7 +194,11 @@ trip planner, Chicago/NYC first-timer. Caveats: 6 shared one browser profile (sa
   then tie-break on facing and horizon. todo
 - 7.11 Polish: "sureest" / "sureWaterfalls" run-together labels (accessibility), "Clearest sunsets: ... Aug the 2x"
   garbled, moon rise times that disagree on one page, "from ... from", offline "Updated now" without the data's age,
-  the "Kp forecast ... reading 'replace'" soft error on every load. todo
+  the "Kp forecast ... reading 'replace'" soft error on every load (fixed Dec 13 with 7.3: SWPC now sends a list of
+  objects; the app read only the old header-row format, so the aurora forecast was empty everywhere). todo
+- 7.14 Calendar is Gorge-only outside the Northwest: at Acadia (Dec 13, clean context) "Next 45 days" lists Columbia
+  eagles, Naches elk, Skagit eagles, "big moon over the Gorge", and the full moon twice (Dec 22 and 23). Seasons and
+  wildlife events need a region (or to hide outside it). todo
 - 7.12 Transit for city users without a car: needs a free source (GTFS feeds are per agency); look before promising. todo
 - 7.13 Repeat these user tests on Actions monthly: one fresh Playwright context per persona, paced for one IP, results
   to the weekly review; the fixed bugs above become expect.py cases. todo

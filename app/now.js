@@ -22,7 +22,12 @@ function nowLine() {
   // until the first answer, hold the line's space so the cards below don't jump down when it arrives
   if (!j && !NOW.fail) return `<div class="nowline skel" aria-hidden="true"><span class="ni">&nbsp;</span><span class="muted">Checking the weather right now…</span></div>`;
   // no answer: keep the line (dropping it moved everything below up 61 px when the weather service was slow, Nov 19)
-  if (!j || !j.current) return `<div class="nowline" role="status"><span class="ni" aria-hidden="true">&nbsp;</span><span class="muted">Current weather unavailable; trying again in a minute.</span></div>`;
+  if (!j || !j.current) {   // 7.3: the nearest airport report (MEASURED) when the weather service doesn't answer
+    const ob = typeof OBSNOW !== "undefined" && OBSNOW ? OBSNOW.filter(o => km(LOC, o) < 40 && Date.now() - o.t < 90 * 6e4).sort((a, b) => km(LOC, a) - km(LOC, b))[0] : null;
+    const sky = ob && ({ CLR: "Clear", SKC: "Clear", FEW: "Mostly clear", SCT: "Partly cloudy", BKN: "Mostly cloudy", OVC: "Overcast", VV: "Sky hidden (fog)" })[String(ob.cover || "").slice(0, 3)];
+    const wx = ob && [...new Set((ob.wx.match(/RA|DZ|SN|FG|BR|TS/g) || []).map(k => ({ RA: "rain", DZ: "drizzle", SN: "snow", FG: "fog", BR: "mist", TS: "thunder" })[k]))].join(", ");
+    if (sky) return `<div class="nowline" role="status"><span class="ni" aria-hidden="true">${/OVC|BKN|VV/.test(ob.cover) ? "☁" : /SCT/.test(ob.cover) ? "⛅" : "☀"}</span><span><b>${sky}${wx ? ", " + esc(wx) : ""}</b> at ${esc(ob.id)} airport, ${Math.round(km(LOC, ob))} km away (report at ${fmtT(new Date(ob.t))}, measured). <span class="muted">The weather service isn't answering; trying again in a minute.</span></span></div>`;
+    return `<div class="nowline" role="status"><span class="ni" aria-hidden="true">&nbsp;</span><span class="muted">Current weather unavailable; trying again in a minute.</span></div>`; }
   const c = j.current, m = j.minutely_15 || { time: [], precipitation: [] }, t0 = Date.now() / 1000;
   const fut = m.time.map((t, i) => [t, m.precipitation[i] || 0]).filter(([t]) => t >= t0 - 450);
   const wetNow = (c.precipitation || 0) > 0 || (fut[0] && fut[0][1] >= 0.1) || [51, 53, 55, 61, 63, 65, 80, 81, 82, 95].includes(c.weather_code);

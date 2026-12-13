@@ -59,7 +59,7 @@ a{color:var(--river)}
 .picks{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .pick{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left}
 .score{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:16px;border:2px solid currentColor}
-.score.s-hi{color:var(--moss)} .score.s-mid{color:var(--gold)} .score.s-lo{color:var(--muted)}
+.score.s-hi{color:var(--moss)} .score.s-mid{color:var(--gold)} .score.s-lo{color:var(--muted)} .score.s-none,.daytab small.s-none{color:var(--muted);opacity:.55;border-style:dashed}
 .pick b{display:block;font-size:16px;line-height:1.25}
 .pick small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
 .pick .drive{font-weight:700;white-space:nowrap;text-align:right}
