@@ -153,7 +153,16 @@ trip planner, Chicago/NYC first-timer. Caveats: 6 shared one browser profile (sa
 - 7.2 Open-Meteo politeness: one shared back-off after a 429 (60 s on "minutely"), a cap on calls in flight, merged point
   calls, the forwarder not tried in the same second; fewer calls before a place is chosen (~70 on first open); find why
   the forwarder also answers 429 (shared egress) and 400 on ensemble requests. Seen by 5 of 7 (inflated by one IP; the
-  1-2 s retry loop is real). todo
+  1-2 s retry loop is real). done on branch claude/om-polite (Dec 13), waiting to merge: omFetch (app/app.js) holds every
+  direct call for 60 s after a 429 (Retry-After if sent; 10 min hourly, 30 min daily limit), at most 4 in flight, identical
+  requests share one answer for 60 s, the forwarder once per call and >= 1 s after a failed direct one, forced forecast
+  reloads within 700 ms share one request, the two air-quality calls are one; a guest still on the default place gets
+  only the forecast and current weather until they pick a place, answer the welcome, touch the page or 30 s pass. The
+  forwarder's 400 on ensembles: ensemble-api.open-meteo.com was missing from its allowed hosts (worker/src/index.js);
+  it now also passes Open-Meteo's refusal reason on. Measured (tools/omcount.py, fresh Playwright context, first open):
+  before 17-22 calls (live 17, this checkout 22), 17-20 of them in the first 10 s, up to 5 in flight; after 15-16,
+  3 in the first 10 s, 4 in flight. With every call refused for 60 s: before 64 calls in 2 min (40 in the first 10 s,
+  9 in flight), after 17 (5, 4). The ~70 testers saw was the retry storm, not the clean first open.
 - 7.3 Missing data looks missing: no "sure", "leave now" or scores without a forecast (flat 43/54/56 on every day seen);
   greyed placeholders; "Current weather unavailable" falls back to the airport report it already quotes; a new place's
   list sorts itself on first load (was lowest first until "tap to re-sort"); nothing re-ranks under the reader without a
