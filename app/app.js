@@ -152,7 +152,14 @@ function wxPoints() {
 // day-tab rankings and the HRRR fetch on the old, smaller set of forecast points.
 const wxVer = () => WX ? WX.at + ":" + (WX.ver || 0) : "0";
 let __wxSeq = 0;   // a plain variable, not loadWx.seq: nowcast.js replaces loadWx with a wrapper, which has no .seq
-async function loadWx(force) {
+// Spot tiles land in bursts and each asks for the forecast again with a few more points (5 requests in 3 s on a
+// first open): once this place has a forecast, forced reloads within 700 ms share one request for the final point set.
+let __wxBatch = null;
+function loadWx(force) {
+  if (!force || !WX || WX.key !== locKey()) return loadWxGo(force);
+  return __wxBatch || (__wxBatch = new Promise(res => setTimeout(res, 700)).then(() => { __wxBatch = null; return loadWxGo(true); }));
+}
+async function loadWxGo(force) {
   if (!force && WX && Date.now() - WX.at < 30 * 60000 && WX.key === locKey() && WX.n === wxPoints().length) return false;
   const pts = wxPoints();
   const url = "https://api.open-meteo.com/v1/forecast?latitude=" + pts.map(p => p.lat.toFixed(3)).join(",") + "&longitude=" + pts.map(p => p.lon.toFixed(3)).join(",") +
@@ -160,26 +167,85 @@ async function loadWx(force) {
     "&past_days=2&forecast_days=8&timeformat=unixtime&wind_speed_unit=mph&temperature_unit=fahrenheit&timezone=GMT";
   const seq = ++__wxSeq;   // seed.js asks again as each batch of spot tiles adds forecast points: an older request that answers
   try {                      // last must not overwrite the newer, larger set (far spots then lost their own point; Nov 18)
-    const r = await omFetch(url);
+    const r = await omFetch(url, { early: true });
     let j = await r.json(); if (!Array.isArray(j)) j = [j];
     if (seq !== __wxSeq) return false;
     WX = { at: Date.now(), ver: seq, key: locKey(), n: pts.length, pts: j.map((x, i) => ({ id: pts[i].id, n: pts[i].n, lat: pts[i].lat, lon: pts[i].lon, h: x.hourly })) };
     store.set("wx", WX); loadHorizon(true).then(ok => { if (ok) { __topsKey = ""; render(); } }); return true;
   } catch (e) { if (seq !== __wxSeq) return false; WXERR = String(e.message || e); WX && (WX.err = WXERR); if (!loadWx.retry) { loadWx.retry = setTimeout(async () => { loadWx.retry = 0; if (await loadWx(true)) { __topsKey = ""; render(); } }, 20000); } return false; }
 }
-// Open-Meteo, with a fallback through our Cloudflare Worker when the direct request is refused (rate limits, outages)
+// Open-Meteo, with a fallback through our Cloudflare Worker when the direct request is refused (rate limits, outages).
+// Polite by design (roadmap 7.2; Dec 11-12 user tests saw 429 retry storms, ~65 calls in 2 minutes):
+//  - one shared back-off after a 429: Retry-After if given, else 60 s for Open-Meteo's "Minutely" limit (10 min hourly,
+//    30 min daily); while it lasts no direct call is made and callers' retries fail at once without touching the network
+//  - at most OM_MAX calls in flight; identical requests share one answer (in flight, and for OM_MEMO after it)
+//  - the forwarder is asked once per call: 2 s into a slow direct call, or 1 s after a failed one (not the same second)
+//  - a first-time guest still on the default place gets only the calls its first list needs (opt.early) until a place
+//    is chosen, the welcome is answered, they touch the page, or OM_EARLY passes
 const WORKER_URL = "https://shotspots-forms.shotspots-eric.workers.dev"; let WXERR = null;
-async function omFetch(url) {
+const OM_MAX = 4, OM_MEMO = 60000, OM_EARLY = 30000;
+const OM = { hold: 0, why: "", fwdHold: {}, live: 0, wait: [], memo: new Map(), t0: Date.now(), released: false, calls: 0, refused: 0 };
+function omHoldFor(r, body) {
+  const ra = parseFloat(r.headers.get("Retry-After")); if (isFinite(ra) && ra > 0) return Math.min(ra, 3600) * 1000;
+  const why = ((body && body.reason) || "").toLowerCase();
+  return why.includes("daily") ? 30 * 60000 : why.includes("hourly") ? 10 * 60000 : 60000;   // "Minutely ..." and unknown: 60 s
+}
+async function om429(r, where, url) {
+  let body = null; try { body = await r.clone().json(); } catch (e) { }
+  const ms = omHoldFor(r, body); OM.refused++;
+  if (where === "direct") { OM.hold = Math.max(OM.hold, Date.now() + ms); OM.why = (body && body.reason) || "HTTP 429"; }
+  else OM.fwdHold[url] = Date.now() + ms;
+}
+function omUnsettled() {
+  if (OM.released) return false;
+  const guest = !(typeof isOwner === "function" && isOwner()) && LOC.src === "home" && !store.get("welcomed", false);
+  if (!guest || Date.now() - OM.t0 > OM_EARLY) { OM.released = true; return false; }
+  return true;
+}
+["pointerdown", "keydown"].forEach(ev => addEventListener(ev, () => { OM.released = true; }, { once: true, passive: true }));
+async function omEarlyGate() {   // counts its own polls too: a frozen page clock (tests) must not hold calls for ever
+  for (let i = 0; omUnsettled() && i < OM_EARLY / 500; i++) await new Promise(res => setTimeout(res, 500));
+  OM.released = OM.released || !omUnsettled(); }
+async function omSlot() { if (OM.live < OM_MAX) { OM.live++; return; } await new Promise(res => OM.wait.push(res)); OM.live++; }
+function omFree() { OM.live--; const n = OM.wait.shift(); n && n(); }
+async function omFetch(url, opt) {
+  const m = OM.memo.get(url);
+  if (m && (m.pending || Date.now() - m.at < OM_MEMO)) { const text = await m.p; return new Response(text, { headers: { "Content-Type": "application/json" } }); }
+  const p = omCall(url, opt || {}), e = { at: Date.now(), pending: true, p };
+  OM.memo.set(url, e);
+  p.then(() => { e.pending = false; e.at = Date.now(); }, () => { if (OM.memo.get(url) === e) OM.memo.delete(url); });
+  if (OM.memo.size > 40) for (const [k, v] of OM.memo) if (!v.pending && Date.now() - v.at > OM_MEMO) OM.memo.delete(k);
+  return new Response(await p, { headers: { "Content-Type": "application/json" } });
+}
+async function omCall(url, opt) {
+  if (!opt.early) await omEarlyGate();
+  await omSlot();
+  try { return await omRace(url); } finally { omFree(); }
+}
+async function omRace(url) {
   // Direct first; if it hasn't answered in 2 s (busy or rate-limited), the forwarder (which keeps a cached copy) is asked
-  // too and whichever answers first wins. Before: up to 9 s of waiting, and the first screen drew without a forecast.
-  const viaProxy = () => fetch(WORKER_URL + "/om?u=" + encodeURIComponent(url)).then(r => { if (!r.ok) throw new Error("via proxy HTTP " + r.status); return r; });
+  // too and whichever answers first wins. During a back-off only the forwarder is tried; when it is held too, fail now.
+  let fwdP = null;
+  const viaProxy = () => fwdP || (fwdP = (async () => {
+    if ((OM.fwdHold[url] || 0) > Date.now()) throw new Error("forwarder busy for this request");
+    OM.calls++; const r = await fetch(WORKER_URL + "/om?u=" + encodeURIComponent(url));
+    if (r.status === 429) await om429(r, "forwarder", url);
+    if (!r.ok) throw new Error("via proxy HTTP " + r.status); return r.text(); })());
+  if (OM.hold > Date.now()) {
+    try { return await viaProxy(); }
+    catch (e) { throw new Error(`Open-Meteo busy (${OM.why}); waiting ${Math.ceil((OM.hold - Date.now()) / 1000)} s; ${e.message || e}`); }
+  }
   const ac = new AbortController(), kill = setTimeout(() => ac.abort(), 12000);
-  let settled = false;
-  const direct = fetch(url, { signal: ac.signal }).then(r => { if (!r.ok) { WXERR = "HTTP " + r.status; throw new Error(WXERR); } settled = true; return r; })
+  let settled = false; OM.calls++;
+  const direct = fetch(url, { signal: ac.signal }).then(async r => {
+    if (r.status === 429) await om429(r, "direct", url);
+    if (!r.ok) { WXERR = "HTTP " + r.status; throw new Error(WXERR); }
+    const text = await r.text(); settled = true; return text; })
     .catch(e => { WXERR = e.name === "AbortError" ? "timed out" : String(e.message || e); throw e; });
   const late = new Promise(res => setTimeout(res, 2000)).then(() => { if (settled) throw new Error("not needed"); return viaProxy(); });
+  const after = direct.catch(() => new Promise(res => setTimeout(res, 1000)).then(viaProxy));   // not in the same second
   const tryAll = ps => new Promise((res, rej) => { let n = ps.length, last; ps.forEach(p => p.then(res, e => { last = e; if (--n === 0) rej(last); })); });
-  try { const r = await tryAll([direct, late, direct.catch(() => viaProxy())]); clearTimeout(kill); return r; }
+  try { const r = await tryAll([direct, late, after]); clearTimeout(kill); return r; }
   catch (e) { clearTimeout(kill); throw new Error((WXERR || "") + "; " + String(e.message || e)); }
 }
 

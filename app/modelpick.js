@@ -42,7 +42,9 @@ async function loadPicked() {
   if (!models.length || (PICKWX && PICKWX.key === wxVer())) return;
   const pts = WX.pts, v = wxVer(), by = {};
   try {
+    if (typeof omEarlyGate === "function") await omEarlyGate();
     for (const m of models) {
+      if (v !== wxVer()) return;   // a newer forecast point set arrived while this waited (calls are queued now): its own run asks
       const r = await omFetch("https://api.open-meteo.com/v1/forecast?latitude=" + pts.map(p => p.lat.toFixed(3)).join(",") + "&longitude=" + pts.map(p => p.lon.toFixed(3)).join(",") +
         `&hourly=cloud_cover_low,cloud_cover_mid,cloud_cover_high&models=${m}&forecast_days=4&timeformat=unixtime&timezone=GMT`);
       let j = await r.json(); if (!Array.isArray(j)) j = [j];

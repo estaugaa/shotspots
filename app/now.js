@@ -9,7 +9,7 @@ async function loadNow(force) {
   if (!force && NOW.key === key && Date.now() - NOW.at < 10 * 6e4) return;
   NOW.key = key; NOW.at = Date.now();
   try {
-    const j = await (await omFetch(`https://api.open-meteo.com/v1/forecast?latitude=${LOC.lat.toFixed(3)}&longitude=${LOC.lon.toFixed(3)}&current=precipitation,rain,showers,snowfall,weather_code,temperature_2m,cloud_cover,wind_speed_10m&minutely_15=precipitation&forecast_minutely_15=16&past_minutely_15=2&timeformat=unixtime&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=GMT`)).json();   // omFetch: falls back to the forwarder when Open-Meteo is slow or refuses (Nov 19: line said unavailable while the forecast loaded)
+    const j = await (await omFetch(`https://api.open-meteo.com/v1/forecast?latitude=${LOC.lat.toFixed(3)}&longitude=${LOC.lon.toFixed(3)}&current=precipitation,rain,showers,snowfall,weather_code,temperature_2m,cloud_cover,wind_speed_10m&minutely_15=precipitation&forecast_minutely_15=16&past_minutely_15=2&timeformat=unixtime&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=GMT`, { early: true })).json();   // omFetch: falls back to the forwarder when Open-Meteo is slow or refuses (Nov 19: line said unavailable while the forecast loaded)
     if (!j.current || Date.now() / 1000 - j.current.time > 45 * 60) throw new Error("current weather too old (forwarder's stale copy)");
     NOW.d = j; NOW.fail = false; if (UI.view === "now") renderNow();
   } catch (e) { NOW.d = null; NOW.fail = true; NOW.at = Date.now() - 9 * 6e4;   // retry in about a minute, not ten

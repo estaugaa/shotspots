@@ -53,10 +53,11 @@ export default {
     // 7Timer seeing/transparency: its server sends no CORS header, so phones can't read it directly. Proxy it,
     // rounded to 0.25° and cached for 3 hours at Cloudflare's edge so 7Timer sees few requests.
     // Open-Meteo fallback: when a phone's own request is refused (busy, 429) the app retries through here.
-    // Only Open-Meteo hosts; identical requests share a 15-minute edge cache.
+    // Only Open-Meteo hosts (ensemble-api too: it was missing, so ensemble requests got 400 'not allowed'); identical
+    // requests share a 15-minute edge cache.
     if (req.method === "GET" && url.pathname === "/om") {
       let u; try { u = new URL(url.searchParams.get("u") || ""); } catch (e) { return json(req, { ok: false, error: "bad url" }, 400); }
-      if (u.protocol !== "https:" || !/^(api|air-quality-api|marine-api)\.open-meteo\.com$/.test(u.hostname)) return json(req, { ok: false, error: "not allowed" }, 400);
+      if (u.protocol !== "https:" || !/^(api|air-quality-api|marine-api|ensemble-api)\.open-meteo\.com$/.test(u.hostname)) return json(req, { ok: false, error: "not allowed" }, 400);
       // fresh copy for 15 min; a 6-hour copy is served (marked stale) when Open-Meteo refuses or fails, so the app keeps working
       const cache = caches.default, key = new Request(u.toString()), skey = new Request(u.toString() + (u.search ? "&" : "?") + "_stale=1");
       let res = await cache.match(key), stale = false;
@@ -66,7 +67,10 @@ export default {
           res = new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=900" } }); await cache.put(key, res.clone());
           await cache.put(skey, new Response(body, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=21600" } }));
         } else { res = await cache.match(skey); stale = true;
-          if (!res) return json(req, { ok: false, error: "open-meteo " + (up ? up.status : "unreachable") }, up ? up.status : 502); }
+          // pass Open-Meteo's own refusal on (its reason says which limit; Retry-After if it sent one) so the app backs off
+          if (!res) { if (!up) return json(req, { ok: false, error: "open-meteo unreachable" }, 502);
+            const ra = up.headers.get("Retry-After");
+            return new Response(await up.text(), { status: up.status, headers: { "Content-Type": "application/json", ...cors(req), ...(ra ? { "Retry-After": ra, "Access-Control-Expose-Headers": "Retry-After" } : {}) } }); } }
       }
       return new Response(res.body, { headers: { "Content-Type": "application/json", ...cors(req), "Access-Control-Allow-Methods": "GET, POST, OPTIONS", ...(stale ? { "X-Stale": "1" } : {}) } });
     }

@@ -73,9 +73,9 @@ async function loadKpNow() {
 }
 
 /* ---- smoke / haze ---- */
-async function loadAq() {
+async function loadAq() {   // the same request as extras.js's air-quality call (dust too, 5 days), so omFetch shares one answer
   if (LIVE.aq && Date.now() - LIVE.aq.at < 60 * 60000 && LIVE.aq.key === locKey()) return;
-  try { const j = await getJson(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${LOC.lat.toFixed(3)}&longitude=${LOC.lon.toFixed(3)}&hourly=pm2_5,aerosol_optical_depth&forecast_days=3&timeformat=unixtime&timezone=GMT`);
+  try { const j = await (await omFetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${LOC.lat.toFixed(2)}&longitude=${LOC.lon.toFixed(2)}&hourly=aerosol_optical_depth,dust,pm2_5&forecast_days=5&timeformat=unixtime&timezone=GMT`)).json();
     LIVE.aq = { at: Date.now(), key: locKey(), h: j.hourly }; store.set("aq", LIVE.aq); mark("aq", true, "smoke forecast loaded");
   } catch (e) { mark("aq", false, String(e.message || e)); }
 }
