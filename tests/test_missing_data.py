@@ -17,3 +17,9 @@ def test_scores_need_a_forecast():
 def test_kp_forecast_reads_both_swpc_formats():
     a = js("app.js"); i = a.index("noaa-planetary-k-index-forecast"); body = a[i:i + 600]
     assert "Array.isArray(j[0])" in body and "time_tag" in body
+
+
+def test_list_resorts_only_when_the_forecast_arrives():
+    """Re-sorting during the first seconds without a tap moved the Moab picks 4 times (load profile, Dec 13)."""
+    a = js("app.js")
+    assert "if (__pin.wx !== haveWx()) return fresh();" in a and "const unseen" not in a
