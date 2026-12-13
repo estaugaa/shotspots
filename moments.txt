@@ -1,0 +1,289 @@
+== Washougal: at 15 s rows 11, windows not ranked 0, picks top 687 px; at 45 s rows 8, not ranked 0, picks top 687 px, timeline top 1269 px
+alert line: Sea of fog tomorrow 7:38am
+99%
++2
+›
+Moments this week modeled
+
+Tue
+
+Fresh snow: Devil's Peak Lookout
+Tuesday sunrise 7:43 AM · score 36 · fresh snow on the trees
+medium
+Rainbow chance: Multnomah Falls
+Tuesday morning 9:46 AM · score 100 · rainbow chance (modeled, ~2x usual): sun on you, showers to the northwest; face northwest
+low
+
+Wed
+
+Rainbow chance: Lower South Falls
+Wednesday midday 1:00 PM · score 64 · rainbow chance (modeled, ~2x usual): sun on you, showers to the north; face north
+medium
+Fresh snow: Red Heifer Pass
+Wednesday sunset 4:26 PM · score 38 · fresh snow on the trees
+low
+
+Thu
+
+Rainbow chance: Short Sand Beach (Oswald West State Park)
+Thursday midday 1:00 PM · score 59 · rainbow chance (modeled, ~2x usual): sun on you, showers to the north; face north
+low
+
+Fri
+
+Rainbow chance: Short Sand Beach (Oswald West State Park)
+Friday midday 1:00 PM · score 59 · rainbow chance (modeled, ~2x usual): sun on you, showers to the north; face north
+low
+
+Sat
+
+Fresh snow: Horseshoe Lake
+Saturday sunset 4:27 PM · score 40 · fresh snow on the trees
+low
+
+Sun
+
+Rainbow chance: Lan Su Chinese Garden
+Sunday midday 1:00 PM · score 82 · rainbow chance (modeled, ~2x usual): sun on you, showers to the north; face north
+low
+
+One per kind per day: the best-scoring spot with it (within 70% of that window's top score). Confidence: high within a day, medium to 3 days, low after, one step lower when the weather models disagree about cloud. Checked over the last 45 days (airport reports for the sky, later eBird reports for birds): alignments 74% had a clear sky (39 checked).
+page errors: []  soft errors: {"Kp forecast": {"n": 1, "first": "Cannot read properties of undefined (reading 'replace')"}, "marine forecast": {"n": 1, "first": "timed out; Failed to fetch"}}
+map: 0 moment markers, satellite grid shown; legend: Colored for midday (now): ● great ● good ● fair
+White: fog/low cloud now (GOES-18, 12:33 PM)
+Light grey: low cloud now, tops below 4 km (GOES-18 west of -105, GOES-19 east, 12:33 PM) measured; soft error keys: ['Kp forecast', 'marine forecast']
+== Moab: at 15 s rows 3, windows not ranked 0, picks top 636 px; at 45 s rows 3, not ranked 0, picks top 636 px, timeline top 1117 px
+alert line: None
+Moments this week modeled
+
+Tue
+
+⛰ Moon (40% lit) sets behind Salvation Knoll
+11:09 PM · from Hotel Rock Overlook: Salvation Knoll 10.5 km away at 262.7 deg, 1.61 deg up; the moon crosses the skyline at 262.3 deg; 0% cloud forecast then · clear 86% of evenings this week (10 yr)
+medium
+
+Wed
+
+⛰ Sun rises behind Mount Peale
+7:55 AM · from Mars Hotel: Mount Peale 37.9 km away at 123.8 deg, 3.57 deg up; the sun crosses the skyline at 123.7 deg; 0% cloud forecast then · clear 79% of mornings this week (10 yr)
+medium
+
+Fri
+
+⛰ Moon (72% lit) sets behind White Mountain
+2:28 AM · from Ghost Rock Overlook: White Mountain 58.7 km away at 285.5 deg, 0.82 deg up; the moon crosses the skyline at 286.0 deg; 47% cloud forecast then · clear 77% of mornings this week (10 yr)
+low
+
+One per kind per day: the best-scoring spot with it (within 70% of that window's top score). Confidence: high within a day, medium to 3 days, low after, one step lower when the weather models disagree about cloud. ⛰ ☄ 🌌 ✨ 🌫 ❄ 🦅 rows: worked out daily from terrain horizons, the sky, the aurora, fog and summit snow forecasts (sun or moon behind a peak from a spot you can reach; sky events here), and eBird counts far above a hotspot's normal for the week. Checked over the last 45 days (airport reports for the sky, later eBird reports for birds): alignments 74% had a clear sky (39 checked).
+page errors: []  soft errors: {"Kp forecast": {"n": 1, "first": "Cannot read properties of undefined (reading 'replace')"}, "now": {"n": 1, "first": "timed out; Failed to fetch"}, "model spread": {"n": 1, "first": "timed out; Failed to fetch"}, "ensemble": {"n": 2, "first": "timed out; Failed to fetch"}, "air quality": {"n": 1, "first": "timed out; Failed to fetch"}}
+map: 3 moment markers, satellite grid shown; legend: Colored for midday (now): ● great ● good ● fair
+White: fog/low cloud now (GOES-18, 1:33 PM)
+Light grey: low cloud now, tops below 4 km (GOES-18 west of -105, GOES-19 east, 1:33 PM) measured
+Moments this week (3), tap for the spot modeled: only kinds that checked out, ⛰ alignments (74% seen, 39 checked); soft error keys: ['Kp forecast', 'now', 'model spread', 'ensemble', 'air quality']
+== Acadia: at 15 s rows 33, windows not ranked 0, picks top 768 px; at 45 s rows 33, not ranked 0, picks top 768 px, timeline top 1228 px
+alert line: None
+Moments this week modeled
+
+Wed
+
+⛰ Moon (50% lit) sets behind Cedar Swamp Mountain
+11:17 PM · from Viewpoint Schoodic Point: Cedar Swamp Mountain 17.2 km away at 268.5 deg, 0.82 deg up; the moon crosses the skyline at 268.9 deg; 27% cloud forecast then · clear 45% of evenings this week (10 yr)
+low
+⛰ Moon (50% lit) sets behind Benson Mountain
+11:21 PM · from Bull Hill: Benson Mountain 18.6 km away at 268.8 deg, 1.1 deg up; the moon crosses the skyline at 268.9 deg; 11% cloud forecast then · clear 44% of evenings this week (10 yr)
+low
+⛰ Moon (50% lit) sets behind Russell Mountain
+11:23 PM · from Oak Hill: Russell Mountain 18.3 km away at 269.0 deg, 0.92 deg up; the moon crosses the skyline at 269.0 deg; 14% cloud forecast then · clear 27% of evenings this week (10 yr)
+low
+⛰ Moon (50% lit) sets behind Bald Mountain
+11:24 PM · from Walton Beach: Bald Mountain 24.3 km away at 269.3 deg, 0.76 deg up; the moon crosses the skyline at 269.6 deg; 7% cloud forecast then · clear 48% of evenings this week (10 yr)
+low
+⛰ Moon (50% lit) sets behind Mount Bigelow
+11:25 PM · from French Hill: Mount Bigelow 68.5 km away at 269.6 deg, 0.59 deg up; the moon crosses the skyline at 269.3 deg; 15% cloud forecast then · clear 27% of evenings this week (10 yr)
+low
+⛰ Moon (50% lit) sets behind The Horn
+11:26 PM · from Eaton Hill: The Horn 56.2 km away at 269.2 deg, 0.72 deg up; the moon crosses the skyline at 269.3 deg; 15% cloud forecast then · clear 49% of evenings this week (10 yr)
+low
+⛰ Moon (50% lit) sets behind Foss Mountain
+11:27 PM · from Round Top: Foss Mountain 12.0 km away at 269.9 deg, 0.67 deg up; the moon crosses the skyline at 269.6 deg; 15% cloud forecast then · clear 49% of evenings this week (10 yr)
+low
+⛰ Moon (50% lit) sets behind Bald Mountain
+11:28 PM · from Beech Hill: Bald Mountain 35.1 km away at 269.9 deg, 0.73 deg up; the moon crosses the skyline at 269.5 deg; 17% cloud forecast then · clear 49% of evenings this week (10 yr)
+low
+⛰ Moon (50% lit) sets behind Sugarloaf Mountain
+11:29 PM · from Chandler Hill: Sugarloaf Mountain 75.3 km away at 269.9 deg, 0.56 deg up; the moon crosses the skyline at 270.1 deg; 15% cloud forecast then · clear 27% of evenings this week (10 yr)
+low
+Rainbow chance: Vinal Falls
+Wednesday morning 9:25 AM · score 44 · rainbow chance (modeled, ~2x usual): sun on you, showers to the northwest; face northwest
+medium
+
+Thu
+
+⛰ Moon (60% lit) sets behind Little Spruce Mountain
+12:25 AM · from Big Wilkie Mountain: Little Spruce Mountain 13.2 km away at 277.0 deg, 2.01 deg up; the moon crosses the skyline at 276.8 deg; 5% cloud forecast then · clear 39% of mornings this week (10 yr)
+low
+⛰ Moon (60% lit) sets behind Goodwin Hill
+12:26 AM · from Ford Hill: Goodwin Hill 3.8 km away at 277.0 deg, 2.02 deg up; the moon crosses the skyline at 276.7 deg; 6% cloud forecast then · clear 53% of mornings this week (10 yr)
+low
+⛰ Moon (60% lit) sets behind Blackwood Mountain
+12:27 AM · from Deer Hill: Blackwood Mountain 4.0 km away at 277.6 deg, 0.87 deg up; the moon crosses the skyline at 277.9 deg; 6% cloud forecast then · clear 47% of mornings this week (10 yr)
+low
+⛰ Moon (60% lit) sets behind Mount Blue
+12:36 AM · from Bear Mountain: Mount Blue 47.1 km away at 278.1 deg, 0.78 deg up; the moon crosses the skyline at 278.3 deg; 7% cloud forecast then · clear 53% of mornings this week (10 yr)
+low
+⛰ Moon (60% lit) sets behind Saddleback Junior
+12:36 AM · from Burrill Hill: Saddleback Junior 69.4 km away at 278.5 deg, 0.52 deg up; the moon crosses the skyline at 278.4 deg; 11% cloud forecast then · clear 53% of mornings this week (10 yr)
+low
+⛰ Moon (60% lit) sets behind Mount Abraham
+12:36 AM · from Furbush Hill: Mount Abraham 74.6 km away at 278.9 deg, 0.53 deg up; the moon crosses the skyline at 278.5 deg; 0% cloud forecast then · clear 53% of mornings this week (10 yr)
+low
+⛰ Moon (60% lit) sets behind Moxie Mountain
+12:36 AM · from Flanders Hill: Moxie Mountain 45.0 km away at 278.2 deg, 0.62 deg up; the moon crosses the skyline at 278.6 deg; 5% cloud forecast then · clear 33% of mornings this week (10 yr)
+low
+⛰ Moon (60% lit) sets behind Mount Redington
+12:38 AM · from Eaton Hill: Mount Redington 48.9 km away at 278.7 deg, 0.9 deg up; the moon crosses the skyline at 278.6 deg; 11% cloud forecast then · clear 53% of mornings this week (10 yr)
+low
+
+Fri
+
+⛰ Moon (71% lit) sets behind Big Spencer Mountain
+1:46 AM · from Grand Falls: Big Spencer Mountain 60.1 km away at 287.6 deg, 0.57 deg up; the moon crosses the skyline at 287.3 deg; 35% cloud forecast then · clear 39% of mornings this week (10 yr)
+low
+Rainbow chance: Vinal Falls
+Friday morning 9:25 AM · score 43 · rainbow chance (modeled, ~2x usual): sun on you, showers to the northwest; face northwest
+low
+
+Sat
+
+⛰ Moon (81% lit) sets behind Great Pond Mountain
+3:00 AM · from Dollard Hill: Great Pond Mountain 13.6 km away at 295.6 deg, 0.51 deg up; the moon crosses the skyline at 295.3 deg; 44% cloud forecast then · clear 47% of mornings this week (10 yr)
+low
+⛰ Moon (81% lit) sets behind Barren Mountain
+3:00 AM · from Merrill Hill: Barren Mountain 26.1 km away at 294.6 deg, 1.03 deg up; the moon crosses the skyline at 294.9 deg; 18% cloud forecast then · clear 39% of mornings this week (10 yr)
+low
+⛰ Moon (81% lit) sets behind Saddleback Mountain
+3:01 AM · from Burrill Hill: Saddleback Mountain 62.0 km away at 294.7 deg, 0.81 deg up; the moon crosses the skyline at 294.6 deg; 29% cloud forecast then · clear 53% of mornings this week (10 yr)
+low
+⛰ Moon (81% lit) sets behind Ore Mountain
+3:01 AM · from Bull Hill: Ore Mountain 11.2 km away at 294.5 deg, 0.9 deg up; the moon crosses the skyline at 295.1 deg; 64% cloud forecast then · clear 39% of mornings this week (10 yr)
+low
+⛰ Moon (81% lit) sets behind Big Moose Mountain
+3:01 AM · from Ladd Hill: Big Moose Mountain 51.5 km away at 295.1 deg, 0.65 deg up; the moon crosses the skyline at 295.1 deg; 18% cloud forecast then · clear 39% of mornings this week (10 yr)
+low
+⛰ Moon (81% lit) sets behind Cranberry Peak
+3:02 AM · from French Hill: Cranberry Peak 47.9 km away at 294.5 deg, 0.64 deg up; the moon crosses the skyline at 294.7 deg; 23% cloud forecast then · clear 53% of mornings this week (10 yr)
+low
+⛰ Moon (81% lit) sets behind Big Spruce Mountain
+3:02 AM · from Grays Hill: Big Spruce Mountain 60.3 km away at 295.5 deg, 0.5 deg up; the moon crosses the skyline at 295.6 deg; 30% cloud forecast then · clear 39% of mornings this week (10 yr)
+low
+⛰ Moon (81% lit) sets behind Roaring Brook Mountain
+3:02 AM · from Stickney Hill: Roaring Brook Mountain 22.9 km away at 295.8 deg, 0.61 deg up; the moon crosses the skyline at 295.3 deg; 18% cloud forecast then · clear 39% of mornings this week (10 yr)
+low
+⛰ Moon (81% lit) sets behind Doe Hill
+3:03 AM · from Faunce Hill: Doe Hill 7.5 km away at 295.4 deg, 0.6 deg up; the moon crosses the skyline at 295.2 deg; 36% cloud forecast then · clear 33% of mornings this week (10 yr)
+low
+⛰ Moon (81% lit) sets behind South Crocker Mountain
+3:04 AM · from Currier Hill: South Crocker Mountain 63.9 km away at 295.2 deg, 0.66 deg up; the moon crosses the skyline at 295.2 deg; 32% cloud forecast then · clear 53% of mornings this week (10 yr)
+low
+⛰ Moon (81% lit) sets behind Tumbledown Mountain
+3:05 AM · from Berry Hill: Tumbledown Mountain 49.4 km away at 295.2 deg, 0.54 deg up; the moon crosses the skyline at 295.2 deg; 13% cloud forecast then · clear 53% of mornings this week (10 yr)
+low
+⛰ Moon (81% lit) sets behind Black Nubble
+3:05 AM · from Eames Hill: Black Nubble 37.1 km away at 295.3 deg, 0.84 deg up; the moon crosses the skyline at 295.3 deg; 26% cloud forecast then · clear 53% of mornings this week (10 yr)
+low
+⛰ Moon (81% lit) sets behind Barren Mountain
+3:06 AM · from Paddy Hill: Barren Mountain 44.5 km away at 295.9 deg, 0.57 deg up; the moon crosses the skyline at 296.1 deg; 26% cloud forecast then · clear 39% of mornings this week (10 yr)
+low
+
+One per kind per day: the best-scoring spot with it (within 70% of that window's top score). Confidence: high within a day, medium to 3 days, low after, one step lower when the weather models disagree about cloud. ⛰ ☄ 🌌 ✨ 🌫 ❄ 🦅 rows: worked out daily from terrain horizons, the sky, the aurora, fog and summit snow forecasts (sun or moon behind a peak from a spot you can reach; sky events here), and eBird counts far above a hotspot's normal for the week. Checked over the last 45 days (airport reports for the sky, later eBird reports for birds): alignments 74% had a clear sky (39 checked).
+page errors: []  soft errors: {"Kp forecast": {"n": 1, "first": "Cannot read properties of undefined (reading 'replace')"}}
+map: 29 moment markers, satellite grid shown; legend: Colored for evening blue hour (now): ● great ● good ● fair
+White: fog/low cloud now (GOES-18, 3:33 PM)
+Light grey: low cloud now, tops below 4 km (GOES-18 west of -105, GOES-19 east, 3:33 PM) measured
+Moments this week (31), tap for the spot modeled: only kinds that checked out, ⛰ alignments (74% seen, 39 checked); soft error keys: ['Kp forecast']
+== Denver: at 15 s rows 20, windows not ranked 0, picks top 738 px; at 45 s rows 20, not ranked 0, picks top 738 px, timeline top 1341 px
+alert line: None
+Moments this week modeled
+
+Today
+
+⛰ Sun sets behind North Arapaho Peak
+4:09 PM · from Cannon Mountain: North Arapaho Peak 22.7 km away at 235.7 deg, 3.63 deg up; the sun crosses the skyline at 235.3 deg; 42% cloud forecast then · clear 74% of evenings this week (10 yr)
+high
+⛰ Sun sets behind Eldorado Mountain
+4:20 PM · from Marfell Lakes: Eldorado Mountain 21.6 km away at 237.7 deg, 2.42 deg up; the sun crosses the skyline at 237.4 deg; 0% cloud forecast then · clear 79% of evenings this week (10 yr)
+high
+
+Tue
+
+⛰ Sun sets behind Cheyenne Mountain
+4:16 PM · from LGM-30G Minuteman III: Cheyenne Mountain 18.7 km away at 236.3 deg, 3.03 deg up; the sun crosses the skyline at 236.8 deg; 0% cloud forecast then · clear 35% of evenings this week (10 yr)
+medium
+⛰ Sun sets behind Jasper Peak
+4:18 PM · from Bald Mountain: Jasper Peak 28.7 km away at 236.1 deg, 2.47 deg up; the sun crosses the skyline at 236.6 deg; 0% cloud forecast then · clear 74% of evenings this week (10 yr)
+medium
+⛰ Moon (40% lit) sets behind North Arapaho Peak
+10:31 PM · from Alamakee Mine: North Arapaho Peak 21.2 km away at 258.3 deg, 4.15 deg up; the moon crosses the skyline at 258.9 deg; 0% cloud forecast then · clear 74% of evenings this week (10 yr)
+medium
+⛰ Moon (40% lit) sets behind Klondike Mountain
+10:38 PM · from Spectator Plaza: Klondike Mountain 32.2 km away at 259.6 deg, 2.83 deg up; the moon crosses the skyline at 260.1 deg; 0% cloud forecast then · clear 74% of evenings this week (10 yr)
+medium
+⛰ Moon (40% lit) sets behind Hagues Peak
+10:40 PM · from Horsetooth Mountain: Hagues Peak 38.5 km away at 261.0 deg, 2.71 deg up; the moon crosses the skyline at 260.4 deg; 0% cloud forecast then · clear 81% of evenings this week (10 yr)
+medium
+
+Wed
+
+⛰ Sun sets behind Meadow Mountain
+4:18 PM · from Lake Loveland Swim beach: Meadow Mountain 48.5 km away at 236.6 deg, 2.19 deg up; the sun crosses the skyline at 236.7 deg; 0% cloud forecast then · clear 81% of evenings this week (10 yr)
+low
+⛰ Moon (51% lit) sets behind Mount Orton
+11:40 PM · from Steamboat Mountain: Mount Orton 28.5 km away at 268.1 deg, 3.28 deg up; the moon crosses the skyline at 267.9 deg; 0% cloud forecast then · clear 72% of evenings this week (10 yr)
+low
+⛰ Moon (51% lit) sets behind Jasper Peak
+11:42 PM · from Sunrise Circle Amphitheater: Jasper Peak 32.6 km away at 268.3 deg, 3.09 deg up; the moon crosses the skyline at 268.2 deg; 10% cloud forecast then · clear 74% of evenings this week (10 yr)
+low
+⛰ Moon (51% lit) sets behind The Cleaver
+11:42 PM · from North Sheep Mountain: The Cleaver 20.5 km away at 268.4 deg, 3.23 deg up; the moon crosses the skyline at 268.1 deg; 0% cloud forecast then · clear 72% of evenings this week (10 yr)
+low
+⛰ Moon (51% lit) sets behind Bald Mountain
+11:43 PM · from Flagstaff Mountain: Bald Mountain 25.9 km away at 268.3 deg, 2.82 deg up; the moon crosses the skyline at 268.4 deg; 10% cloud forecast then · clear 74% of evenings this week (10 yr)
+low
+⛰ Moon (51% lit) sets behind Mount Neva
+11:44 PM · from Marfell Lakes: Mount Neva 51.7 km away at 268.8 deg, 2.36 deg up; the moon crosses the skyline at 268.7 deg; 0% cloud forecast then · clear 77% of evenings this week (10 yr)
+low
+⛰ Moon (51% lit) sets behind Fairchild Mountain
+11:44 PM · from Swede Lake: Fairchild Mountain 56.3 km away at 268.4 deg, 2.46 deg up; the moon crosses the skyline at 268.7 deg; 0% cloud forecast then · clear 77% of evenings this week (10 yr)
+low
+⛰ Moon (51% lit) sets behind Mount Chiquita
+11:47 PM · from Willows Landing: Mount Chiquita 54.8 km away at 269.5 deg, 2.36 deg up; the moon crosses the skyline at 269.1 deg; 0% cloud forecast then · clear 77% of evenings this week (10 yr)
+low
+
+Thu
+
+⛰ Moon (61% lit) sets behind Clark Peak
+12:55 AM · from Horsetooth Mountain: Clark Peak 62.4 km away at 277.1 deg, 1.35 deg up; the moon crosses the skyline at 277.6 deg; 12% cloud forecast then · clear 77% of mornings this week (10 yr)
+low
+⛰ Moon (61% lit) sets behind East Buffalo Peak
+1:01 AM · from Lone Eagle Overlook: East Buffalo Peak 79.8 km away at 279.1 deg, 0.54 deg up; the moon crosses the skyline at 278.6 deg; 32% cloud forecast then · clear 67% of mornings this week (10 yr)
+low
+
+Fri
+
+⛰ Moon (72% lit) sets behind Mount Audubon
+1:49 AM · from Spectator Plaza: Mount Audubon 33.5 km away at 282.9 deg, 3.98 deg up; the moon crosses the skyline at 283.4 deg; 42% cloud forecast then · clear 75% of mornings this week (10 yr)
+low
+⛰ Moon (72% lit) sets behind Lone Eagle Peak
+1:55 AM · from Flagstaff Mountain: Lone Eagle Peak 31.0 km away at 284.2 deg, 2.7 deg up; the moon crosses the skyline at 284.3 deg; 66% cloud forecast then · clear 75% of mornings this week (10 yr)
+low
+⛰ Moon (72% lit) sets behind Mount Mamma
+2:05 AM · from Table Mountain: Mount Mamma 72.0 km away at 285.6 deg, 0.76 deg up; the moon crosses the skyline at 285.8 deg; 39% cloud forecast then · clear 82% of mornings this week (10 yr)
+low
+
+One per kind per day: the best-scoring spot with it (within 70% of that window's top score). Confidence: high within a day, medium to 3 days, low after, one step lower when the weather models disagree about cloud. ⛰ ☄ 🌌 ✨ 🌫 ❄ 🦅 rows: worked out daily from terrain horizons, the sky, the aurora, fog and summit snow forecasts (sun or moon behind a peak from a spot you can reach; sky events here), and eBird counts far above a hotspot's normal for the week. Checked over the last 45 days (airport reports for the sky, later eBird reports for birds): alignments 74% had a clear sky (39 checked).
+page errors: []  soft errors: {"Kp forecast": {"n": 1, "first": "Cannot read properties of undefined (reading 'replace')"}}
+map: 16 moment markers, satellite grid shown; legend: Colored for midday (now): ● great ● good ● fair
+White: fog/low cloud now (GOES-18, 1:33 PM)
+Light grey: low cloud now, tops below 4 km (GOES-18 west of -105, GOES-19 east, 1:33 PM) measured
+Moments this week (20), tap for the spot modeled: only kinds that checked out, ⛰ alignments (74% seen, 39 checked); soft error keys: ['Kp forecast']
+timelines shown: 4 of 4

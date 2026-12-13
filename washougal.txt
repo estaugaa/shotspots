@@ -1,0 +1,138 @@
+Load profile http://127.0.0.1:34145/ (local checkout build ss2-v89) at 45.582,-122.353: Chromium, 150 ms RTT, 1.6 Mbit/s, CPU x4, 375x812
+
+=== cold (first visit) ===
+first paint 1564 ms | picks shown 10126 ms | forecast 8766 ms | core data 8229 ms | picks changed 0x, moved 0x (last - ms) | other cards changed 3x | list redraws 27 | layout shift 0.006
+193 requests, 5311 KB transferred (scripts 950, feed 4322, other sites 40); last request done 37307 ms | long script tasks 71 totalling 14061 ms
+largest downloads: 776KB /feed/spotphotos.json (done 35972 ms); 531KB /feed/hrrr.json (done 33347 ms); 326KB /data.js (done 5732 ms); 312KB /feed/light/45_-123.json (done 34157 ms); 228KB /feed/nps.json (done 20575 ms); 193KB /feed/deep/45_-122.json (done 36670 ms); 161KB /feed/deep/45_-123.json (done 35049 ms); 134KB /app.js (done 4082 ms); 132KB /feed/darkgrid.json (done 16285 ms); 123KB /feed/light/45_-122.json (done 28292 ms)
+timeline:
+  6081ms long task 290ms
+  6085ms page height 812 -> 1627
+  8229ms core data ready (BOOT.core)
+  8230ms page height 1627 -> 1847
+  8763ms long task 427ms
+  8766ms forecast loaded
+  8767ms page height 1847 -> 2178
+  9122ms long task 218ms
+  9123ms page height 2178 -> 2381
+  10125ms long task 949ms
+  10126ms picks shown: multnomah | lan-su-garden | wahkeena (first at y=688)
+  10126ms page height 2381 -> 2884
+  10607ms long task 248ms
+  10608ms page height 2884 -> 3793
+  10859ms long task 221ms
+  10861ms page height 3793 -> 4348
+  11393ms long task 304ms
+  15148ms long task 217ms
+  15593ms long task 219ms
+  16016ms long task 216ms
+  16441ms long task 203ms
+  16930ms long task 217ms
+  17145ms page height 4348 -> 4980
+  24304ms long task 1023ms
+  24960ms long task 310ms
+  25489ms long task 361ms
+  27187ms long task 316ms
+  27187ms long task 284ms
+  31042ms long task 358ms
+  31042ms long task 479ms
+  31845ms long task 363ms
+  32840ms long task 796ms
+  33451ms long task 336ms
+  34142ms long task 335ms
+  35073ms long task 331ms
+  35419ms long task 336ms
+  36506ms long task 340ms
+  37096ms long task 574ms
+layout shifts:
+  6080ms 0.005 top>topr y8->8 h36->36 'Loading weather…
+    ⚙
+    ◐'
+
+=== warm (returning, service worker) ===
+first paint 540 ms | picks shown 7929 ms | forecast 4923 ms | core data 10834 ms | picks changed 0x, moved 0x (last - ms) | other cards changed 1x | list redraws 11 | layout shift 0.002
+196 requests, 1371 KB transferred (scripts 13, feed 1357, other sites 0); last request done 18965 ms | long script tasks 46 totalling 10669 ms
+largest downloads: 712KB /feed/planner.json (done 11015 ms); 569KB /feed/wildlife.json (done 10265 ms); 41KB /feed/verify_obs.json (done 3613 ms); 1KB /endpoints.json (done 1819 ms); 0KB fonts.googleapis.com (done 365 ms); 0KB cdnjs.cloudflare.com (done 366 ms); 0KB /style.css (done 523 ms); 0KB /astro.js (done 530 ms); 0KB /data.js (done 537 ms); 0KB cdnjs.cloudflare.com (done 368 ms)
+timeline:
+  4923ms forecast loaded
+  7927ms long task 2974ms
+  7929ms picks shown: multnomah | lan-su-garden | wahkeena (first at y=688)
+  7929ms page height 2785 -> 3652
+  8735ms long task 337ms
+  8735ms page height 3686 -> 3959
+  9082ms page height 3959 -> 4383
+  9843ms long task 326ms
+  10834ms core data ready (BOOT.core)
+  14247ms long task 585ms
+  15169ms long task 589ms
+  16093ms long task 589ms
+  17044ms long task 593ms
+  17654ms long task 347ms
+  18243ms long task 585ms
+  18491ms page height 4383 -> 5382
+  23719ms long task 742ms
+layout shifts:
+  7926ms 0.002 top>topr y8->8 h36->36 'Updated now
+    ⚙
+    ◐'
+CPU, warm load (self time = in the function itself; total = including what it calls):
+  self    1300 ms  cosd astro.js:5
+  self    1146 ms  sind astro.js:5
+  self    1146 ms  atan2d astro.js:5
+  self     770 ms  nearestPt app.js:281
+  self     434 ms  km app.js:79
+  self     405 ms  terrainLightDay terrainsun.js:8
+  self     375 ms  rev astro.js:4
+  self     249 ms  driveMin app.js:111
+  self     213 ms  fitFor app.js:639
+  self     202 ms  fitFor live.js:175
+  self     154 ms  hourAt app.js:298
+  self     150 ms  scrollIntoView
+  self     147 ms  sunEcl astro.js:10
+  self     118 ms  (anonymous) app.js:550
+  self     110 ms  alignOn app.js:550
+  self     109 ms  laYMD astro.js:72
+  self     105 ms  fitFor extras.js:179
+  self      98 ms  refr astro.js:43
+  self      95 ms  hrrrId feed.js:66
+  self      95 ms  hourAt modelpick.js:80
+  self      94 ms  skyAt app.js:435
+  self      93 ms  horiz astro.js:35
+  self      86 ms  dest app.js:87
+  self      84 ms  extrasHtml extras.js:203
+  self      83 ms  sunPos astro.js:44
+  self      81 ms  (anonymous) extras.js:124
+  self      81 ms  hourAt nowcast.js:90
+  self      77 ms  fitFor feed.js:159
+  self      76 ms  rankFor app.js:759
+  self      75 ms  fitFor perf.js:9
+  total  10452 ms  rankFor app.js:759
+  total   9783 ms  fitFor perf.js:9
+  total   9708 ms  fitFor phototime.js:21
+  total   9672 ms  fitFor score2.js:57
+  total   9512 ms  fitFor nowcast.js:107
+  total   9249 ms  fitFor hours.js:39
+  total   9079 ms  fitFor extras.js:179
+  total   7726 ms  fitFor access.js:22
+  total   7636 ms  fitFor alerts.js:11
+  total   7486 ms  fitFor feed.js:159
+  total   7102 ms  __topsOne app.js:827
+  total   5331 ms  step app.js:833
+  total   4883 ms  renderNow seed.js:69
+  total   4881 ms  renderNow camera.js:128
+  total   4879 ms  renderNow nearby.js:72
+  total   4870 ms  renderNow forms.js:84
+  total   4868 ms  renderNow alerts.js:192
+  total   4852 ms  renderNow alerts.js:61
+  total   4832 ms  renderNow shots.js:185
+  total   4832 ms  renderNow app.js:1336
+  total   4830 ms  renderNow app.js:892
+  total   4826 ms  renderNow ensemble.js:54
+  total   4826 ms  renderNow confidence.js:42
+  total   4825 ms  renderNow rateout.js:88
+  total   4824 ms  renderNow moments.js:145
+  total   4798 ms  renderNow extras.js:233
+  total   4664 ms  renderNow now.js:41
+  total   4514 ms  paint perf.js:17
+  total   4514 ms  paint live.js:173
+  total   4514 ms  paint app.js:1250
+  garbage collection 340 ms

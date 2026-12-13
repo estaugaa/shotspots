@@ -1,0 +1,111 @@
+Load profile http://127.0.0.1:38285/ (local checkout build ss2-v89) at 38.573,-109.55: Chromium, 150 ms RTT, 1.6 Mbit/s, CPU x4, 375x812
+
+=== cold (first visit) ===
+first paint 1620 ms | picks shown 17522 ms | forecast 6444 ms | core data 8179 ms | picks changed 0x, moved 1x (last 18743 ms) | other cards changed 1x | list redraws 34 | layout shift 0.006
+247 requests, 5595 KB transferred (scripts 950, feed 4606, other sites 40); last request done 32284 ms | long script tasks 44 totalling 5864 ms
+largest downloads: 776KB /feed/spotphotos.json (done 25182 ms); 712KB /feed/planner.json (done 32284 ms); 569KB /feed/wildlife.json (done 31535 ms); 326KB /data.js (done 5742 ms); 228KB /feed/nps.json (done 16669 ms); 193KB /feed/deep/38_-110.json (done 24334 ms); 134KB /app.js (done 4092 ms); 132KB /feed/darkgrid.json (done 13992 ms); 124KB /feed/deep/37_-108.json (done 22437 ms); 97KB /feed/trails.json (done 12139 ms)
+timeline:
+  5939ms page height 812 -> 1312
+  6444ms forecast loaded
+  8179ms core data ready (BOOT.core)
+  17521ms long task 668ms
+  17522ms picks shown: seed-n1833434457 | seed-n1548724841 | seed-eL689299 (first at y=618)
+  17522ms page height 1564 -> 1901
+  18349ms long task 211ms
+  18743ms picks moved: card 1 19px, card 2 19px, card 3 19px; above: skyd 56->75px
+  24415ms page height 1955 -> 2128
+  26319ms long task 249ms
+  26774ms long task 214ms
+  27196ms long task 216ms
+  27609ms long task 218ms
+  28011ms long task 213ms
+  28823ms long task 214ms
+  28823ms long task 409ms
+  29224ms long task 217ms
+layout shifts:
+  5936ms 0.005 top>topr y8->8 h36->36 'Loading weather…
+    ⚙
+    ◐'
+
+=== warm (returning, service worker) ===
+first paint 412 ms | picks shown 5342 ms | forecast 4265 ms | core data 4265 ms | picks changed 0x, moved 0x (last - ms) | other cards changed 1x | list redraws 10 | layout shift 0.002
+214 requests, 57 KB transferred (scripts 13, feed 44, other sites 0); last request done 7123 ms | long script tasks 16 totalling 3019 ms
+largest downloads: 1KB /endpoints.json (done 1686 ms); 0KB fonts.googleapis.com (done 235 ms); 0KB cdnjs.cloudflare.com (done 235 ms); 0KB /style.css (done 395 ms); 0KB /astro.js (done 411 ms); 0KB /data.js (done 403 ms); 0KB cdnjs.cloudflare.com (done 237 ms); 0KB /app.js (done 426 ms); 0KB /live.js (done 418 ms); 0KB /sky.js (done 433 ms)
+timeline:
+  4265ms forecast loaded
+  4265ms core data ready (BOOT.core)
+  5340ms long task 1070ms
+  5342ms picks shown: seed-n4827195651 | seed-n1548724841 | seed-eL689299 (first at y=618)
+  5342ms page height 1451 -> 1834
+  6506ms page height 1869 -> 2089
+  10379ms long task 209ms
+  10933ms long task 226ms
+  11197ms long task 219ms
+  11464ms long task 221ms
+  20504ms long task 214ms
+layout shifts:
+  5340ms 0.002 top>topr y8->8 h36->36 'Updated now
+    ⚙
+    ◐'
+CPU, warm load (self time = in the function itself; total = including what it calls):
+  self     371 ms  cosd astro.js:5
+  self     347 ms  atan2d astro.js:5
+  self     341 ms  sind astro.js:5
+  self     206 ms  terrainLightDay terrainsun.js:8
+  self     194 ms  km app.js:79
+  self     132 ms  rev astro.js:4
+  self     129 ms  nearestPt app.js:281
+  self     114 ms  hourAt modelpick.js:80
+  self     111 ms  scrollIntoView
+  self      73 ms  sunEcl astro.js:10
+  self      71 ms  fetch
+  self      70 ms  driveMin app.js:111
+  self      67 ms  extrasHtml extras.js:203
+  self      52 ms  fitFor app.js:639
+  self      42 ms  sunPos astro.js:44
+  self      42 ms  renderNow app.js:892
+  self      41 ms  laYMD astro.js:72
+  self      40 ms  fitFor live.js:175
+  self      39 ms  (anonymous) extras.js:124
+  self      35 ms  alignOn app.js:550
+  self      35 ms  refr astro.js:43
+  self      34 ms  tick
+  self      33 ms  (anonymous) extras.js:113
+  self      32 ms  skyAt app.js:435
+  self      30 ms  (anonymous) app.js:550
+  self      29 ms  hourAt app.js:298
+  self      27 ms  rainbow15 extras.js:121
+  self      26 ms  eclToEq astro.js:16
+  self      26 ms  fmtT astro.js:66
+  self      25 ms  horiz astro.js:35
+  total   2925 ms  rankFor app.js:759
+  total   2767 ms  fitFor perf.js:9
+  total   2754 ms  fitFor phototime.js:21
+  total   2748 ms  fitFor score2.js:57
+  total   2721 ms  fitFor nowcast.js:107
+  total   2572 ms  fitFor hours.js:39
+  total   2558 ms  fitFor extras.js:179
+  total   2276 ms  fitFor access.js:22
+  total   2260 ms  fitFor alerts.js:11
+  total   2255 ms  fitFor feed.js:159
+  total   2019 ms  __topsOne app.js:827
+  total   1689 ms  renderNow ensemble.js:54
+  total   1688 ms  renderNow rateout.js:88
+  total   1688 ms  renderNow moments.js:145
+  total   1688 ms  renderNow confidence.js:42
+  total   1675 ms  renderNow extras.js:233
+  total   1666 ms  renderNow seed.js:69
+  total   1664 ms  renderNow camera.js:128
+  total   1660 ms  renderNow nearby.js:72
+  total   1654 ms  renderNow forms.js:84
+  total   1654 ms  renderNow alerts.js:192
+  total   1649 ms  renderNow alerts.js:61
+  total   1635 ms  renderNow shots.js:185
+  total   1634 ms  renderNow app.js:1336
+  total   1633 ms  renderNow app.js:892
+  total   1572 ms  renderNow now.js:41
+  total   1562 ms  paint perf.js:17
+  total   1562 ms  paint live.js:173
+  total   1562 ms  paint app.js:1250
+  total   1562 ms  (anonymous) app.js:1248
+  garbage collection 180 ms
