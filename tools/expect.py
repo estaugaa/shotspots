@@ -7,7 +7,7 @@ Results are appended to data/test_history.jsonl (one line per run) so quality ca
 Add a case whenever a bug is fixed, so it can't come back. Cases test outcomes (views lead), never coverage
 (e.g. "a hand-researched spot leads"): ranking must be data driven.
 """
-import asyncio, json, os, sys, datetime as dt
+import asyncio, json, os, re, sys, datetime as dt
 from playwright.async_api import async_playwright
 URL = "https://estaugaa.github.io/shotspots/"
 
@@ -18,6 +18,7 @@ URL = "https://estaugaa.github.io/shotspots/"
 #   none_top: [n, [name substrings]] - none of these is in the top n
 #   switch:   [(lat, lon, label), [text]] - load the case's place, switch to another in the page (as the place search does),
 #             wait 25 s: no per-place cache keyed to the old place and none of these texts on the page (roadmap 7.1)
+#   no_wx:    0 - the weather service refuses everything (429): no score, how-sure label or "leave" on the page (7.3)
 CASES = [
  ("Grand Canyon sunrise: a rim point leads", (36.0, -112.12), {"maxDrive": 45}, "all", "sunrise", "any_top", [3, ["Mather", "Hopi", "Yaki", "Lipan", "Grandview", "Powell", "Yavapai", "Moran", "Desert View"]]),
  ("Acadia sunrise: Cadillac Mountain near the top", (44.388, -68.204), {"maxDrive": 30}, "all", "sunrise", "any_top", [5, ["Cadillac"]]),
@@ -39,6 +40,7 @@ CASES = [
  ("Washougal: no script errors on load (Nov 19: depth.js 'ns is not defined')", (45.582, -122.353), {"maxDrive": 60}, "all", "sunrise", "no_errors", 0),
  ("Washougal -> Santa Monica without a reload: no Gorge panels left (Dec 11-12 user tests: Mt. Hood and fresh-snow cards stayed)", (45.582, -122.353), {"maxDrive": 60}, "all", "sunrise", "switch",
   [(34.0195, -118.4912, "Santa Monica"), ["Mt. Hood", "Mt. Adams", "St. Helens", "Rainier", "Multnomah", "Fruit Valley"]]),
+ ("Moab with the weather service down: placeholders, not scores (Dec 11-12 user tests: flat 56 on every day, 'fair', 'leave now')", (38.573, -109.55), {"maxDrive": 60}, "all", "sunrise", "no_wx", 0),
  ("Washougal sunrise: 'Why this score' layers add up to the score shown", (45.582, -122.353), {"maxDrive": 60}, "all", "sunrise", "layers_ok", 5),
 ]
 
@@ -62,6 +64,13 @@ SWITCH = """(async ([lat, lon, label, words]) => {
   return { stale, seen, loc: k };
 })"""
 
+NOWX = r"""(() => { const v = document.querySelector("#v-now"), bad = [];
+  const sc = [...v.querySelectorAll(".pick .score, .winchip .score, .daytab small")].map(x => x.textContent.trim()).filter(t => /\d/.test(t));
+  if (sc.length) bad.push("scores: " + sc.slice(0, 5).join(","));
+  if (v.querySelector(".sure")) bad.push("how-sure label");
+  if (/leave (now|\d)/.test(v.innerText)) bad.push("leave time");
+  return bad; })()"""
+
 
 def judge(rule, arg, top):
     if rule == "any_top":
@@ -82,6 +91,8 @@ def judge(rule, arg, top):
         return not ERRS, list(ERRS)[:3]
     if rule == "switch":
         bad = top.get("stale", []) + [f"text: {w}" for w in top.get("seen", [])]; return not bad, bad
+    if rule == "no_wx":
+        return not top, top
     if rule == "none_far":
         hit = [t["n"] for t in top[:arg] if t["far"]]; return not hit, hit
     return False, ["unknown rule"]
@@ -99,10 +110,16 @@ async def main():
             st = {"ss2:loc": {"lat": lat, "lon": lon, "label": name.split(" ")[0], "src": "search", "at": 9e12},
                   "ss2:prefs": {"units": "us", "travel": "drive", "maxDrive": 60, "maxWalk": 30, "start": "gps", **prefs}, "ss2:group": group, "ss2:welcomed": True}
             await c.add_init_script("".join(f"localStorage.setItem({json.dumps(k)}, {json.dumps(json.dumps(v))});" for k, v in st.items()))
+            if rule == "no_wx":
+                await c.route(re.compile(r".*(open-meteo\.com|workers\.dev/om).*"), lambda route: route.fulfill(status=429, body="{}"))
             pg = await c.new_page()
             ERRS.clear(); pg.on("pageerror", lambda e: ERRS.append(str(e)[:160]))
             try:
                 await pg.goto(URL); await pg.wait_for_timeout(12000)
+                if rule == "no_wx":
+                    bad = await pg.evaluate(NOWX); ok, why = judge(rule, arg, bad)
+                    res.append({"case": name, "ok": ok, "why": why, "top3": []}); await c.close()
+                    print(("PASS " if ok else "FAIL ") + name, "|", "; ".join(why), flush=True); continue
                 if rule == "switch":
                     (la2, lo2, lab), words = arg
                     r = await pg.evaluate(SWITCH, [la2, lo2, lab, words]); ok, why = judge(rule, arg, r)

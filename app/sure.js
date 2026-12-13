@@ -102,13 +102,13 @@ function sureTag(s, w, f) {
 }
 const _pickRowS = pickRow;
 pickRow = function (x, w) {
-  const h = _pickRowS(x, w); if (!x || !x.s || !w) return h;
+  const h = _pickRowS(x, w); if (!x || !x.s || !w || !haveWx()) return h;   // no how-sure label without a forecast (7.3)
   return h.replace(/(<small class="cat">)/, `$1${sureTag(x.s, w, x.f)}`);
 };
 const _openSpotS = openSpot;
 openSpot = function (id) {
   _openSpotS(id);
-  const s = byId[id], b = $("#sheetBody"); if (!s || !b || b.querySelector(".sureline")) return;
+  const s = byId[id], b = $("#sheetBody"); if (!s || !b || b.querySelector(".sureline") || !haveWx()) return;
   const ws = allWindows(LOC, PLAN_HOURS), w = ws[UI.focus] || ws[0], c = sureFor(s, w); if (!c) return;
   const at = b.querySelector(".depthline") || [...b.querySelectorAll("h3")].find(x => /^Why this score/.test(x.textContent.trim())); if (!at) return;
   at.insertAdjacentHTML("afterend", `<p class="sureline"><b>How sure</b> <span class="sure sure-${c.lvl}">${c.word}</span><br>${esc(c.basis[0].toUpperCase() + c.basis.slice(1))}${c.down.length ? `. Less sure because it ${esc(c.down.join(" and "))}` : ""}.</p>`);

@@ -136,14 +136,18 @@ function weekMomentsHtml() {
   const days = [...new Set(list.map(m => m.day).concat(pm.map(x => x.day)))].sort();
   const rows = days.map(d => `<p class="label momday">${dayTab(d)}</p>` + pm.filter(x => x.day === d).sort((a, b) => (UI.group !== "life") * ((a.m.kind === "birds") - (b.m.kind === "birds")) || a.at - b.at).map(pmRow).join("") + list.filter(m => m.day === d).map(m =>
     `<button class="lrow momrow" data-spot="${m.x.s.id}"><span><b>${esc(m.label)}: ${esc(m.x.s.name)}</b><small>${esc(wTitle(m.w))} ${fmtT(m.w.peak)} · score ${m.x.f.n} · ${esc(m.reason)}</small></span><span class="mconf c-${m.conf}">${m.conf}</span></button>`).join("")).join("");
-  const none = !list.length && !pm.length ? `<p class="muted">${pending ? "Checking the week…" : "No rainbow, above-the-fog, fresh-snow, moon-on-the-horizon or aurora moments at well-scoring spots you can reach in the next 7 days."}</p>` : "";
+  const none = !list.length && !pm.length ? `<p class="muted">${pending ? `Checking the week: ${pending} window${pending > 1 ? "s" : ""} left to rank. ${!haveWx() ? "Waiting for the forecast." : "This fills in a few seconds after the data stops arriving."}` : "No rainbow, above-the-fog, fresh-snow, moon-on-the-horizon or aurora moments at well-scoring spots you can reach in the next 7 days."}</p>` : "";
   const wait = list.length && pending ? `<p class="muted" style="font-size:13px">Still checking ${pending} more window${pending > 1 ? "s" : ""} of the week…</p>` : "";
   return `<div class="sect momweek"><h3>Moments this week <span class="prov p-modeled" title="From the forecast and the same reasons the scores use; not yet checked against what happened">modeled</span></h3>${rows}${none}${wait}
     <p class="muted" style="font-size:12px;margin-top:6px">One per kind per day: the best-scoring spot with it (within 70% of that window's top score). Confidence: high within a day, medium to 3 days, low after, one step lower when the weather models disagree about cloud.${pm.length ? " ⛰ ☄ 🌌 ✨ 🌫 ❄ 🦅 rows: worked out daily from terrain horizons, the sky, the aurora, fog and summit snow forecasts (sun or moon behind a peak from a spot you can reach; sky events here), and eBird counts far above a hotspot's normal for the week." : ""}${pmGradeNote()}</p></div>`;
 }
 const _renderNowMom = renderNow;
 renderNow = function () {
-  _renderNowMom(); const v = $("#v-now"); if (!v || (typeof __listOk !== "undefined" && !__listOk) || !LOC || !WX) return;
+  _renderNowMom(); const v = $("#v-now"); if (!v || (typeof __listOk !== "undefined" && !__listOk) || !LOC) return;
+  if (!WX) {   // 7.3: say why the week can't fill instead of leaving it out (or stuck on "Checking the week...")
+    const n = v.querySelector(".scorenote"), busy = typeof loadWx !== "undefined" && loadWx.retry;
+    (n || v).insertAdjacentHTML(n ? "afterend" : "beforeend", `<div class="sect momweek"><h3>Moments this week</h3><p class="muted">${busy ? "The forecast service is busy, so the week's moments can't be worked out yet; trying again in a few seconds." : "Waiting for the forecast: the week's moments are worked out from it."}</p></div>`);
+    return; }
   try { const n = v.querySelector(".scorenote"), h = weekMomentsHtml(); (n || v).insertAdjacentHTML(n ? "afterend" : "beforeend", h); }
   catch (e) { noteErr("week moments", e); }
 };

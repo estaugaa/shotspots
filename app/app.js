@@ -157,6 +157,8 @@ function wxPoints() {
 // The forecast's identity for caches: its time AND which request produced it. Time alone missed a replacement made
 // in the same millisecond (and every one under the scoring test's frozen clock), leaving nearest points, sky memos,
 // day-tab rankings and the HRRR fetch on the old, smaller set of forecast points.
+// a forecast for this place is in (7.3: without one no score, how-sure label or "leave now" is shown, only placeholders)
+const haveWx = () => !!(WX && WX.pts);
 const wxVer = () => WX ? WX.at + ":" + (WX.ver || 0) : "0";
 let __wxSeq = 0;   // a plain variable, not loadWx.seq: nowcast.js replaces loadWx with a wrapper, which has no .seq
 // Spot tiles land in bursts and each asks for the forecast again with a few more points (5 requests in 3 s on a
@@ -796,8 +798,8 @@ function skyBars(sk) {
 }
 function scoreCls(n) { return n >= 70 ? "s-hi" : n >= 45 ? "s-mid" : "s-lo"; }
 function pickRow(x, w) {
-  const leave = x.leave, soon = leave - Date.now() < 3 * 36e5;
-  return `<button class="pick" data-spot="${x.s.id}"><span class="score ${scoreCls(x.f.n)}">${x.f.n}</span>
+  const nw = !haveWx(), leave = x.leave, soon = !nw && leave - Date.now() < 3 * 36e5;
+  return `<button class="pick" data-spot="${x.s.id}">${nw ? `<span class="score s-none" title="No score until the forecast is in" aria-label="no score yet">–</span>` : `<span class="score ${scoreCls(x.f.n)}">${x.f.n}</span>`}
     <span><b>${esc(x.s.name)}</b><small class="cat">${esc(((D.CATS || {})[primaryCat(x.s)] || {}).label || "")}</small><small>${esc(x.f.why.slice(0, 2).join("; ") || x.s.region)}</small></span>
     <span class="drive">${fmtDur(x.d)}<small>${soon ? (leave < Date.now() ? "leave now" : "leave " + fmtT(leave)) : esc(x.s.region.split(" · ")[0])}</small></span></button>`;
 }
@@ -841,18 +843,18 @@ function chipTime(w) { return w.kind === "night" ? (w.dark ? fmtT(w.dark.s) : "a
 function plannerHtml(all, tops) {
   const days = [...new Set(all.map(winDay))];
   if (!UI.day || !days.includes(UI.day)) UI.day = winDay(all[UI.focus]);
-  const dayBest = d => Math.max(0, ...all.map((w, i) => winDay(w) === d ? (__tops3[i] || 0) : 0));   // top-3 average: the best single spot hits 100 most days near home
+  const dayBest = d => !haveWx() ? 0 : Math.max(0, ...all.map((w, i) => winDay(w) === d ? (__tops3[i] || 0) : 0));   // top-3 average: the best single spot hits 100 most days near home
   const alertAt = (window.upcoming ? upcoming() : []).map(a => new Date(a.at).getTime());
   const bests = days.map(dayBest), top = Math.max(...bests), star = bests.filter(x => x >= top - 4).length === 1 ? days[bests.indexOf(top)] : null;   // mark the best day when it clearly stands out
   let h = `<div class="planner" id="planner"><div class="daytabs" role="tablist">${days.map(d => { const n = dayBest(d);
-    return `<button class="daytab" role="tab" data-day="${d}" aria-selected="${d === UI.day}"><span>${d === star ? "★ " : ""}${dayTab(d)}</span><small class="${scoreCls(n)}">${n || "–"}</small></button>`; }).join("")}</div>`;
+    return `<button class="daytab" role="tab" data-day="${d}" aria-selected="${d === UI.day}"><span>${d === star ? "★ " : ""}${dayTab(d)}</span><small class="${n ? scoreCls(n) : "s-none"}">${n || "–"}</small></button>`; }).join("")}</div>`;
   const idx = all.map((w, i) => i).filter(i => winDay(all[i]) === UI.day);
   // a sunrise/sunset under solid cloud can still score well (waterfalls, birds), but it isn't a colourful sunrise: say so
   const soft = i => { const w = all[i]; if (!GOLDK.has(w.kind)) return false; const k = skyAt(LOC, w); return !!(k && k.cc >= 85 && k.low + k.mid >= 60); };   // thin high cloud alone can still light up
   const bestOf = i => tops[i] && !soft(i) ? tops[i].f.n : 0;
   const best = Math.max(0, ...idx.map(bestOf));
   const bestI = idx.find(i => bestOf(i) === best), nBest = idx.filter(i => bestOf(i) === best).length;   // one "best" chip, and none when all tie
-  h += `<div class="winchips">${idx.map(i => { const w = all[i], t = tops[i], n = t ? t.f.n : 0;
+  h += `<div class="winchips">${idx.map(i => { const w = all[i], t = tops[i], n = t && haveWx() ? t.f.n : 0;
     const flag = alertAt.some(x => x >= w.start.getTime() && x < w.end.getTime());
     return `<button class="winchip${i === UI.focus ? " on" : ""}" data-focus="${i}" aria-pressed="${i === UI.focus}"><span class="wk">${KSHORT2[w.kind]}${flag ? ` <i class="adot" title="alert"></i>` : ""}</span><span class="wt">${chipTime(w)}${soft(i) ? " · ☁ soft" : ""}</span><span class="score sm ${scoreCls(n)}">${n || "–"}</span>${n && n === best && i === bestI && nBest < idx.length ? `<span class="wbest">best</span>` : ""}</button>`; }).join("")}</div></div>`;
   return h;
@@ -883,7 +885,12 @@ function listReady(ranked) {
 }
 const pinKeyFor = w => [w.kind, w.start.getTime(), UI.group, locKey(), PREFS.travel, maxTravel()].join("|");
 function pinned(top, ranked, key) {   // returns { top, moved }: the shown order if it still holds, else the new one
-  if (!__pin || __pin.key !== key) { __pin = { key, ids: top.map(x => x.s.id) }; return { top, moved: false }; }
+  const fresh = () => { __pin = { key, ids: top.map(x => x.s.id), wx: haveWx(), at: Date.now() }; return { top, moved: false }; };
+  if (!__pin || __pin.key !== key) return fresh();
+  // 7.3: a list first shown without a forecast (placeholders, no scores) sorts itself when the forecast arrives instead
+  // of keeping a light-only order behind "tap to re-sort" (lowest first, Dec 11-12 tests). Only then: also re-sorting
+  // in the first seconds after that moved the picks 4 times in the Moab load profile.
+  if (__pin.wx !== haveWx()) return fresh();
   const by = new Map(ranked.map(x => [x.s.id, x])), keep = __pin.ids.map(id => by.get(id));
   if (keep.some(x => !x) || keep.length !== top.length) { __pin = { key, ids: top.map(x => x.s.id) }; return { top, moved: false }; }   // a pick left the list: show the new one
   return { top: keep, moved: keep.some((x, i) => x !== top[i]) };
@@ -897,7 +904,11 @@ function renderNow() {
   const sk = w.kind === "night" ? null : skyAt(LOC, w), v = w.kind === "night" ? null : verdict(sk);
   const ranked = rankFor(w), fresh3 = diversify(ranked, 3), ready = listReady(ranked);
   const pin = ready && fresh3.length ? pinned(fresh3, ranked, pinKeyFor(w)) : { top: fresh3, moved: false };
-  const top = pin.top, more = ranked.filter(x => !top.includes(x)).slice(0, 7);
+  const top = pin.top; let more = ranked.filter(x => !top.includes(x)).slice(0, 7), moreMoved = false;
+  if (__pin && ready) {   // the open "more options" list keeps its order too (it re-ranked silently under the reader)
+    if (!UI.more || !__pin.more) __pin.more = more.map(x => x.s.id);
+    else { const by = new Map(ranked.map(x => [x.s.id, x])), kept = __pin.more.map(id => by.get(id)).filter(x => x && !top.includes(x));
+      const nm = [...kept, ...more.filter(x => !kept.includes(x))].slice(0, 7); moreMoved = nm.some((x, i) => x !== more[i]); more = nm; } }
   const timeTxt = !GOLDK.has(w.kind) && w.kind !== "night" ? `${fmtT(w.start)}–${fmtT(w.end)}` : w.kind === "night" ? (w.dark ? `${fmtT(w.dark.s)}–${fmtT(w.dark.e)} moon-free` : `Moon ${Math.round(w.illum * 100)}% all night`) : `${fmtT(w.peak)} · golden ${fmtT(w.start)}–${fmtT(w.end)}`;
   if ((tops[UI.focus] || null) !== (ranked[0] || null) && (!tops[UI.focus] || !ranked[0] || tops[UI.focus].f.n !== ranked[0].f.n)) tops[UI.focus] = ranked[0] || null;
   let h = plannerHtml(all, tops);
@@ -913,8 +924,7 @@ function renderNow() {
       if (w.kind === "night") { const here = hourAt(nearestPt(LOC, 60), w.peak), there = typeof nightCloud === "function" ? nightCloud(t0.s, w) : null;   // sky.js loads after this file
         if (here && there && Math.abs(here.cc - there.cc) >= 30) forHere = `<p class="why forhere">The headline above is for here. At ${esc(t0.s.name)}: ${there.cc <= 20 ? "clear" : there.cc <= 50 ? "partly cloudy" : "cloudy"} (${Math.round(there.cc)}% cloud).</p>`; }
       else if (v && t0.f.sk) { const vt = verdict(t0.f.sk); if (vt.cls !== v.cls) forHere = `<p class="why forhere">The headline above is for here. At ${esc(t0.s.name)}: ${esc(vt.txt.split(". ")[0])}.</p>`; } } }
-  if (pin.moved) h += `<button class="resort" id="resortBtn">Updated picks · tap to re-sort</button>`;
-  h += !ready ? skelRows(3) : top.length ? `<ul class="picks">${top.map(x => `<li>${pickRow(x, w)}</li>`).join("")}</ul>` : `<p class="empty">${typeof SEED !== "undefined" && SEED.busy ? "Still finding spots near you…" : !WX ? "Waiting for the forecast…" : w.kind === "night" && (() => { const c = hourAt(nearestPt(LOC, 60), w.peak); return c && c.cc > 60; })() ? "Too cloudy tonight for the night-sky spots. Try another night above." : UI.group !== "all" && !SPOTS.some(s => groupTest[UI.group] && groupTest[UI.group](s) && !tooFar(s)) ? `No ${(GROUPS.find(g => g[0] === UI.group) || [, "matching"])[1].toLowerCase()} spots within your travel limit here yet. Tap Show all above, or allow more travel time in Settings.` : "No spots you can reach in time. Pick a later window above, or allow more travel time in Settings."}</p>`;
+  if (pin.moved || moreMoved) h += `<button class="resort" id="resortBtn">Updated picks · tap to re-sort</button>`;  h += !ready ? skelRows(3) : top.length ? `<ul class="picks">${top.map(x => `<li>${pickRow(x, w)}</li>`).join("")}</ul>` : `<p class="empty">${typeof SEED !== "undefined" && SEED.busy ? "Still finding spots near you…" : !WX ? "Waiting for the forecast…" : w.kind === "night" && (() => { const c = hourAt(nearestPt(LOC, 60), w.peak); return c && c.cc > 60; })() ? "Too cloudy tonight for the night-sky spots. Try another night above." : UI.group !== "all" && !SPOTS.some(s => groupTest[UI.group] && groupTest[UI.group](s) && !tooFar(s)) ? `No ${(GROUPS.find(g => g[0] === UI.group) || [, "matching"])[1].toLowerCase()} spots within your travel limit here yet. Tap Show all above, or allow more travel time in Settings.` : "No spots you can reach in time. Pick a later window above, or allow more travel time in Settings."}</p>`;
   if (ready) h += forHere;
   if (more.length && ready) h += UI.more ? `<ul class="picks" style="border-top:0">${more.map(x => `<li>${pickRow(x, w)}</li>`).join("")}</ul>` : `<button class="more" id="moreBtn">${more.length} more options</button>`;
   h += `</div>`;
@@ -1176,7 +1186,7 @@ async function searchPlace(q) {
 async function loadKp() {
   if (KP && Date.now() - KP.at < 2 * 36e5) return;
   try { const r = await fetch("https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json"); const j = await r.json();
-    const rows = j.slice(1).map(x => ({ t: new Date(x[0].replace(" ", "T") + "Z"), kp: +x[1] })).filter(x => x.t > new Date() && x.t - Date.now() < 36 * 36e5);
+    const rows = (Array.isArray(j[0]) ? j.slice(1).map(x => ({ t: x[0], kp: x[1] })) : j).map(x => ({ t: new Date(String(x.t || x.time_tag).replace(" ", "T").replace(/Z?$/, "Z")), kp: +x.kp })).filter(x => x.t > new Date() && x.t - Date.now() < 36 * 36e5);
     const night = rows.filter(x => { const h = +x.t.toLocaleString("en-US", { timeZone: TZ, hour: "numeric", hourCycle: "h23" }); return h >= 19 || h <= 4; });
     const best = night.sort((a, b) => b.kp - a.kp)[0];
     KP = { at: Date.now(), max: best ? best.kp : null, when: best ? `${dayWord(best.t)} around ${fmtT(best.t)}` : "" }; store.set("kp", KP);
