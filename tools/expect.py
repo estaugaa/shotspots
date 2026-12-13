@@ -16,6 +16,8 @@ URL = "https://estaugaa.github.io/shotspots/"
 #   max_life: [n, k]                 - at most k of the top n are wildlife-led (birding hotspot/refuge, or first category wildlife/birds)
 #   max_kind: [n, kinds, k]          - at most k of the top n are of these kinds
 #   none_top: [n, [name substrings]] - none of these is in the top n
+#   switch:   [(lat, lon, label), [text]] - load the case's place, switch to another in the page (as the place search does),
+#             wait 25 s: no per-place cache keyed to the old place and none of these texts on the page (roadmap 7.1)
 CASES = [
  ("Grand Canyon sunrise: a rim point leads", (36.0, -112.12), {"maxDrive": 45}, "all", "sunrise", "any_top", [3, ["Mather", "Hopi", "Yaki", "Lipan", "Grandview", "Powell", "Yavapai", "Moran", "Desert View"]]),
  ("Acadia sunrise: Cadillac Mountain near the top", (44.388, -68.204), {"maxDrive": 30}, "all", "sunrise", "any_top", [5, ["Cadillac"]]),
@@ -35,6 +37,8 @@ CASES = [
  ("Grand Canyon sunrise: nothing beyond the travel limit", (36.0, -112.12), {"maxDrive": 45}, "all", "sunrise", "none_far", 10),
  ("Jackson wildlife morning: nothing behind a closed seasonal gate in the top 5 (Nov 19: Jenny Lake led, Teton Park Road shut)", (43.48, -110.762), {"maxDrive": 60}, "life", "morning", "none_closed", 5),
  ("Washougal: no script errors on load (Nov 19: depth.js 'ns is not defined')", (45.582, -122.353), {"maxDrive": 60}, "all", "sunrise", "no_errors", 0),
+ ("Washougal -> Santa Monica without a reload: no Gorge panels left (Dec 11-12 user tests: Mt. Hood and fresh-snow cards stayed)", (45.582, -122.353), {"maxDrive": 60}, "all", "sunrise", "switch",
+  [(34.0195, -118.4912, "Santa Monica"), ["Mt. Hood", "Mt. Adams", "St. Helens", "Rainier", "Multnomah", "Fruit Valley"]]),
  ("Washougal sunrise: 'Why this score' layers add up to the score shown", (45.582, -122.353), {"maxDrive": 60}, "all", "sunrise", "layers_ok", 5),
 ]
 
@@ -47,6 +51,16 @@ RANK = """(async ([kind]) => {
   for (let i = 0; i < 3; i++) { if (typeof loadDrives !== "function" || drivesFetched()) break; if (!(await loadDrives(rankFor(w).slice(0, 150).map(x => x.s.id)))) break; }
   const R = rankFor(w); const layersOk = R.slice(0, 5).every(x => { const L = scoreLayers(x.s, w); return L.length && L[L.length - 1].n === x.f.n; });
   return { wx: !!WX, layersOk, top: R.slice(0, 10).map(x => ({ n: x.s.name, k: x.s.kind || "", life: lifeLed(x.s), far: tooFar(x.s), sc: x.f.n, cl: typeof closedRule === "function" && !!closedRule(x.s.id, w.peak) })) }; })"""
+
+SWITCH = """(async ([lat, lon, label, words]) => {
+  const t0 = Date.now(); while (!WX && Date.now() - t0 < 30000) await new Promise(r => setTimeout(r, 500));
+  setLoc({ lat, lon, label, src: "search", at: Date.now() }, true);
+  await new Promise(r => setTimeout(r, 25000)); render();
+  const k = locKey(), stale = Object.entries({ WX: typeof WX !== "undefined" && WX, MTN: typeof MTN !== "undefined" && MTN, RBOW: typeof RBOW !== "undefined" && RBOW,
+    LOCAL: typeof LOCAL !== "undefined" && LOCAL, ebird: LIVE.ebird, inat: LIVE.inat }).filter(([, v]) => v && v.key && !String(v.key).startsWith(k)).map(([n, v]) => n + "=" + v.key);
+  const txt = document.querySelector("main").innerText, seen = words.filter(w => txt.includes(w));
+  return { stale, seen, loc: k };
+})"""
 
 
 def judge(rule, arg, top):
@@ -66,6 +80,8 @@ def judge(rule, arg, top):
         hit = [t["n"] for t in top[:arg] if t.get("cl")]; return not hit, hit
     if rule == "no_errors":
         return not ERRS, list(ERRS)[:3]
+    if rule == "switch":
+        bad = top.get("stale", []) + [f"text: {w}" for w in top.get("seen", [])]; return not bad, bad
     if rule == "none_far":
         hit = [t["n"] for t in top[:arg] if t["far"]]; return not hit, hit
     return False, ["unknown rule"]
@@ -87,6 +103,11 @@ async def main():
             ERRS.clear(); pg.on("pageerror", lambda e: ERRS.append(str(e)[:160]))
             try:
                 await pg.goto(URL); await pg.wait_for_timeout(12000)
+                if rule == "switch":
+                    (la2, lo2, lab), words = arg
+                    r = await pg.evaluate(SWITCH, [la2, lo2, lab, words]); ok, why = judge(rule, arg, r)
+                    res.append({"case": name, "ok": ok, "why": why, "top3": []}); await c.close()
+                    print(("PASS " if ok else "FAIL ") + name, "|", "; ".join(why), flush=True); continue
                 r = await pg.evaluate(RANK, [kind])
                 if r.get("err"): ok, why = False, [r["err"]]
                 else:

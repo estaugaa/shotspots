@@ -117,3 +117,4 @@ One line each: what was decided, and why. Add a line when a choice is made; edit
 - 2026-11 Flickr is not a source: no free API keys are issued any more.
 - 2026-11 Fog chance model in shadow mode for 3 weeks before showing it (backtest AUC 0.83 vs 0.58 for the rule).
 - 2026-11 Forecast confidence from four weather models (rank correlation 0.73 between model spread and error); shipped.
+- 2026-12-13 Place change: one registry (PLACE_DROP in app.js) drops every per-place cache whose key isn't the current place, on setLoc and at the top of each redraw, and every loader discards an answer if the place changed while it was asked. Chosen over key checks in each reader (dozens of readers across files; a missed one is the same bug). A refused forecast after a switch shows "busy, trying again" rather than scoring the old place's forecast.

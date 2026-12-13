@@ -34,6 +34,7 @@ async function loadExtras(force, mtnOnly) {
   if (!mtnOnly) try {
     const r = await omFetch(`https://api.open-meteo.com/v1/forecast?latitude=${LOC.lat.toFixed(3)}&longitude=${LOC.lon.toFixed(3)}&minutely_15=precipitation&forecast_minutely_15=12&past_minutely_15=2` +
       `&hourly=cape,snowfall,snow_depth,temperature_2m,relative_humidity_2m,wind_speed_10m&past_days=2&forecast_days=3&timeformat=unixtime&timezone=GMT`);
+    if (key !== locKey()) return false;
     LOCAL = { key, at: Date.now(), ...(await r.json()) }; changed = true;
   } catch (e) { noteErr("local weather (rain, snow)", e); }
   try {
@@ -44,7 +45,7 @@ async function loadExtras(force, mtnOnly) {
       let j = await r.json(); if (!Array.isArray(j)) j = [j];
       MTN = { key, names, at: Date.now(), peaks: near.map((p, i) => ({ ...p, h: j[i].hourly })) }; changed = true;
     } else MTN = { key, names, at: Date.now(), peaks: [] };
-  } catch (e) { MTN = MTN || null; }
+  } catch (e) { if (MTN && MTN.key !== key) MTN = null; }   // keep this place's older summit forecast, never another place's
   if (mtnOnly) return changed;
   const coast = SPOTS.filter(x => (x.cats.includes("coast") || x.kind === "lighthouse" || (x.kind === "beach" && !/river|lake|swimming|pond|creek/i.test(x.name))) && km(LOC, x) < 50).sort((a, b) => km(LOC, a) - km(LOC, b))[0];
   SEA = null;
@@ -88,6 +89,7 @@ function airAt(t) { if (!AIR) return null; const i = _idx(AIR.h, t); if (i < 0) 
 // forecast at you plus a ring of points 10 and 20 miles out in 8 directions (sunshine from direct radiation, rain from
 // precipitation); further away it falls back to the hourly grid on both sides of the spot.
 let RBOW = null;
+PLACE_DROP.push(k => { const off = x => x && x.key !== k; if (off(MTN)) MTN = null; if (off(LOCAL)) LOCAL = null; if (off(SEA)) SEA = null; if (off(AIR)) AIR = null; if (off(RBOW)) RBOW = null; });
 const RB_DIRS = [0, 45, 90, 135, 180, 225, 270, 315], RB_KM = [16, 32];
 async function loadRainbow(force) {
   const key = locKey(); if (!force && RBOW && RBOW.key === key && Date.now() - RBOW.at < 15 * 60000) return false;
@@ -96,6 +98,7 @@ async function loadRainbow(force) {
     const r = await omFetch("https://api.open-meteo.com/v1/forecast?latitude=" + pts.map(p => p.lat.toFixed(3)).join(",") + "&longitude=" + pts.map(p => p.lon.toFixed(3)).join(",") +
       "&minutely_15=precipitation,direct_normal_irradiance&forecast_minutely_15=192&timeformat=unixtime&timezone=GMT");
     let j = await r.json(); if (!Array.isArray(j)) j = [j];
+    if (key !== locKey()) return false;
     RBOW = { key, at: Date.now(), t: j[0].minutely_15.time, here: j[0].minutely_15, ring: RB_DIRS.map((az, i) => ({ az, near: j[1 + i * 2].minutely_15, far: j[2 + i * 2].minutely_15 })) };
     return true;
   } catch (e) { return false; }
@@ -117,7 +120,7 @@ function rainbowObs(t) {
 }
 function rainbow15(t) {   // near you, at time t: {dir, alt, strength} or null
   const ob = rainbowObs(t); if (ob) return ob;
-  if (!RBOW) return null; const ts = t.getTime() / 1000; let i = -1, bd = 1e12;
+  if (!RBOW || RBOW.key !== locKey()) return null; const ts = t.getTime() / 1000; let i = -1, bd = 1e12;
   RBOW.t.forEach((x, k) => { const d = Math.abs(x - ts); if (d < bd) { bd = d; i = k; } }); if (i < 0 || bd > 600) return null;
   const sp = sunPos(t, LOC.lat, LOC.lon); if (sp.alt < 3 || sp.alt > 42) return null;
   // Shower timing in the model is rarely exact to 15 minutes: sun on you and a shower opposite the sun anywhere within
@@ -198,6 +201,7 @@ fitFor = function (s, w) {
 
 // Now tab: which big mountains are out for the window you're looking at, and the next rainbow chance
 function extrasHtml() {
+  dropStale();
   const all = allWindows(LOC, PLAN_HOURS), w = all[clamp(UI.focus, 0, all.length - 1)]; if (!w || w.kind === "night") return "";
   const items = [];
   if (MTN && MTN.peaks.length) { const st = MTN.peaks.slice(0, 4).map(p => { const o = peakOut(PEAKS.find(x => x.name === p.name), LOC, w.peak); return o ? `${p.name} ${o.out ? "✓" : o.hidden ? "✗" : "?"}` : null; }).filter(Boolean);
@@ -240,6 +244,10 @@ setTimeout(() => loadExtras().then(ch => { if (ch) { __topsKey = ""; render(); }
       if (want === MTN.names || want === tried) return; tried = want;
       loadExtras(true, true).then(ch => { if (ch) { __topsKey = ""; render(); } }).catch(e => noteErr("peaks", e)); }, 1000);
     return r; }; }
+// a new place: its own local weather, summits, rainbow ring (the old ones were dropped by dropStale)
+{ const _setLocX = setLoc; setLoc = function () { const r = _setLocX.apply(this, arguments);
+    loadExtras(true).then(ch => { if (ch) { __topsKey = ""; render(); } }).catch(e => noteErr("extras", e));
+    loadRainbow(true).then(ch => { if (ch) { __topsKey = ""; render(); } }).catch(e => noteErr("rainbow", e)); return r; }; }
 setTimeout(() => loadRainbow().then(ch => { if (ch) { __topsKey = ""; render(); } }).catch(() => { }), 4000);
 setInterval(() => { if (document.visibilityState === "visible") loadRainbow().then(ch => { if (ch) { __topsKey = ""; render(); } }).catch(() => { }); }, 15 * 60000);
 setInterval(() => loadExtras().then(ch => { if (ch) { __topsKey = ""; render(); } }).catch(() => { }), 30 * 60000);

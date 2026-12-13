@@ -90,6 +90,13 @@ function dest(p, az, kmD) { const R = 6371, d = kmD / R, la1 = p.lat * D2R, lo1 
   return { lat: la2 * R2D, lon: lo2 * R2D }; }
 const atHome = () => km(LOC, HOME) < 4;
 let __lk = { o: null, la: NaN, lo: NaN, k: "" };   // remembered while LOC is the same object at the same place
+/* Per-place caches (roadmap 7.1): every file that keeps data for the planning place registers a dropper here. dropStale()
+   runs at the top of every redraw and on a place change, so nothing worked out for another place (Mt. Hood cards in
+   Moab, a Washougal forecast scored for Santa Monica) is ever read; the loaders then fetch the new place's data. */
+const PLACE_DROP = [];
+function dropStale() { const k = locKey(), off = x => x && x.key !== k;
+  if (off(WX)) WX = null; if (off(NWS)) NWS = null; if (HZN && !String(HZN.key).startsWith(k + "|")) HZN = null;
+  for (const f of PLACE_DROP) try { f(k); } catch (e) { noteErr("place change", e); } }
 const locKey = () => { if (__lk.o !== LOC || __lk.la !== LOC.lat || __lk.lo !== LOC.lon) __lk = { o: LOC, la: LOC.lat, lo: LOC.lon, k: LOC.lat.toFixed(2) + "," + LOC.lon.toFixed(2) }; return __lk.k; };
 function fmtDur(min) { min = Math.round(min); if (min < 60) return min + " min"; const h = Math.floor(min / 60), m = min % 60; return h + " h" + (m ? " " + m + " m" : ""); }
 function fmtIn(t) { const m = Math.round((t - Date.now()) / 60000); if (m <= 0) return "now"; return "in " + fmtDur(m); }
@@ -154,7 +161,7 @@ const wxVer = () => WX ? WX.at + ":" + (WX.ver || 0) : "0";
 let __wxSeq = 0;   // a plain variable, not loadWx.seq: nowcast.js replaces loadWx with a wrapper, which has no .seq
 async function loadWx(force) {
   if (!force && WX && Date.now() - WX.at < 30 * 60000 && WX.key === locKey() && WX.n === wxPoints().length) return false;
-  const pts = wxPoints();
+  const pts = wxPoints(), key = locKey();
   const url = "https://api.open-meteo.com/v1/forecast?latitude=" + pts.map(p => p.lat.toFixed(3)).join(",") + "&longitude=" + pts.map(p => p.lon.toFixed(3)).join(",") +
     "&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,visibility,relative_humidity_2m,dew_point_2m,temperature_2m,wind_speed_10m,precipitation_probability,weather_code,precipitation,sunshine_duration" +
     "&past_days=2&forecast_days=8&timeformat=unixtime&wind_speed_unit=mph&temperature_unit=fahrenheit&timezone=GMT";
@@ -163,9 +170,10 @@ async function loadWx(force) {
     const r = await omFetch(url);
     let j = await r.json(); if (!Array.isArray(j)) j = [j];
     if (seq !== __wxSeq) return false;
-    WX = { at: Date.now(), ver: seq, key: locKey(), n: pts.length, pts: j.map((x, i) => ({ id: pts[i].id, n: pts[i].n, lat: pts[i].lat, lon: pts[i].lon, h: x.hourly })) };
+    if (key !== locKey()) return false;   // the place changed while this was asked
+    WX = { at: Date.now(), ver: seq, key, n: pts.length, pts: j.map((x, i) => ({ id: pts[i].id, n: pts[i].n, lat: pts[i].lat, lon: pts[i].lon, h: x.hourly })) };
     store.set("wx", WX); loadHorizon(true).then(ok => { if (ok) { __topsKey = ""; render(); } }); return true;
-  } catch (e) { if (seq !== __wxSeq) return false; WXERR = String(e.message || e); WX && (WX.err = WXERR); if (!loadWx.retry) { loadWx.retry = setTimeout(async () => { loadWx.retry = 0; if (await loadWx(true)) { __topsKey = ""; render(); } }, 20000); } return false; }
+  } catch (e) { if (seq !== __wxSeq) return false; WXERR = String(e.message || e); if (WX && WX.key !== locKey()) WX = null; WX && (WX.err = WXERR); if (!loadWx.retry) { loadWx.retry = setTimeout(async () => { loadWx.retry = 0; if (await loadWx(true)) { __topsKey = ""; render(); } }, 20000); } return false; }
 }
 // Open-Meteo, with a fallback through our Cloudflare Worker when the direct request is refused (rate limits, outages)
 const WORKER_URL = "https://shotspots-forms.shotspots-eric.workers.dev"; let WXERR = null;
@@ -1059,7 +1067,7 @@ function closeSheet() { $("#sheet").hidden = true; }
 
 /* ---------- location ---------- */
 function setLoc(l, quiet) {
-  LOC = { ...l, at: Date.now() }; store.set("loc", LOC); if (typeof regionalFeeds === "function") regionalFeeds();
+  LOC = { ...l, at: Date.now() }; store.set("loc", LOC); dropStale(); if (typeof regionalFeeds === "function") regionalFeeds();
   updLoc(); if (!quiet) toast(`Planning from ${l.label}`);
   loadWx(true).then(render); render();
 }
@@ -1125,8 +1133,9 @@ function fogAdvisoryAt(p) { const f = typeof fd === "function" && fd("nwsfog"); 
   return (f.items || []).find(it => (!it.ends || new Date(it.ends) > now) && it.shapes.some(sh => p.lon >= sh.b[0] && p.lon <= sh.b[2] && p.lat >= sh.b[1] && p.lat <= sh.b[3] && sh.r.some(r => inRing(p.lon, p.lat, r)))) || null; }
 async function loadNws() {
   if (NWS && Date.now() - NWS.at < 30 * 60000 && NWS.key === locKey()) return;
+  const key = locKey();
   try { const r = await fetch(`https://api.weather.gov/alerts/active?point=${LOC.lat.toFixed(3)},${LOC.lon.toFixed(3)}`, { headers: { Accept: "application/geo+json" } });
-    const j = await r.json(); NWS = { at: Date.now(), key: locKey(), items: (j.features || []).map(nwsItem) }; store.set("nws", NWS);
+    const j = await r.json(); if (key !== locKey()) return; NWS = { at: Date.now(), key, items: (j.features || []).map(nwsItem) }; store.set("nws", NWS);
   } catch (e) { noteErr("NWS alerts", e); }
 }
 
@@ -1163,6 +1172,7 @@ let __scriptsIn = document.readyState === "complete";
 document.addEventListener("DOMContentLoaded", () => { __scriptsIn = true; render(); });
 function render() {
   if (!__scriptsIn) return;
+  dropStale();
   const left = BOOT_MS - (Date.now() - BOOT.t0), view = $("#v-" + UI.view);
   if (!BOOT.core && left > 0 && view && view.childElementCount && Date.now() - BOOT.input > 1000) {
     if (!__hold) __hold = setTimeout(() => { __hold = 0; BOOT.core = true; render(); }, left);

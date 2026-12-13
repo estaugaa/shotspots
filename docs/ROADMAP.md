@@ -146,7 +146,10 @@ trip planner, Chicago/NYC first-timer. Caveats: 6 shared one browser profile (sa
   Gorge-only cards (mountains at midday, fresh snow on Hood/Adams/St. Helens, alerts-sheet close calls) only near the
   Gorge, or local peaks (SNODAS peak list). Seen by 6 of 7; confirmed: Washougal -> Santa Monica / Bar Harbor without a
   reload still shows Mt. Hood and fresh-snow cards after 25 s, RBOW/MTN keyed to Washougal (app/extras.js, no key check at
-  read, line 47 keeps old data on failure). Test: expect.py case "switch place, no Gorge text". todo
+  read, line 47 keeps old data on failure). Test: expect.py case "switch place, no Gorge text". DONE Dec 13 (claude/place-atomic): PLACE_DROP / dropStale()
+  in app.js run on setLoc and at every redraw (WX, NWS, HZN, MTN, LOCAL, SEA, AIR, RBOW, LIVE inat/ebird/aq, SEVEN, NOW,
+  ENS); every loader keeps its answer only if the place is unchanged; setLoc refetches extras, rainbow ring, live, 7Timer.
+  Alerts close calls only for reachable spots. Mountains/fresh snow use peaksNear (national list + local starter peaks).
 - 7.2 Open-Meteo politeness: one shared back-off after a 429 (60 s on "minutely"), a cap on calls in flight, merged point
   calls, the forwarder not tried in the same second; fewer calls before a place is chosen (~70 on first open); find why
   the forwarder also answers 429 (shared egress) and 400 on ensemble requests. Seen by 5 of 7 (inflated by one IP; the

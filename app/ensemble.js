@@ -25,13 +25,14 @@ async function loadEns() {
     const r = await omFetch("https://ensemble-api.open-meteo.com/v1/ensemble?latitude=" + names.map(n => pts[n][0].toFixed(2)).join(",") + "&longitude=" + names.map(n => pts[n][1].toFixed(2)).join(",") +
       "&hourly=cloud_cover_low,cloud_cover_mid,cloud_cover_high&models=ecmwf_ifs025&forecast_days=4&timeformat=unixtime&timezone=GMT");
     let j = await r.json(); if (!Array.isArray(j)) j = [j];
+    if (k !== LOC.lat.toFixed(2) + "," + LOC.lon.toFixed(2)) return;   // the place changed while this was asked
     ENS.h = Object.fromEntries(names.map((n, i) => [n, j[i] && j[i].hourly])); ENS.key = k; ENS.at = Date.now();
     if (typeof renderNow === "function" && UI.view === "now") renderNow();
   } catch (e) { noteErr("ensemble", e); } finally { ENS.busy = false; }
 }
 function ensMembers(h, v, i) { return Object.keys(h).filter(x => x === v || x.startsWith(v + "_member")).sort().map(x => h[x][i]); }
 function ensAt(w) {
-  if (!w || !GOLDK.has(w.kind) || !ENS.h) return null;
+  if (!w || !GOLDK.has(w.kind) || !ENS.h || ENS.key !== locKey()) return null;
   const hs = [ENS.h.here, ENS.h[w.kind + "60"], ENS.h[w.kind + "150"]]; if (hs.some(h => !h || !h.time)) return null;
   const ts = Math.round(w.peak.getTime() / 36e5) * 3600, i = hs[0].time.indexOf(ts); if (i < 0) return null;
   const [c, n, f] = hs.map(h => ({ low: ensMembers(h, "cloud_cover_low", i), mid: ensMembers(h, "cloud_cover_mid", i), high: ensMembers(h, "cloud_cover_high", i) }));
