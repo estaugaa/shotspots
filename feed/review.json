@@ -1,0 +1,174 @@
+{
+ "gen": "2026-12-14T15:45:18Z",
+ "week_from": "2026-12-07",
+ "sources": [
+  {
+   "id": "webcams",
+   "title": "Webcams at sunrise/sunset",
+   "kind": "MEASURED",
+   "value": 0.22,
+   "unit": "Spearman, sky formula vs webcam colour",
+   "n": 10158,
+   "extra": "sun-facing cameras 0.245 (n=3284)",
+   "prev": 0.18
+  },
+  {
+   "id": "rated_photos",
+   "title": "Rated sky photos (CLIP)",
+   "kind": "MODELED",
+   "value": 0.192,
+   "unit": "Spearman, sky formula vs 'vivid sky'",
+   "n": 12201,
+   "extra": "webcam frames 0.229 (n=4554)",
+   "prev": 0.195
+  },
+  {
+   "id": "outcomes",
+   "title": "Your outing logs",
+   "kind": "MEASURED",
+   "value": 0,
+   "unit": "logged this week (1 in all)",
+   "n": null,
+   "extra": "1 logs with colour; the forecast is scored from 10",
+   "prev": 0
+  },
+  {
+   "id": "fog_lowcloud",
+   "title": "Fog and low cloud vs airports (day ahead)",
+   "kind": "MEASURED",
+   "value": 0.58,
+   "unit": "low cloud: share of cloudy mornings/evenings forecast",
+   "n": 3076,
+   "extra": "low cloud right 61% of the time vs 65% always guessing the usual; fog: 19% of 284 foggy mornings/evenings forecast, 65% of fog forecasts wrong; shadow so far: 574 dawns, fog 0.15, Brier model 0.107 vs climatology 0.129",
+   "prev": 0.56
+  },
+  {
+   "id": "scoretest",
+   "title": "Publish checks (tests + scoring test)",
+   "kind": "MEASURED",
+   "value": "8/10",
+   "unit": "passed this week",
+   "n": 10,
+   "extra": "last: 6/6 places with the expected top picks; failed: 21c18235, 410c9737",
+   "prev": "14/16"
+  },
+  {
+   "id": "expectations",
+   "title": "Nightly expectations",
+   "kind": "MEASURED",
+   "value": "20/21",
+   "unit": "passed last night",
+   "n": 14,
+   "extra": "Acadia sunrise: Cadillac Mountain near the top (failed 12 of 14 runs); Cannon Beach sunset: Haystack Rock in the top 4 (Nov 18-23: #5-19 or unlisted on 12 of 16 runs; the hourly cloud model docked only hand spots) (failed 5 of 14 runs); La Jolla sunset: coast leads, not museums (failed 1 of 14 runs); Bend sunrise: a known spot in the top 5 (failed 1 of 14 runs)",
+   "prev": "18/19"
+  }
+ ],
+ "decisions": [
+  {
+   "date": "2026-12-13",
+   "text": "Open-Meteo politeness (roadmap 7.2): one shared back-off after any 429 instead of each caller retrying every 1-2 s (60 s for the minutely limit, Retry-After when sent, longer for hourly/daily), during which only the forwarder (its edge cache) is asked and callers fail at once; 4 calls in flight; identical requests share an answer for 60 s. A first-time guest on the default place gets only the \u2026"
+  },
+  {
+   "date": "2026-12-13",
+   "text": "Place change: one registry (PLACE_DROP in app.js) drops every per-place cache whose key isn't the current place, on setLoc and at the top of each redraw, and every loader discards an answer if the place changed while it was asked. Chosen over key checks in each reader (dozens of readers across files; a missed one is the same bug). A refused forecast after a switch shows \"busy, trying again\" \u2026"
+  },
+  {
+   "date": "2026-12-13",
+   "text": "No forecast, no number: without a forecast for the place the list shows a greyed \"\u2013\" for every score (rows, window chips, day tabs) and no how-sure label or leave time; a light-only score looked like a real call (testers saw a flat 56 every day). A list first shown without a forecast re-sorts itself when the forecast arrives (the scores appear at the same moment); otherwise the pinned order and \u2026"
+  },
+  {
+   "date": "2026-12-11",
+   "text": "Winter moments (roadmap 4.1). Above the fog: only from the fog model's LIVE regions (Ohio Valley, Northeast today), airports at or over their region's yes/no threshold, a researched summit or viewpoint within 30 km at least 300 m above the airport. The 300 m fog top is an ESTIMATE (no free fog-top data; horizon cards are clipped at 0 deg, so a view down can't be checked); mid and high cloud at \u2026"
+  },
+  {
+   "date": "2026-12-11",
+   "text": "Satellite truth for moments with no airport near is measured but not mixed in (pipeline/momsat.py). Bar set before looking: satellite grades a class (day / night) only with 100+ pairs where an airport also graded the moment, 80%+ agreement and Cohen's kappa 0.5+. Measured Dec 11 on all 11 days of moments (3,019 measured from 783 GOES cloud-top scans, 3x3 px box at the spot): day 960 pairs, 66% \u2026"
+  },
+  {
+   "date": "2026-12-08",
+   "text": "Years of history do not replace the nightly low-cloud fit (tools/histmos.py, 352k day-1 airport events at 188 airports, Mar 2024 on). History has only total cloud for ECMWF/GFS/ICON/GEM (no layers), and on the same nightly events (Nov 30-Dec 4) the live 7-day fit with ECMWF's low layer beats the history fit: low-cloud MAE west 18.6 vs 22.4, east 12.0 vs 15.1; deck Brier 0.139 vs 0.173 and 0.092 \u2026"
+  },
+  {
+   "date": "2026-12-08",
+   "text": "Bird gatherings as a moment kind (peer request for Eric, roadmap 4.1 with 3.2): eBird's free API with the EBIRD_KEY secret. 'Unusual' = a count at a public hotspot at least 3x that hotspot's median over past-year visits within a week of the date (5 years x 3 dates; at least 4 visits, else no call) and at least a species minimum (e.g. 2,000 Snow Geese, 25 Bald Eagles), reported in the last 3 days. \u2026"
+  },
+  {
+   "date": "2026-12-08",
+   "text": "Colour set (data/hist/colour, rated photos near forecast airports with HRRR day-ahead cloud, 1,580 rows on 446 days) is a tuner and unified-model source ('colour'). It largely shares its photos with 'photos' (ERA5 cloud), as webcams and camvivid share frames, so '2+ sources' now means both truth families, cameras and photos, each with a member better held out and no member worse. First numbers: \u2026"
+  },
+  {
+   "date": "2026-12-08",
+   "text": "Canvas curve re-tested on cloud MEASURED by satellite (GOES cloud-top shares, data/hist/goes) and HRRR's day-ahead forecast, still kept at 0.32. Ridge cameras with GOES at the nearest airport (1,262 frames, 12 days, Nov 21-Dec 5) prefer a flat curve (held out by day 0.343 vs 0.081 at 0.32, gain 5th pct +0.148): clear skies rank best there. Rated sky photos with GOES (1,577, 445 days since Mar \u2026"
+  },
+  {
+   "date": "2026-12-07",
+   "text": "Moments hit rates (rules v3). Misses on the Dec 7 grades (alignments 55% of 470, aurora 30% of 596): every graded miss is cloud, plus Kp for aurora; geometry can't be told apart by these sources. Alignments: seen 36-41% where the week's climatology is under 40% clear, ~65% above; on the same moments, the airports' day-ahead low cloud forecast >= 70% would have dropped 174 of which only 33% were \u2026"
+  },
+  {
+   "date": "2026-12-07",
+   "text": "Canvas curve (canvasFloor) kept at 0.32: the truth sources disagree on direction, so no change (rule: both ridge cameras and photos must agree). Day-blocked held-out test, tools/canvascheck.py, Dec 7 data. Sun-facing ridge cameras (2,128 frames, 13 days): mid/high cloud goes with less warm sky (rho -0.18), a flat curve fits best (floor 1.0, all 5 folds 0.8-1.0), held out 0.323 vs 0.232 but the \u2026"
+  },
+  {
+   "date": "2026-12-07",
+   "text": "Training set #4, sky colour in the day-ahead setting (pipeline/colourhist.py -> data/hist/colour/): rated Commons sky photos since 2024-03 within 50 km of a forecast-set airport, joined on local date + event to that airport's day-ahead forecasts and report (hist/fc), HRRR layers (hist/hrrr) and GOES tops (hist/goes). No new budget: imagerate's run (3,000 photos, 150 min) gives half its places to \u2026"
+  },
+  {
+   "date": "2026-12-07",
+   "text": "\"How sure\" graded (tools/suregrade.py: 3,231 ridge/road camera sunrises and sunsets over 7 days, forecasts 1-3 days ahead vs measured sky colour, day bootstrap). The model-spread label holds: when \"sure\" the score ranks real colour (Spearman 0.23), when \"unsure\" it doesn't (-0.01; difference 90% CI 0.18-0.33). The Dec 6 \"score holds under each model\" raise did not: raised sunrise/sunset events \u2026"
+  },
+  {
+   "date": "2026-12-07",
+   "text": "Fog regions go live only on a clear live win: Brier at least 2% better than climatology and ETS at least 0.02 above the visibility rule. Southeast had passed on a tie (ETS 0.295 vs 0.294) and returns to shadow; Ohio Valley and Northeast stay live."
+  },
+  {
+   "date": "2026-12-07",
+   "text": "Satellite nowcast weight and label from its grade: moving the grid beat leaving it at 1-3 h over ~500,000 airport reports per lead (Brier 0.299 vs 0.301 at 1 h), so it stays on. The status panel shows the scan's measured cloud error per lead (MEASURED once a lead has 2,000 reports). The satellite-vs-forecast weight is fitted per lead from sunrise/sunset pairs with the forecast check (>= 300 \u2026"
+  },
+  {
+   "date": "2026-12-07",
+   "text": "Snow job fails soft: one retry, then each spot keeps its last depth for up to 10 days when the SNOTEL server is down (504 on Dec 7)."
+  },
+  {
+   "date": "2026-12-07",
+   "text": "Push alerts by area (roadmap 4.2, pipeline/momentpush.py): from the moments engine's per-tile list around each subscriber, only kinds the grading shows (15+ graded, 50%+ seen: alignments today, not aurora at 30%); 6-36 h ahead, outside quiet hours on the device's clock, at most 1 a day and 2 a week per device, each moment once; home devices skip alignment and aurora, which the home rules already \u2026"
+  },
+  {
+   "date": "2026-12-07",
+   "text": "Historical training sets instead of waiting (Eric). Checked Dec 7: Open-Meteo's archive of earlier runs keeps real 1-2-day-ahead TOTAL cloud for ECMWF, GFS, ICON and GEM from about 2024-03 (no layers, nothing earlier); its historical-forecast archive has layers but only from each run's first hours. So: (1) pipeline/histfc.py pairs those day-ahead forecasts with airport reports (Iowa Mesonet) at \u2026"
+  },
+  {
+   "date": "2026-12-07",
+   "text": "Low cloud is post-processed per region and lead day (Eric approved; pipeline/mos.py): a skill-weighted GFS/ECMWF blend (ICON and GEM join once graded), median-bin calibrated, plus a logistic low-deck chance; each on only where held-out days beat the default (Dec 7, 7 days: east day 1 MAE 18.5 -> 14.7, west 24.1 -> 19.1; deck Brier 0.11/0.15 vs 0.18/0.25 for a yes/no deck). Median bins gated on \u2026"
+  }
+ ],
+ "tuner": [
+  {
+   "at": "2026-12-07",
+   "change": "shadow no change: best fit {'canvasFloor': 0.45, 'lowBroken': 0.5, 'lowDeck': 0.2} better held-out on 0 source(s) (none); needs 2+; webcams - vs - (17 days); camvivid - vs - (17 days); photos 0.204 vs 0.195 (2265 days)",
+   "rollback": false
+  }
+ ],
+ "tuner_note": null,
+ "stale": [
+  {
+   "job": "leadgrade",
+   "problem": "soft",
+   "runs": 6,
+   "rerun": null,
+   "note": "leadgrade: forecast request: ReadTimeout: HTTPSConnectionPool(host='api.open-meteo.com', port=443): Read timed out. (read timeout=90) (6 runs in a row)"
+  },
+  {
+   "job": "leadgrade",
+   "problem": "soft",
+   "runs": 6,
+   "rerun": null,
+   "note": "ensemble: request: ReadTimeout: HTTPSConnectionPool(host='ensemble-api.open-meteo.com', port=443): Read timed out. (read timeout=60) (6 runs in a row)"
+  }
+ ],
+ "attention": [
+  "leadgrade: soft (leadgrade: forecast request: ReadTimeout: HTTPSConnectionPool(host='api.open-meteo.com', port=443): Read timed out. (read timeout=90) (6 runs in a row))",
+  "leadgrade: soft (ensemble: request: ReadTimeout: HTTPSConnectionPool(host='ensemble-api.open-meteo.com', port=443): Read timed out. (read timeout=60) (6 runs in a row))",
+  "Publish checks 8/10 passed: last: 6/6 places with the expected top picks; failed: 21c18235, 410c9737",
+  "Nightly expectations: Acadia sunrise: Cadillac Mountain near the top (failed 12 of 14 runs); Cannon Beach sunset: Haystack Rock in the top 4 (Nov 18-23: #5-19 or unlisted on 12 of 16 runs; the hourly cloud model docked only hand spots) (failed 5 of 14 runs); La Jolla sunset: coast leads, not museums (failed 1 of 14 runs); Bend sunrise: a known spot in the top 5 (failed 1 of 14 runs)"
+ ]
+}

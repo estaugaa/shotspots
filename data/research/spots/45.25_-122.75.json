@@ -1,0 +1,41 @@
+[
+ {
+  "id": "r-oaks-bottom-wildlife-refuge-bluff-viewpoint",
+  "name": "Oaks Bottom Wildlife Refuge (bluff viewpoint)",
+  "region": "Portland \u00b7 Sellwood",
+  "cats": [
+   "birds",
+   "wildlife",
+   "reflection"
+  ],
+  "lat": 45.4857,
+  "lon": -122.65,
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   10,
+   11,
+   12
+  ],
+  "effort": "short",
+  "light": "sunset",
+  "tip": "Portland's first wildlife refuge is a floodplain wetland below the Milwaukie Ave bluff, with more than 175 bird species recorded, including great blue herons, bald eagles, peregrine falcons and kestrels, plus beavers and river otters. From the north lot, the gravel Oaks Bluff Trail drops to a wildlife viewing point over the water; the paved North Woodland Trail continues down to the Springwater Corridor along the west edge. The wetland lies west of the bluff, so evening light comes across it toward you: shoot herons in silhouette or wait for still water reflections. About a 1-mile round trip.",
+  "lens": "70-300 (often at 300) for herons and raptors; 16-50 for the wetland at sunset.",
+  "alert": "North lot closed 10pm\u20135am. Dogs on leash.",
+  "park": [
+   45.4857,
+   -122.65
+  ],
+  "sources": [
+   [
+    "Oaks Bottom Wildlife Refuge | Portland.gov",
+    "https://www.portland.gov/parks/oaks-bottom-wildlife-refuge"
+   ]
+  ],
+  "confidence": "medium",
+  "researched": "2026-12-13",
+  "reviewed": false
+ }
+]
