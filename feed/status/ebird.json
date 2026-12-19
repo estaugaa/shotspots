@@ -1,1 +1,1 @@
-{"ok":true,"kind":"MEASURED","note":"4092 notable sightings in 536 tiles (0 states failed)","at":"2026-12-19T18:10:02Z","secs":6.5}
+{"ok":true,"kind":"MEASURED","note":"4847 notable sightings in 539 tiles (1 states failed)","at":"2026-12-19T21:20:03Z","secs":576.5,"soft":{"ebird: state notables":{"n":1,"first":"HTTPError: HTTP 429"}}}
