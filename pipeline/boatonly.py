@@ -66,6 +66,11 @@ def run():
             return found
         done, todo = set(), list(idx["tiles"])
     finished = st.get("finished", 0)
+    # coast first: tiles with the most coast/lighthouse/beach spots (where boat-only spots are) get done in the first runs
+    def coast(k):
+        try: return -sum(1 for x in read_json(FEED / "seed" / f"{k}.json", {"spots": []})["spots"] if x.get("kind") in ("lighthouse", "beach") or "coast" in (x.get("cats") or []))
+        except Exception: return 0
+    todo.sort(key=coast)
     t0 = time.time()
     for k in todo:
         if time.time() - t0 > BUDGET:
