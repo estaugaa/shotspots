@@ -13,6 +13,7 @@ tips; nightly research (RESEARCH.md, reach mode) then promotes the highest-ranke
 import json, math, re, time
 from pathlib import Path
 from collections import defaultdict
+PARK_WILD = re.compile(r"wildlife|refuge|bird|\bwma\b|sanctuar|marsh|waterfowl|\bgame\b|habitat|heron|eagle|swamp|slough|wetland", re.I)
 from .common import secret, http, spots, write_json, FEED, DATA, log, utcnow, iso, km, read_json, soft_fail
 
 OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter"]
@@ -39,8 +40,12 @@ TYPES = [
      "A mapped viewpoint. Check which way it faces: east for sunrise, west for sunset. Arrive 30 minutes early to scout foreground."),
     ("hotspring", lambda t: t.get("natural") == "hot_spring", ["night"], "night", "hike", 3,
      "Steam reads best in cold air at first light. Check access rules; many springs are on private or tribal land."),
-    ("refuge", lambda t: t.get("leisure") in ("nature_reserve", "bird_hide") or re.search(r"wildlife|refuge|bird", t.get("protection_title", ""), re.I) or t.get("protect_class") in ("4",) or "wildlife" in t.get("name", "").lower() and t.get("boundary") == "protected_area",
+    # a nature reserve is a refuge only if its name or protection says wildlife; otherwise a park (state parks, forests,
+    # national recreation areas were all "refuge": Pinnacle Mountain SP, Glen Canyon NRA; roadmap 7.15, Dec 24)
+    ("refuge", lambda t: (t.get("leisure") == "nature_reserve" and PARK_WILD.search(t.get("name", "") + " " + t.get("protection_title", ""))) or t.get("leisure") == "bird_hide" or re.search(r"wildlife|refuge|bird", t.get("protection_title", ""), re.I) or t.get("protect_class") in ("4",) or "wildlife" in t.get("name", "").lower() and t.get("boundary") == "protected_area",
      ["wildlife", "birds"], "sunrise", "short", 3, "Wildlife is most active in the first two hours after sunrise. Stay on trails, use your car as a blind on auto routes and give animals space."),
+    ("park", lambda t: t.get("leisure") == "nature_reserve", ["vista", "wildlife"], "both", "short", 3,
+     "A park or reserve. The pin is its centre: look on the map for its overlooks, summits or water for the picture."),
     ("lookout", lambda t: t.get("man_made") == "tower" and re.search(r"observation|fire", t.get("tower:type", "") + " " + t.get("name", ""), re.I) and not NOT_LOOKOUT.search(t.get("name", "")),["vista", "mountain"], "both", "hike", 4,
      "A lookout tower or fire lookout: a full-circle view, so it works at sunrise and sunset. Many are staffed in summer and some can be rented."),
     ("pass", lambda t: t.get("mountain_pass") == "yes", ["mountain", "vista"], "both", "road", 2,

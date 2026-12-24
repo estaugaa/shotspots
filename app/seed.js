@@ -5,7 +5,8 @@
 "use strict";
 const SEED = { idx: null, tiles: new Set(), n: 0, pending: new Set(), inflight: null };
 if (typeof D !== "undefined" && D.CATS && !D.CATS.landmark) D.CATS.landmark = { label: "Landmarks", color: (D.CATS.historic || {}).color || "var(--rust)" };
-const SEED_KIND = { waterfall: "Waterfall", viewpoint: "Viewpoint", peak: "Summit", lighthouse: "Lighthouse", arch: "Arch", hotspring: "Hot spring", refuge: "Refuge", beach: "Beach", bridge: "Bridge", landmark: "Landmark", hotspot: "Birding hotspot", lake: "Lake", pass: "Mountain pass", lookout: "Lookout tower", cave: "Cave" };
+const PARK_WILD = /wildlife|refuge|bird|\bwma\b|sanctuar|marsh|waterfowl|\bgame\b|habitat|heron|eagle|swamp|slough|wetland/i;
+const SEED_KIND = { park: "Park", waterfall: "Waterfall", viewpoint: "Viewpoint", peak: "Summit", lighthouse: "Lighthouse", arch: "Arch", hotspring: "Hot spring", refuge: "Refuge", beach: "Beach", bridge: "Bridge", landmark: "Landmark", hotspot: "Birding hotspot", lake: "Lake", pass: "Mountain pass", lookout: "Lookout tower", cave: "Cave" };
 SEED.ready = fetch("feed/seed/index.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(j => { SEED.idx = j; }).catch(e => noteErr("spot tiles", e)).finally(() => { SEED.idxDone = true; });   // loaded or failed: the list may stop waiting for it
 // which tiles have popularity / opening-hours files yet (both jobs fill in over time); null = unknown, so try all
 SEED.has = { seedpop: null, seedhours: null, stands: null, seedviews: null, deep: null };
@@ -46,6 +47,10 @@ async function loadSeed() {
     for (const x of t.spots) { if (byId[x.id] || real.some(s => Math.abs(s.lat - x.lat) < 0.004 && Math.abs(s.lon - x.lon) < 0.006)) continue;
       const ps = ((fd("photostats") || {}).spots || {})[x.id];   // learned from when people photograph it
       if (/bridge|landmark/.test(x.kind) && x.cats) x.cats = x.cats.map(c => c === "historic" ? "landmark" : c);
+      // A park the map calls a nature reserve is not a wildlife refuge unless its name says so: state parks, forests and
+      // national recreation areas were "refuge / wildlife" and sank below views (Pinnacle Mountain and Petit Jean State
+      // Parks at Little Rock, Glen Canyon NRA; ~1,370 nationally, Dec 24). Roadmap 7.15; pipeline/seed.py does the same.
+      if (x.kind === "refuge" && !PARK_WILD.test(x.name || "")) { x.kind = "park"; x.cats = ["vista", "wildlife"]; if (x.light === "sunrise") x.light = "both"; }
       if ((x.kind === "peak" || x.kind === "lookout") && (x.light === "sunrise" || x.light === "sunset")) x.light = "both";   // summits see both ways; coarse terrain often says otherwise (Cadillac Mountain)
       const pp = pops[i] && pops[i][x.id]; if (pp) { x.pop = pp[0]; x.refs = { commons: pp[1], flickr: pp[2], inat: pp[3] }; }
       const dp = ((fd("deep") || {}).spots || {})[x.id];   // full research card (pipeline/deepspots.py): fine terrain facing, walk, tip
