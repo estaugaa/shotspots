@@ -1,0 +1,40 @@
+[
+ {
+  "case": "Acadia sunrise",
+  "r": {
+   "top": [
+    "49 r47 Sand Beach [beach/blocked] d12",
+    "28 r26 Man O War Waterfall [waterfall/blocked] d22",
+    "25 r23 Bear Island Light Station [lighthouse/both] d20",
+    "23 r22 Baker Island Light [lighthouse/both] d17",
+    "24 r22 Echo Lake Beach [beach/blocked] d24",
+    "20 r19 Egg Rock Light Station [lighthouse/both] d8"
+   ],
+   "Cadillac": [
+    "seed-w1104353820 [refuge/sunrise] score=3 views=0 fame=1.5 d=63 far=true grp=true fit=17 sky=- cats=wildlife/birds chain=app:40,live:40,sky:40,feed:40,alerts:40,access:40,extras:40,hours:17,boat:0 rank=-1 :: no forecast point near here yet",
+    "seed-n358212834 [peak/both] score=19.6 views=31808 fame=10.0 d=18 far=false grp=true fit=8 sky=q8 blk100 cc100 can100 rain ptHere cats=mountain/vista chain=app:8,live:8,sky:8,feed:8,alerts:8,access:8,extras:8,hours:8,boat:0 rank=11 :: 21% of its 14 photographers shoot at sunrise (measured)",
+    "seed-eL159030 [hotspot/sunrise] score=7.4 views=0 fame=0.7 d=18 far=false grp=true fit=9 sky=q8 blk100 cc100 can100 rain ptHere cats=wildlife/birds chain=app:13,live:13,sky:13,feed:13,alerts:13,access:13,extras:13,hours:9,boat:0 rank=13 :: 23% of its 13 photographers shoot at sunrise (measured)"
+   ],
+   "Bear Island": [
+    "seed-n367795292 [lighthouse/both] score=16.8 views=1021 fame=1.1 d=20 far=false grp=true fit=25 sky=q8 blk100 cc100 can100 rain ptHere cats=coast/historic chain=app:68,live:80,sky:80,feed:80,alerts:80,access:80,extras:80,hours:25,boat:1 rank=2 :: rare bird: Eastern Towhee reported 12-23; 16 mph wind: storm surf; on Bear Island, which has no road: boat access, or a distant view from shore (the drive shown is to the nearest shore; OpenStreetMap, measured)",
+    "seed-n358226483 [beach/sunrise] score=5 views=0 fame=0.0 d=51 far=true grp=true fit=41 sky=q8 blk100 cc100 can100 rain ptHere cats=coast/reflection chain=app:68,live:68,sky:68,feed:68,alerts:68,access:68,extras:68,hours:41,boat:0 rank=-1 :: 16 mph wind: storm surf"
+   ],
+   "Sand Beach": [
+    "short-sand [undefined/sunset] score=undefined views=0 fame=- d=3128 far=true grp=true fit=25 sky=- cats=coast/waterfall chain=app:40,live:40,sky:40,feed:40,alerts:40,access:40,extras:40,hours:25,boat:0 rank=-1 :: no forecast point near here yet; few photographers shoot here at sunrise (0% of 6, measured)",
+    "seed-eL486275 [hotspot/sunrise] score=7.7 views=0 fame=0.8 d=12 far=false grp=true fit=9 sky=q8 blk100 cc100 can100 rain ptHere cats=wildlife/birds chain=app:13,live:14,sky:14,feed:14,alerts:14,access:14,extras:14,hours:9,boat:0 rank=9 :: river otter seen here 1\u00d7 this month; few photographers shoot here at sunrise (0% of 15, measured)",
+    "seed-w128573658 [beach/blocked] score=7 views=0 fame=2.2 d=12 far=false grp=true fit=49 sky=q8 blk100 cc100 can100 rain ptHere cats=coast/reflection chain=app:68,live:68,sky:68,feed:68,alerts:68,access:68,extras:68,hours:49,boat:0 rank=0 :: 16 mph wind: storm surf; sun behind you: warm light on the view; sun clears the ridge at 7:36 AM; few photographers shoot here at sunrise (0% of 15, measured)"
+   ],
+   "Baker Island": [
+    "seed-w300718880 [lighthouse/both] score=15 views=1042 fame=0.9 d=17 far=false grp=true fit=23 sky=q8 blk100 cc100 can100 rain ptHere cats=coast/historic chain=app:68,live:68,sky:68,feed:68,alerts:68,access:68,extras:68,hours:23,boat:1 rank=3 :: 16 mph wind: storm surf; on Baker Island, which has no road: boat access, or a distant view from shore (the drive shown is to the nearest shore; OpenStreetMap, measured)"
+   ],
+   "Egg Rock": [
+    "seed-eL506856 [hotspot/sunrise] score=8.5 views=0 fame=0.9 d=93 far=true grp=true fit=12 sky=- cats=wildlife/birds chain=app:40,live:40,sky:40,feed:40,alerts:40,access:40,extras:40,hours:12,boat:1 rank=-1 :: no forecast point near here yet; on Eastern Egg Rock, which has no road: boat access, or a distant view from shore (the drive shown is to the nearest shore; OpenStreetMap, measured)",
+    "seed-n367794389 [lighthouse/both] score=5 views=0 fame=0.0 d=8 far=false grp=true fit=20 sky=q8 blk100 cc100 can100 rain ptHere cats=coast/historic chain=app:68,live:68,sky:68,feed:68,alerts:68,access:68,extras:68,hours:20,boat:1 rank=5 :: 16 mph wind: storm surf; on Egg Rock, which has no road: boat access, or a distant view from shore (the drive shown is to the nearest shore; OpenStreetMap, measured)"
+   ],
+   "Bass Harbor": [
+    "seed-w1056193780 [lighthouse/both] score=16.8 views=5361 fame=10.0 d=38 far=true grp=true fit=76 sky=q8 blk100 cc100 can100 rain ptHere cats=coast/historic chain=app:68,live:68,sky:68,feed:68,alerts:68,access:68,extras:68,hours:76,boat:0 rank=-1 :: 16 mph wind: storm surf; 7% of its 14 photographers shoot at sunrise (measured)",
+    "seed-n13978317354 [viewpoint/both] score=5 views=0 fame=2.6 d=38 far=true grp=true fit=11 sky=q8 blk100 cc100 can100 rain ptHere cats=vista chain=app:12,live:12,sky:12,feed:12,alerts:12,access:12,extras:12,hours:11,boat:0 rank=-1 :: 7% of its 14 photographers shoot at sunrise (measured)"
+   ]
+  }
+ }
+]
