@@ -1006,12 +1006,16 @@ function renderCal() {
   alignEvents().filter(e => e.t > now && e.t - now < days * 864e5).forEach(e => { const d = driveMin(byId[e.spot]); if (d <= 120) ev.push({ t: e.t, ic: e.body === "sun" ? "☀️" : "🌕", title: `${e.what}`, sub: `${e.from || byId[e.spot].name} · ${fmtT(e.t)} · ${fmtDur(d)}${e.illum ? " · " + e.illum + "% lit" : ""}`, spot: e.spot }); });
   showersSoon(days).forEach(({ sh, t }) => ev.push({ t, ic: "☄️", title: `${sh.n} meteor shower peak`, sub: `Up to ${sh.zhr}/hr. ${sh.note || ""}` }));
   for (let k = 0; k < days; k++) { const t = new Date(now.getTime() + k * 864e5), md = mmdd(t), mdPrev = mmdd(new Date(t.getTime() - 864e5));
-    (D.WEVENTS || []).forEach(e => (e.windows || []).forEach(win => {
+    // wildlife seasons are hand-researched Northwest events: only when one of the event's own spots is within 200 km
+    // (Dec 13 testers at Acadia saw Columbia eagles and Naches elk; roadmap 7.14)
+    (D.WEVENTS || []).filter(e => (e.spots || []).some(id => byId[id] && km(LOC, byId[id]) <= 200)).forEach(e => (e.windows || []).forEach(win => {
       if (md === win.from) ev.push({ t, ic: e.icon || "🦅", title: `${e.name} season starts`, sub: e.what || "", spot: e.spots && e.spots[0] });
       if (win.peak && md === win.peak[0]) ev.push({ t, ic: e.icon || "🦅", title: `${e.name}: peak begins`, sub: e.count || e.what || "", spot: e.spots && e.spots[0] });
     }));
     const m0 = moonPos(new Date(t.getTime()), LOC.lat, LOC.lon), m1 = moonPos(new Date(t.getTime() + 864e5), LOC.lat, LOC.lon);
-    if (m0.illum < 0.985 && m1.illum >= 0.985 || (m0.illum >= 0.985 && m0.illum > m1.illum && moonPos(new Date(t.getTime() - 864e5), LOC.lat, LOC.lon).illum < m0.illum)) ev.push({ t, ic: "🌕", title: "Full moon", sub: "Moonrise at sunset: big moon over the Gorge from a high spot." });
+    // full moon: the brightest day only (two tests used to both fire: Dec 22 and 23 at Acadia)
+    const mp = moonPos(new Date(t.getTime() - 864e5), LOC.lat, LOC.lon);
+    if (m0.illum >= 0.95 && m0.illum > mp.illum && m0.illum >= m1.illum) ev.push({ t, ic: "🌕", title: "Full moon", sub: "Moonrise near sunset: a big moon low in the east at dusk." });
     if (m0.illum > 0.015 && m1.illum <= 0.015) ev.push({ t, ic: "🌑", title: "New moon", sub: "Darkest nights of the month for stars." });
   }
   ev.sort((a, b) => a.t - b.t);

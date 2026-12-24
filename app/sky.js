@@ -298,9 +298,10 @@ const MONTHS = {
 const _renderCal = renderCal;
 renderCal = function () {
   _renderCal(); const el = $("#v-cal"), m = +laYMD(new Date()).slice(5, 7), nm = m % 12 + 1;
+  if (km(LOC, { lat: 45.6, lon: -121.9 }) > 400) return;   // the field guide is written for the Gorge and Northwest (roadmap 7.14)
   const card = document.createElement("div"); card.className = "sect";
   const MN = ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-  card.innerHTML = `<h3>This month: ${MN[m]}</h3><ul class="plain">${MONTHS[m].map(x => `<li>${esc(x)}</li>`).join("")}</ul><details><summary>Next month: ${MN[nm]}</summary><ul class="plain">${MONTHS[nm].map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>`;
+  card.innerHTML = `<h3>This month around the Gorge: ${MN[m]}</h3><ul class="plain">${MONTHS[m].map(x => `<li>${esc(x)}</li>`).join("")}</ul><details><summary>Next month: ${MN[nm]}</summary><ul class="plain">${MONTHS[nm].map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>`;
   el.insertBefore(card, el.children[2] || null);
 };
 
