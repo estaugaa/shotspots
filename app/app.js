@@ -767,7 +767,12 @@ function rankFor(w, filter) {
     if (!reachable) continue;
     list.push({ s, f, d, leave, r: (typeof SCORE_V !== "undefined" && SCORE_V === 2 && w.kind !== "night" && UI.group !== "life" ? f.n * (1 - TUNE.distance * Math.min(1, d / Math.max(1, maxTravel())))   /* inside the chosen range distance is only a tie-breaker: at most -10% at the edge */ : f.n - d * 0.28) + (UI.group === "water" && s.cats[0] === "waterfall" ? 8 : 0) });   // Waterfalls filter: the falls themselves first
   }
-  return list.sort((a, b) => (b.r - a.r) || (a.s.id < b.s.id ? -1 : a.s.id > b.s.id ? 1 : 0));   // ties keep a stable order
+  // Spots showing the same score: the one made for this light first, then the more photographed one (MEASURED, spot
+  // photographers), then the exact score. Dec 11 testers: Acadia's top 6 all read 67, ordered by spot id. Roadmap 7.10.
+  const ev = /sunrise|morning/.test(w.kind) ? "sunrise" : /sunset|evening/.test(w.kind) ? "sunset" : null, ph = fd("spotphotos");
+  const tie = x => (ev && (x.s.light === ev || x.s.light === "both") ? 2 : 0) + Math.min(1, ((ph && ph.spots && ph.spots[x.s.id]) || [0])[0] / 30);
+  list.forEach(x => { x.tk = tie(x); });
+  return list.sort((a, b) => (Math.round(b.r) - Math.round(a.r)) || (b.tk - a.tk) || (b.r - a.r) || (a.s.id < b.s.id ? -1 : a.s.id > b.s.id ? 1 : 0));
 }
 
 /* ---------- rendering: light strip ---------- */

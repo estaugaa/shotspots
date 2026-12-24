@@ -119,7 +119,8 @@ const SCORE_LAYERS = [
   ["Opening hours", () => _fitNC],
   ["Live airport report", () => _fitV1],
   ["Spot quality (photographers here)", () => _fitQ],
-  ["When photographers shoot here", () => fitFor],
+  ["When photographers shoot here", () => _fitPT],
+  ["Boat-only: island with no road", () => fitFor],
 ];
 function scoreLayers(s, w) {
   const out = []; let prevN = null, prevWhy = [];

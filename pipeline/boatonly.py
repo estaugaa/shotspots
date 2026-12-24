@@ -16,7 +16,7 @@ from .common import FEED, DATA, read_json, write_json, log, iso, utcnow, soft_fa
 from .seed import _overpass
 
 STATE = DATA / "boatonly_state.json"
-BUDGET = 40 * 60
+BUDGET = 35 * 60
 ROADS = "^(motorway|trunk|primary|secondary|tertiary|unclassified|residential)(_link)?$"
 BIG = 0.09   # deg^2 of island bounding box above which roads are counted through Overpass's area, not fetched
 
@@ -82,16 +82,25 @@ def run():
                     if rings:
                         bb = _bbox(rings); shapes.append((((bb[2] - bb[0]) * (bb[3] - bb[1])), el, rings, bb))
                 shapes.sort(key=lambda x: x[0])   # smallest island first: an islet inside a bay of a bigger island
-                verdict = {}
+                hits = {}
                 for x in sp:
                     hit = next((sh for sh in shapes if sh[3][0] <= x["lat"] <= sh[3][2] and sh[3][1] <= x["lon"] <= sh[3][3] and _inside(sh[2], x["lat"], x["lon"])), None)
-                    if not hit:
-                        continue
-                    key = (hit[1]["type"], hit[1]["id"])
-                    if key not in verdict:
-                        verdict[key] = _has_road(hit[1], hit[2], hit[3])
-                    if not verdict[key]:
-                        found[x["id"]] = (hit[1].get("tags") or {}).get("name") or "an island"
+                    if hit:
+                        hits.setdefault((hit[1]["type"], hit[1]["id"]), (hit, []))[1].append(x)
+                # small islands: one road query for all of them (a coast tile can hold hundreds of islets); big: area count
+                small = [h for h, _ in hits.values() if h[0] <= BIG]
+                roads = []
+                if small:
+                    q = "".join(f'way[highway~"{ROADS}"]({h[3][0]},{h[3][1]},{h[3][2]},{h[3][3]});' for h in small[:400])
+                    roads = [(r["center"]["lat"], r["center"]["lon"]) for r in _overpass(f"[out:json][timeout:180];({q});out center;") if r.get("center")]
+                for key, (h, xs) in hits.items():
+                    if h[0] <= BIG:
+                        has = any(h[3][0] <= a <= h[3][2] and h[3][1] <= b <= h[3][3] and _inside(h[2], a, b) for a, b in roads)
+                    else:
+                        has = _has_road(h[1], h[2], h[3])
+                    if not has:
+                        for x in xs:
+                            found[x["id"]] = (h[1].get("tags") or {}).get("name") or "an island"
             done.add(k)
         except Exception as e:
             soft_fail(f"boatonly tile {k}", e)

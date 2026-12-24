@@ -21,6 +21,7 @@ URL = "https://estaugaa.github.io/shotspots/"
 #   no_wx:    0 - the weather service refuses everything (429): no score, how-sure label or "leave" on the page (7.3)
 CASES = [
  ("Grand Canyon sunrise: a rim point leads", (36.0, -112.12), {"maxDrive": 45}, "all", "sunrise", "any_top", [3, ["Mather", "Hopi", "Yaki", "Lipan", "Grandview", "Powell", "Yavapai", "Moran", "Desert View"]]),
+ ("Acadia sunrise: no boat-only island spot in the top 5 (Dec 23: Bear, Baker and Egg Rock lights led as 8-20 min drives)", (44.388, -68.204), {"maxDrive": 30}, "all", "sunrise", "none_boat", 5),
  ("Acadia sunrise: Cadillac Mountain near the top", (44.388, -68.204), {"maxDrive": 30}, "all", "sunrise", "any_top", [5, ["Cadillac"]]),
  ("Moab sunrise: arches or the big overlooks lead", (38.573, -109.55), {"maxDrive": 60}, "all", "sunrise", "any_top", [3, ["Arch", "Dead Horse", "Grand View", "Mesa", "Balanced Rock"]]),
  ("Sedona sunset: a classic red-rock view in the top 5", (34.87, -111.76), {"maxDrive": 30}, "all", "sunset", "any_top", [5, ["Airport Mesa", "Cathedral", "Bell Rock", "Oak Creek Vista", "Devil's Bridge", "Canyon Overlook", "Doe Mountain", "Merry-Go-Round"]]),
@@ -52,7 +53,7 @@ RANK = """(async ([kind]) => {
   // screen; ranking another one read straight-line estimates: North Rim spots looked 45 min from the South Rim, Nov 23)
   for (let i = 0; i < 3; i++) { if (typeof loadDrives !== "function" || drivesFetched()) break; if (!(await loadDrives(rankFor(w).slice(0, 150).map(x => x.s.id)))) break; }
   const R = rankFor(w); const layersOk = R.slice(0, 5).every(x => { const L = scoreLayers(x.s, w); return L.length && L[L.length - 1].n === x.f.n; });
-  return { wx: !!WX, layersOk, top: R.slice(0, 10).map(x => ({ n: x.s.name, k: x.s.kind || "", life: lifeLed(x.s), far: tooFar(x.s), sc: x.f.n, cl: typeof closedRule === "function" && !!closedRule(x.s.id, w.peak) })) }; })"""
+  return { wx: !!WX, layersOk, top: R.slice(0, 10).map(x => ({ n: x.s.name, k: x.s.kind || "", life: lifeLed(x.s), far: tooFar(x.s), sc: x.f.n, cl: typeof closedRule === "function" && !!closedRule(x.s.id, w.peak), boat: typeof boatOnly === "function" && !!boatOnly(x.s) })) }; })"""
 
 SWITCH = """(async ([lat, lon, label, words]) => {
   const t0 = Date.now(); while (!WX && Date.now() - t0 < 30000) await new Promise(r => setTimeout(r, 500));
@@ -85,6 +86,8 @@ def judge(rule, arg, top):
         n, kinds, k = arg; hit = [t["n"] for t in top[:n] if t["k"] in kinds]; return len(hit) <= k, hit
     if rule == "layers_ok":
         return bool(top and top[0].get("_layers_ok")), []
+    if rule == "none_boat":
+        hit = [t["n"] for t in top[:arg] if t.get("boat")]; return not hit, hit
     if rule == "none_closed":
         hit = [t["n"] for t in top[:arg] if t.get("cl")]; return not hit, hit
     if rule == "no_errors":
