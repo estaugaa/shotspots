@@ -219,7 +219,10 @@ trip planner, Chicago/NYC first-timer. Caveats: 6 shared one browser profile (sa
   parks, 187 forests, Glen Canyon NRA, Padre Island NS), so outside the Wildlife filter they sank below views; found at
   Little Rock (Pinnacle Mountain, Petit Jean, Mount Nebo SPs). Now kind "park" (view first, wildlife second) for state and
   national units (state park/forest, recreation area, national park/monument/seashore, wilderness) unless the
-  name says wildlife/refuge/WMA/sanctuary/marsh... (app/seed.js on load; pipeline/seed.py for rebuilds). doing (main, Dec 24)
+  name says wildlife/refuge/WMA/sanctuary/marsh... (app/seed.js on load; pipeline/seed.py for rebuilds). done (Dec 24:
+  Little Rock sunrise now has Pinnacle Mountain SP 3rd and Petit Jean SP 8th, sunset Pinnacle 2nd; Beacon Rock SP up at
+  Washougal. Left at Little Rock: Big Dam Bridge and Mount Nebo overlooks still rank low; night list thin, a Hot Springs
+  fountain is on it.)
 - 7.12 Transit for city users without a car: needs a free source (GTFS feeds are per agency); look before promising. todo
 - 7.13 Repeat these user tests on Actions monthly: one fresh Playwright context per persona, paced for one IP, results
   to the weekly review; the fixed bugs above become expect.py cases. todo
