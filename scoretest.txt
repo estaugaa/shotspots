@@ -1,0 +1,10 @@
+captured Washougal sunrise: 10 ranked
+captured Washougal sunset: 10 ranked
+captured Washougal night: 10 ranked
+captured Washougal wildlife morning: 10 ranked
+captured Grand Canyon sunrise: 10 ranked
+captured Yosemite sunset: 10 ranked
+500 responses, 9.3 MB
+1 requests had no fixture (404):
+  https://ensemble-api.open-meteo.com/v1/ensemble?latitude=37.74,37.48,37.07,37.48,37.07&longitude=-119.59,-119.00,-118.12,-120.18,-121.06&hourly=cloud_cover_low,cloud_cover_mid,cloud_cover_high&models=ecmwf_ifs025&forecast_days=4&timeformat=unixtime&timezone=GMT
+expected.json updated (6 cases)
