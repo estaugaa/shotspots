@@ -1,0 +1,15 @@
+3 requests had no fixture (404):
+  https://ensemble-api.open-meteo.com/v1/ensemble?latitude=37.74,37.48,37.07,37.48,37.07&longitude=-119.59,-119.00,-118.12,-120.18,-121.06&hourly=cloud_cover_low,cloud_cover_mid,cloud_cover_high&models=ecmwf_ifs025&forecast_days=4&timeformat=unixtime&timezone=GMT
+  https://overpass-api.de/api/interpreter POST 83a6ff5765cc4410
+  https://overpass.kumi.systems/api/interpreter POST 83a6ff5765cc4410
+FAIL Washougal sunrise: ranking changed
+  6 of 382 spots changed score: Molalla River State Park 9->-; Bonnie Lure State Recreation Area 7->-; Indian Heaven Wilderness 5->-; Trapper Creek Wilderness 4->6; Roaring River Wilderness 4->-; Beacon Rock State Park 1->2
+FAIL Washougal sunset: ranking changed
+  8 of 434 spots changed score: Milo McIver State Park 8->-; Molalla River State Park 8->-; Bonnie Lure State Recreation Area 7->14; Beacon Rock State Park 7->14; Indian Heaven Wilderness 7->-; Trapper Creek Wilderness 6->-; Roaring River Wilderness 6->-; Switchback Falls -->16
+FAIL Washougal night: ranking changed
+  1 of 90 spots changed score: Beacon Rock State Park -->3
+FAIL Washougal wildlife morning: ranking changed
+  1 of 81 spots changed score: Beacon Rock State Park 9->6
+PASS Grand Canyon sunrise | 86 Yavapai Point; 83 Powell Point; 83 Hopi Point
+PASS Yosemite sunset | 31 Bridalveil Fall; 28 Lower Yosemite Fall; 28 Upper Yosemite Fall
+2/6 match. If the change is intended: run scoretest.yml with mode=update (or on a branch, push a commit whose message contains [scoretest:update]).
