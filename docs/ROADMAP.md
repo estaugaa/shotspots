@@ -217,7 +217,8 @@ trip planner, Chicago/NYC first-timer. Caveats: 6 shared one browser profile (sa
   Acadia, Washougal. Regional wildlife calendars elsewhere would need a source: eBird key.)
 - 7.15 State parks tagged as wildlife refuges: OSM nature_reserve made ~1,370 starter spots "refuge / wildlife" (333 state
   parks, 187 forests, Glen Canyon NRA, Padre Island NS), so outside the Wildlife filter they sank below views; found at
-  Little Rock (Pinnacle Mountain, Petit Jean, Mount Nebo SPs). Now kind "park" (view first, wildlife second) unless the
+  Little Rock (Pinnacle Mountain, Petit Jean, Mount Nebo SPs). Now kind "park" (view first, wildlife second) for state and
+  national units (state park/forest, recreation area, national park/monument/seashore, wilderness) unless the
   name says wildlife/refuge/WMA/sanctuary/marsh... (app/seed.js on load; pipeline/seed.py for rebuilds). doing (main, Dec 24)
 - 7.12 Transit for city users without a car: needs a free source (GTFS feeds are per agency); look before promising. todo
 - 7.13 Repeat these user tests on Actions monthly: one fresh Playwright context per persona, paced for one IP, results
