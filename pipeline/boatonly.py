@@ -18,6 +18,9 @@ from .seed import _overpass
 STATE = DATA / "boatonly_state.json"
 BUDGET = 35 * 60
 ROADS = "^(motorway|trunk|primary|secondary|tertiary|unclassified|residential)(_link)?$"
+ANY = "^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|service|track|living_street)(_link)?$"
+VERSION = 2   # v2 (Dec 24): a road of any kind crossing the shoreline (bridge, causeway) means reachable: Castle Island
+              # (Boston), Whiskey Island (Cleveland), Hermit Island (ME) have only service/campground roads
 BIG = 0.09   # deg^2 of island bounding box above which roads are counted through Overpass's area, not fetched
 
 
@@ -58,6 +61,8 @@ def _has_road(el, rings, bb):
 def run():
     idx = read_json(FEED / "seed" / "index.json", {"tiles": {}})
     st = read_json(STATE, {"done": [], "spots": {}})
+    if st.get("v") != VERSION:   # rule changed: redo every tile
+        st = {"done": [], "spots": {}, "v": VERSION}
     done, found = set(st["done"]), dict(st["spots"])
     todo = [k for k in idx["tiles"] if k not in done]
     if not todo:   # a full pass is done: start a fresh one 30 days after it finished (islands and spots change)
@@ -96,11 +101,22 @@ def run():
                 small = [h for h, _ in hits.values() if h[0] <= BIG]
                 roads = []
                 if small:
-                    q = "".join(f'way[highway~"{ROADS}"]({h[3][0]},{h[3][1]},{h[3][2]},{h[3][3]});' for h in small[:400])
-                    roads = [(r["center"]["lat"], r["center"]["lon"]) for r in _overpass(f"[out:json][timeout:180];({q});out center;") if r.get("center")]
+                    q = "".join(f'way[highway~"{ANY}"]({h[3][0]},{h[3][1]},{h[3][2]},{h[3][3]});' for h in small[:400])
+                    roads = [((r.get("tags") or {}).get("highway", ""), [(p["lat"], p["lon"]) for p in r["geometry"]]) for r in _overpass(f"[out:json][timeout:180];({q});out geom;") if r.get("geometry")]
+                import re as _re
+                main = _re.compile(ROADS)
+                def reachable(h):
+                    s_, w_, n_, e_ = h[3]
+                    for hw, pts in roads:
+                        if not any(s_ <= a <= n_ and w_ <= b <= e_ for a, b in pts):
+                            continue
+                        ins = [_inside(h[2], a, b) for a, b in pts]
+                        if any(ins) and (not all(ins) or main.match(hw)):   # crosses the shore, or a proper road on it
+                            return True
+                    return False
                 for key, (h, xs) in hits.items():
                     if h[0] <= BIG:
-                        has = any(h[3][0] <= a <= h[3][2] and h[3][1] <= b <= h[3][3] and _inside(h[2], a, b) for a, b in roads)
+                        has = reachable(h)
                     else:
                         has = _has_road(h[1], h[2], h[3])
                     if not has:
@@ -110,9 +126,9 @@ def run():
         except Exception as e:
             soft_fail(f"boatonly tile {k}", e)
         write_json("boatonly.json", {"gen": iso(utcnow()), "spots": found, "tiles_done": len(done), "tiles": len(idx["tiles"])})
-        STATE.write_text(json.dumps({"done": sorted(done), "spots": found, "finished": finished}))
+        STATE.write_text(json.dumps({"done": sorted(done), "spots": found, "finished": finished, "v": VERSION}))
     else:
-        finished = time.time(); STATE.write_text(json.dumps({"done": sorted(done), "spots": found, "finished": finished}))
+        finished = time.time(); STATE.write_text(json.dumps({"done": sorted(done), "spots": found, "finished": finished, "v": VERSION}))
         log.info("boatonly: all %d tiles done", len(done))
     log.info("boatonly: %d boat-only spots after %d/%d tiles", len(found), len(done), len(idx["tiles"]))
     for i, (sid, nm) in enumerate(found.items()):
