@@ -200,7 +200,12 @@ trip planner, Chicago/NYC first-timer. Caveats: 6 shared one browser profile (sa
   latitude?" on the list, not behind "Night sky details". todo
 - 7.10 Ranking checks at national parks: Acadia sunrise top 6 tied at 67 with a birding reason leading, Cadillac #11, Bass
   Harbor Head Light and Jordan Pond missing; re-check in a clean context with the All filter (may be a leftover filter),
-  then tie-break on facing and horizon. doing (main, Dec 23)
+  then tie-break on facing and horizon. done (Dec 24: Bear, Baker and Egg Rock lights led as 8-20 min 'drives' (OSRM routes to
+  the nearest shore); job boatonly (monthly, OSM islands with no road crossing the shore and no proper road on them) keeps
+  boat-only spots off ranked lists, first pass 124 spots on 26 coastal tiles incl. Boca Chita, Dry Tortugas, Channel
+  Islands; Acadia sunrise top 3 now Sand Beach, Man O War Waterfall, Echo Lake Beach; expect.py case added, 21/22 pass.
+  Ties at the same shown score: fit to the light, then photographers. Cadillac check fails on overcast/rain mornings by
+  design. Left: Castle Island (Boston) still flagged; ferry islands with roads not caught.)
 - 7.11 Polish: "sureest" / "sureWaterfalls" run-together labels (accessibility), "Clearest sunsets: ... Aug the 2x"
   garbled, moon rise times that disagree on one page, "from ... from", offline "Updated now" without the data's age,
   the "Kp forecast ... reading 'replace'" soft error on every load (fixed Dec 13 with 7.3: SWPC now sends a list of
