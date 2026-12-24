@@ -212,7 +212,7 @@ trip planner, Chicago/NYC first-timer. Caveats: 6 shared one browser profile (sa
   objects; the app read only the old header-row format, so the aurora forecast was empty everywhere). todo
 - 7.14 Calendar is Gorge-only outside the Northwest: at Acadia (Dec 13, clean context) "Next 45 days" lists Columbia
   eagles, Naches elk, Skagit eagles, "big moon over the Gorge", and the full moon twice (Dec 22 and 23). Seasons and
-  wildlife events need a region (or to hide outside it). todo
+  wildlife events need a region (or to hide outside it). doing (main, Dec 24)
 - 7.12 Transit for city users without a car: needs a free source (GTFS feeds are per agency); look before promising. todo
 - 7.13 Repeat these user tests on Actions monthly: one fresh Playwright context per persona, paced for one IP, results
   to the weekly review; the fixed bugs above become expect.py cases. todo
