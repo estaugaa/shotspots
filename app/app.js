@@ -1016,7 +1016,8 @@ function renderCal() {
     // full moon: the brightest day only (two tests used to both fire: Dec 22 and 23 at Acadia)
     const mp = moonPos(new Date(t.getTime() - 864e5), LOC.lat, LOC.lon);
     if (m0.illum >= 0.95 && m0.illum > mp.illum && m0.illum >= m1.illum) ev.push({ t, ic: "🌕", title: "Full moon", sub: "Moonrise near sunset: a big moon low in the east at dusk." });
-    if (m0.illum > 0.015 && m1.illum <= 0.015) ev.push({ t, ic: "🌑", title: "New moon", sub: "Darkest nights of the month for stars." });
+    // new moon: the darkest day (the 1.5% threshold fired ~2 days early: Jan 5 vs Jan 7, 2027)
+    if (m0.illum < 0.05 && m0.illum <= mp.illum && m0.illum < m1.illum) ev.push({ t, ic: "🌑", title: "New moon", sub: "Darkest nights of the month for stars." });
   }
   ev.sort((a, b) => a.t - b.t);
   const by = {}; ev.forEach(e => { const k = laYMD(e.t); (by[k] = by[k] || []).push(e); });
