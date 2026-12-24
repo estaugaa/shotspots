@@ -24,6 +24,7 @@ JOBS = [
     ("moments", 16, ("status", "moments"), ["job.yml", "-f", "job=moments"]),   # the week's moments per tile + grading (roadmap 4.1)
     ("moments satellite truth", 19, ("status", "momsat"), ["job.yml", "-f", "job=momsat"]),   # GOES cloud at past moments with no airport near, then regrades; chains itself
     ("starter clean", 14, ("status", "seedclean"), ["job.yml", "-f", "job=seedclean"]),
+    ("boat-only spots", 15, ("status", "boatonly"), ["job.yml", "-f", "job=boatonly"]),   # roadmap 7.10: islands with no road
     ("night cloud calibration", 17, ("status", "nightcal"), ["job.yml", "-f", "job=nightcal"]),   # monthly: night clear-sky curve vs airports (roadmap 3.3)
     ("wildlife backtest", 18, ("status", "wildscore"), ["job.yml", "-f", "job=wildscore"]),   # roadmap 3.3: grows the eBird backtest to ~150 hotspots (chains), then the daily recent-week feed
     ("weekly tuner", 15, ("status", "tuner"), ["job.yml", "-f", "job=tuner"]),   # sky weights vs webcam/photo truth, held out by day (shadow)   # current rules on the starter tiles (control towers, borrowed fame); newly seeded states too
