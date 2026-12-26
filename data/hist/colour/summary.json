@@ -1,0 +1,20 @@
+{
+ "gen": "2026-12-25T14:37:18Z",
+ "rows": 4717,
+ "rated_since_start": 37053,
+ "with_fc": 3963,
+ "with_airport_obs": 3963,
+ "with_hrrr": 4645,
+ "with_goes": 4618,
+ "airports": 247,
+ "by_year": {
+  "2024": 1799,
+  "2025": 1732,
+  "2026": 1186
+ },
+ "by_event": {
+  "sunset": 3575,
+  "sunrise": 1142
+ },
+ "bytes": 185974
+}

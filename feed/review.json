@@ -1,0 +1,128 @@
+{
+ "gen": "2026-12-21T16:57:11Z",
+ "week_from": "2026-12-14",
+ "sources": [
+  {
+   "id": "webcams",
+   "title": "Webcams at sunrise/sunset",
+   "kind": "MEASURED",
+   "value": 0.248,
+   "unit": "Spearman, sky formula vs webcam colour",
+   "n": 13415,
+   "extra": "sun-facing cameras 0.248 (n=4154)",
+   "prev": 0.22
+  },
+  {
+   "id": "rated_photos",
+   "title": "Rated sky photos (CLIP)",
+   "kind": "MODELED",
+   "value": 0.187,
+   "unit": "Spearman, sky formula vs 'vivid sky'",
+   "n": 14418,
+   "extra": "webcam frames 0.275 (n=6572)",
+   "prev": 0.192
+  },
+  {
+   "id": "outcomes",
+   "title": "Your outing logs",
+   "kind": "MEASURED",
+   "value": 0,
+   "unit": "logged this week (1 in all)",
+   "n": null,
+   "extra": "1 logs with colour; the forecast is scored from 10",
+   "prev": 0
+  },
+  {
+   "id": "fog_lowcloud",
+   "title": "Fog and low cloud vs airports (day ahead)",
+   "kind": "MEASURED",
+   "value": 0.6,
+   "unit": "low cloud: share of cloudy mornings/evenings forecast",
+   "n": 3105,
+   "extra": "low cloud right 62% of the time vs 65% always guessing the usual; fog: 22% of 264 foggy mornings/evenings forecast, 66% of fog forecasts wrong; shadow so far: 711 dawns, fog 0.14, Brier model 0.100 vs climatology 0.119",
+   "prev": 0.58
+  },
+  {
+   "id": "scoretest",
+   "title": "Publish checks (tests + scoring test)",
+   "kind": "MEASURED",
+   "value": null,
+   "unit": "no app change this week",
+   "n": 0,
+   "extra": "last: 6/6 places with the expected top picks",
+   "prev": "8/10"
+  },
+  {
+   "id": "expectations",
+   "title": "Nightly expectations",
+   "kind": "MEASURED",
+   "value": "19/21",
+   "unit": "passed last night",
+   "n": 14,
+   "extra": "Acadia sunrise: Cadillac Mountain near the top (failed 13 of 14 runs); Cannon Beach sunset: Haystack Rock in the top 4 (Nov 18-23: #5-19 or unlisted on 12 of 16 runs; the hourly cloud model docked only hand spots) (failed 7 of 14 runs); Bend sunrise: a known spot in the top 5 (failed 1 of 14 runs); Seattle sunrise: a known view in the top 5 (failed 1 of 14 runs)",
+   "prev": "20/21"
+  }
+ ],
+ "decisions": [],
+ "tuner": [
+  {
+   "at": "2026-12-14",
+   "change": "shadow no change: best fit {'canvasFloor': 0.6, 'lowBroken': 0.5, 'lowDeck': 0.2} better held-out on no source (0 truth families); needs cameras and photos; webcams 0.13 vs 0.119 (24 days); camvivid 0.268 vs 0.251 (24 days); photos 0.207 vs 0.192 (2428 days); colour 0.193 vs 0.164 (587 days)",
+   "rollback": false
+  }
+ ],
+ "tuner_note": null,
+ "stale": [
+  {
+   "job": "moments",
+   "problem": "soft",
+   "runs": 9,
+   "rerun": null,
+   "note": "moments: cloud forecast: HTTPError: 429 Client Error: Too Many Requests for url: https://api.open-meteo.com/v1/forecast?latitude=33.920%2C33.962%2C33.950%2C33.738%2C33.381%2C33.920%2C33.952%2C33.9 (9 runs in a row)"
+  },
+  {
+   "job": "moments",
+   "problem": "soft",
+   "runs": 9,
+   "rerun": null,
+   "note": "winter: summit snow forecast: HTTPError: HTTP 429 (9 runs in a row)"
+  },
+  {
+   "job": "moments",
+   "problem": "soft",
+   "runs": 9,
+   "rerun": null,
+   "note": "birds: history: HTTPError: HTTP 429 (9 runs in a row)"
+  },
+  {
+   "job": "moments",
+   "problem": "soft",
+   "runs": 4,
+   "rerun": null,
+   "note": "birds: grading: HTTPError: HTTP 429 (4 runs in a row)"
+  },
+  {
+   "job": "momsat",
+   "problem": "soft",
+   "runs": 4,
+   "rerun": null,
+   "note": "birds: grading: HTTPError: HTTP 429 (4 runs in a row)"
+  },
+  {
+   "job": "wildscore",
+   "problem": "soft",
+   "runs": 4,
+   "rerun": null,
+   "note": "wildscore: recent-week hotspot: HTTPError: HTTP 429 (4 runs in a row)"
+  }
+ ],
+ "attention": [
+  "moments: soft (moments: cloud forecast: HTTPError: 429 Client Error: Too Many Requests for url: https://api.open-meteo.com/v1/forecast?latitude=33.920%2C33.962%2C33.950%2C33.738%2C33.381%2C33.920%2C33.952%2C33.9 (9 runs in a row))",
+  "moments: soft (winter: summit snow forecast: HTTPError: HTTP 429 (9 runs in a row))",
+  "moments: soft (birds: history: HTTPError: HTTP 429 (9 runs in a row))",
+  "moments: soft (birds: grading: HTTPError: HTTP 429 (4 runs in a row))",
+  "momsat: soft (birds: grading: HTTPError: HTTP 429 (4 runs in a row))",
+  "wildscore: soft (wildscore: recent-week hotspot: HTTPError: HTTP 429 (4 runs in a row))",
+  "Nightly expectations: Acadia sunrise: Cadillac Mountain near the top (failed 13 of 14 runs); Cannon Beach sunset: Haystack Rock in the top 4 (Nov 18-23: #5-19 or unlisted on 12 of 16 runs; the hourly cloud model docked only hand spots) (failed 7 of 14 runs); Bend sunrise: a known spot in the top 5 (failed 1 of 14 runs); Seattle sunrise: a known view in the top 5 (failed 1 of 14 runs)"
+ ]
+}

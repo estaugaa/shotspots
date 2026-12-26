@@ -1,0 +1,1 @@
+{"ok":true,"kind":"MODELED","note":"11/11 regions fitted (10 beat climatology held-out), live: Ohio Valley; 2255 predictions tonight; Open-Meteo 0/6500 today; moments: fog: no airport over its region's threshold in a live region; 0 kept after the cloud check","at":"2026-12-26T03:46:32Z","secs":273.5,"soft":{"fognat: predict batch":{"n":1,"first":"HTTPError: HTTP 429"}}}

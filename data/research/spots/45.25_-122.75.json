@@ -1,0 +1,176 @@
+[
+ {
+  "id": "r-oaks-bottom-wildlife-refuge-bluff-viewpoint",
+  "name": "Oaks Bottom Wildlife Refuge (bluff viewpoint)",
+  "region": "Portland \u00b7 Sellwood",
+  "cats": [
+   "birds",
+   "wildlife",
+   "reflection"
+  ],
+  "lat": 45.4857,
+  "lon": -122.65,
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   10,
+   11,
+   12
+  ],
+  "effort": "short",
+  "light": "sunset",
+  "tip": "Portland's first wildlife refuge is a floodplain wetland below the Milwaukie Ave bluff, with more than 175 bird species recorded, including great blue herons, bald eagles, peregrine falcons and kestrels, plus beavers and river otters. From the north lot, the gravel Oaks Bluff Trail drops to a wildlife viewing point over the water; the paved North Woodland Trail continues down to the Springwater Corridor along the west edge. The wetland lies west of the bluff, so evening light comes across it toward you: shoot herons in silhouette or wait for still water reflections. About a 1-mile round trip.",
+  "lens": "70-300 (often at 300) for herons and raptors; 16-50 for the wetland at sunset.",
+  "alert": "North lot closed 10pm\u20135am. Dogs on leash.",
+  "park": [
+   45.4857,
+   -122.65
+  ],
+  "sources": [
+   [
+    "Oaks Bottom Wildlife Refuge | Portland.gov",
+    "https://www.portland.gov/parks/oaks-bottom-wildlife-refuge"
+   ]
+  ],
+  "confidence": "medium",
+  "researched": "2026-12-13",
+  "reviewed": false
+ },
+ {
+  "id": "r-scouters-mountain-nature-park-summit-shelter-mt-",
+  "name": "Scouters Mountain Nature Park (summit shelter, Mt. Hood view)",
+  "region": "Portland East \u00b7 Happy Valley",
+  "cats": [
+   "mountain",
+   "vista",
+   "geology"
+  ],
+  "lat": 45.4452,
+  "lon": -122.5086,
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   9,
+   10,
+   11,
+   12
+  ],
+  "effort": "short",
+  "light": "both",
+  "tip": "Metro nature park on top of an extinct lava dome: from the summit shelter, and from a cleared vista point on the Lava Dome Trail about 0.9 mi round the loop, Mount Hood rises beyond the valley to the east. Best at sunset for alpenglow on the mountain; Hood sits a little south of due east from here, so the sun rises close behind it only around the equinoxes (check the alignment planner), and the park opens at sunrise, so pre-dawn colour is out. The forest loop (about 1.2 mi, 180 ft) has century-old firs, trillium in spring and mushrooms in fall for overcast days.",
+  "lens": "70-300 mm to stack Hood over the valley ridges (200-300 mm for alpenglow); 16-50 at the shelter for context; 27 mm for the forest loop.",
+  "alert": "Open sunrise to sunset; no dogs; no drones. Parking lot at the top of a steep road off SE Boy Scout Lodge Rd.",
+  "park": [
+   45.4468,
+   -122.5078
+  ],
+  "sources": [
+   [
+    "Scouters Mountain Nature Park (Oregon Metro)",
+    "https://oregonmetro.gov/parks/scouters-mountain-nature-park"
+   ],
+   [
+    "Scouters Mountain hike (Hikespeak)",
+    "https://www.hikespeak.com/trails/scouters-mountain-hike-happy-valley/"
+   ]
+  ],
+  "confidence": "high",
+  "researched": "2026-12-20",
+  "reviewed": false
+ },
+ {
+  "id": "r-oregon-city-municipal-elevator-mcloughlin-promen",
+  "name": "Oregon City Municipal Elevator & McLoughlin Promenade",
+  "region": "Oregon City \u00b7 Willamette Falls",
+  "cats": [
+   "historic",
+   "city",
+   "vista"
+  ],
+  "lat": 45.35699,
+  "lon": -122.60775,
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "effort": "road",
+  "light": "both",
+  "tip": "A free, 130 ft public elevator (on the National Register since 2014) climbs the basalt cliff from Railroad Ave to an observation deck, which steps out onto the 1930s WPA McLoughlin Promenade along the bluff. From the promenade you look up the Willamette to Willamette Falls and down on downtown Oregon City: an elevated alternative to the river-level Hwy 99E overlook. Shoot the elevator itself from the street below at blue hour when it's lit, then walk the promenade south toward the falls for sunset light on the river.",
+  "lens": "16-50 for the elevator tower and promenade; 70-300 to compress the falls and mill buildings from the bluff.",
+  "alert": "Elevator runs 7 am-7 pm Mon-Sat, from 10 am Sunday; the promenade itself is open longer (TomTom lists 5 am-10 pm).",
+  "sources": [
+   [
+    "McLoughlin Promenade (City of Oregon City)",
+    "https://orcity.org/544/McLoughlin-Promenade"
+   ],
+   [
+    "Oregon City boasts one of the world's only municipal elevators (Willamette Week)",
+    "https://www.wweek.com/culture/2025/05/20/oregon-city-boasts-one-of-the-worlds-only-municipal-elevators/"
+   ]
+  ],
+  "confidence": "high",
+  "researched": "2026-12-20",
+  "reviewed": false
+ },
+ {
+  "id": "r-john-mcloughlin-bridge-from-clackamette-park",
+  "name": "John McLoughlin Bridge from Clackamette Park",
+  "region": "Oregon City \u00b7 Clackamas confluence",
+  "cats": [
+   "historic",
+   "reflection"
+  ],
+  "lat": 45.37227,
+  "lon": -122.60302,
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "effort": "road",
+  "light": "sunset",
+  "tip": "Conde McCullough's 1933 through tied-arch (240 ft main span, painted ODOT green) carries 99E over the lower Clackamas River just above its confluence with the Willamette. Clackamette Park's boat ramp on the south bank puts you about 150 m from the arch, low at water level, for a side-on view with the river below; calm mornings can give a reflection. The bridge sidewalk is the other vantage, looking up and down the river.",
+  "lens": "16-50 from the ramp for the full arch; 70-300 for truss and rivet detail; 27 mm at blue hour.",
+  "alert": "Active boat ramp: stay clear of launching traffic.",
+  "sources": [
+   [
+    "John McLoughlin Bridge (Wikipedia)",
+    "https://en.wikipedia.org/wiki/John_McLoughlin_Bridge"
+   ],
+   [
+    "Clackamette Park (City of Oregon City)",
+    "https://orcity.org/Facilities/Facility/Details/Clackamette-Park-8"
+   ],
+   [
+    "John McLoughlin Bridge, Clackamas River (Cyclotram)",
+    "https://cyclotram.blogspot.com/2008/08/john-mcloughlin-bridge-clackamas-river.html?m=0"
+   ]
+  ],
+  "confidence": "high",
+  "researched": "2026-12-20",
+  "reviewed": false
+ }
+]
