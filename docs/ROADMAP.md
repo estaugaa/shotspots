@@ -214,7 +214,8 @@ trip planner, Chicago/NYC first-timer. Caveats: 6 shared one browser profile (sa
   eagles, Naches elk, Skagit eagles, "big moon over the Gorge", and the full moon twice (Dec 22 and 23). Seasons and
   wildlife events need a region (or to hide outside it). done (Dec 24: NW wildlife within 200 km of its spots, Gorge guide
   within 400 km, one full moon per cycle on the right day, new moon on the darkest day; tools/calcheck.py at Little Rock,
-  Acadia, Washougal. Regional wildlife calendars elsewhere would need a source: eBird key.)
+  Acadia, Washougal. Regional wildlife calendars elsewhere: the eBird key is in (since Dec 11), but the API gives recent sightings, not
+  seasons; a seasonal calendar would need a job building month-by-month counts per region from eBird historic checklists.)
 - 7.15 State parks tagged as wildlife refuges: OSM nature_reserve made ~1,370 starter spots "refuge / wildlife" (333 state
   parks, 187 forests, Glen Canyon NRA, Padre Island NS), so outside the Wildlife filter they sank below views; found at
   Little Rock (Pinnacle Mountain, Petit Jean, Mount Nebo SPs). Now kind "park" (view first, wildlife second) for state and
