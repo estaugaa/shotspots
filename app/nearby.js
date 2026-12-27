@@ -90,6 +90,7 @@ function tzFor(p) {
   if (lon > -67 && lat > 43) return "America/Halifax";
   return "America/New_York";
 }
+try { if (typeof LOC !== "undefined" && LOC) TZ = tzFor(LOC); } catch (e) { noteErr("tz", e); }   // at load, not first render
 /* re-check whenever the planning location changes */
 let __nearKey = ""; const _renderNear = render;
 render = function () { const tz = tzFor(LOC); if (tz !== TZ) TZ = tz; _renderNear(); const k = LOC.lat.toFixed(2) + "," + LOC.lon.toFixed(2); if (k !== __nearKey) { __nearKey = k; setTimeout(() => loadNearby(), 0); } };

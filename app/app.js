@@ -1153,7 +1153,8 @@ function closeSheet() { $("#sheet").hidden = true; }
 
 /* ---------- location ---------- */
 function setLoc(l, quiet) {
-  LOC = { ...l, at: Date.now() }; store.set("loc", LOC); dropStale(); if (typeof regionalFeeds === "function") regionalFeeds();
+  LOC = { ...l, at: Date.now() }; if (typeof tzFor === "function") TZ = tzFor(LOC);   // the zone moves with the place, before anything is worked out (roadmap 7.4)
+  store.set("loc", LOC); dropStale(); if (typeof regionalFeeds === "function") regionalFeeds();
   updLoc(); if (!quiet) toast(`Planning from ${l.label}`);
   loadWx(true).then(render); render();
 }

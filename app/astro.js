@@ -59,7 +59,7 @@ function tzOffsetMin(date){
 }
 const __offCache={};
 function laDate(ymd,minutes){ const [y,m,d]=ymd.split("-").map(Number); const base=Date.UTC(y,m-1,d,0,0);
-  let off=__offCache[ymd]; if(off===undefined){ off=tzOffsetMin(new Date(base+12*36e5)); __offCache[ymd]=off; }
+  const kz=TZ+"|"+ymd; let off=__offCache[kz]; if(off===undefined){ off=tzOffsetMin(new Date(base+12*36e5)); __offCache[kz]=off; }
   return new Date(base+minutes*60000-off*60000); }
 function laYMD(date){ const p=new Intl.DateTimeFormat("en-CA",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit"}).format(date); return p; }
 function addDays(ymd,n){ const [y,m,d]=ymd.split("-").map(Number); const t=new Date(Date.UTC(y,m-1,d+n)); return t.toISOString().slice(0,10); }
@@ -74,13 +74,15 @@ laYMD=function(date){ const ms=+date; if(ms!==ms) return __fmt("ymd",{locale:"en
   if(v===undefined){ v=__fmt("ymd",{locale:"en-CA",o:{year:"numeric",month:"2-digit",day:"2-digit"}}).format(date); if(__ymdMemo.size>20000) __ymdMemo.clear(); __ymdMemo.set(k,v); }
   return v; };
 const __baseCache={};
-laDate=function(ymd,minutes){ let B=__baseCache[ymd]; if(B===undefined){ const [y,m,d]=ymd.split("-").map(Number); const base=Date.UTC(y,m-1,d,0,0); let off=__offCache[ymd]; if(off===undefined){ off=tzOffsetMin(new Date(base+12*36e5)); __offCache[ymd]=off; } B=base-off*60000; __baseCache[ymd]=B; } return new Date(B+minutes*60000); };
+// every day cache is keyed by zone too: keyed by date alone, a Pacific offset cached first was reused after a move to
+// Bar Harbor or Moab (+3 h / -1 h reported by testers; roadmap 7.4)
+laDate=function(ymd,minutes){ const kz=TZ+"|"+ymd; let B=__baseCache[kz]; if(B===undefined){ const [y,m,d]=ymd.split("-").map(Number); const base=Date.UTC(y,m-1,d,0,0); let off=__offCache[kz]; if(off===undefined){ off=tzOffsetMin(new Date(base+12*36e5)); __offCache[kz]=off; } B=base-off*60000; __baseCache[kz]=B; } return new Date(B+minutes*60000); };
 const fmtD=ymd=>{ const [y,m,d]=ymd.split("-").map(Number); return new Date(Date.UTC(y,m-1,d,12)).toLocaleDateString("en-US",{timeZone:"UTC",weekday:"short",month:"short",day:"numeric"}); };
 
 /* Crossings of a threshold during a local day; returns [{t, dir}] */
 // the 10-minute step times of a day, made once per day (laDate per step per scan showed in the load profile, Nov 19)
 const __stepT=new Map();
-function stepTimes(ymd,step){ const k=ymd+"|"+step; let a=__stepT.get(k); if(!a){ a=[]; for(let m=0;m<=1440;m+=step) a.push(laDate(ymd,m)); if(__stepT.size>400) __stepT.clear(); __stepT.set(k,a); } return a; }
+function stepTimes(ymd,step){ const k=TZ+"|"+ymd+"|"+step; let a=__stepT.get(k); if(!a){ a=[]; for(let m=0;m<=1440;m+=step) a.push(laDate(ymd,m)); if(__stepT.size>400) __stepT.clear(); __stepT.set(k,a); } return a; }
 function crossings(ymd,fn,thr,step=10){
   const T=stepTimes(ymd,step), out=[]; let prevT=T[0], prev=fn(prevT)-thr;
   for(let i=1;i<T.length;i++){
@@ -104,7 +106,7 @@ function targetFrom(v,t){ const g=geoTo(v,t); return {az:g.az, alt:appAlt(v.elev
 
 
 const __dayEvCache={};
-function dayEvents(v,ymd){ const c=(Math.round(v.lat*20)/20)+","+(Math.round(v.lon*20)/20), k=c+","+ymd; return __dayEvCache[k]||(__dayEvCache[k]=__dayEvKept(c,ymd)||__dayEvKeep(c,ymd,__dayEventsRaw(v,ymd))); }
+function dayEvents(v,ymd){ const c=(Math.round(v.lat*20)/20)+","+(Math.round(v.lon*20)/20)+","+TZ, k=c+","+ymd; return __dayEvCache[k]||(__dayEvCache[k]=__dayEvKept(c,ymd)||__dayEvKeep(c,ymd,__dayEventsRaw(v,ymd))); }
 /* Sun and moon times per place and day never change, so they are kept between visits (localStorage "ss2:dayev", today
    onward): a return visit worked out ~5,000 of them again, ~3 s of script time on a desktop (load profile, Nov 19).
    Stored exactly (milliseconds after local midnight, base 36), so results are identical. */
@@ -112,7 +114,7 @@ const DAYEV_KEYS=["astroDawn","civilDawn","sunrise","goldEndAM","goldStartPM","s
 let __dayEvStore=null, __dayEvT=0;
 function __dayEvLoad(){ if(__dayEvStore) return __dayEvStore; let j=null; try{ j=JSON.parse(localStorage.getItem("ss2:dayev")||"null"); }catch(e){}
   const today=laYMD(new Date()); __dayEvStore={};
-  if(j&&j.v===1&&j.d) for(const ymd in j.d) if(ymd>=today) __dayEvStore[ymd]=j.d[ymd];
+  if(j&&j.v===2&&j.d) for(const ymd in j.d) if(ymd>=today) __dayEvStore[ymd]=j.d[ymd];
   return __dayEvStore; }
 function __dayEvKept(c,ymd){ const row=(__dayEvLoad()[ymd]||{})[c]; if(!row) return null; const base=stepTimes(ymd,10)[0].getTime(), p=row.split(" "), o={};
   DAYEV_KEYS.forEach((k,i)=>{ o[k]=p[i]==="-"?null:new Date(base+parseInt(p[i],36)); }); return o; }
@@ -121,7 +123,7 @@ function __dayEvKeep(c,ymd,o){ const base=stepTimes(ymd,10)[0].getTime(), st=__d
   if(!__dayEvT) __dayEvT=setTimeout(__dayEvSave,4000);   // at most every 4 s (they arrive continuously while the week is ranked)
   return o; }
 function __dayEvSave(){ clearTimeout(__dayEvT); __dayEvT=0; if(!__dayEvStore) return;
-  try{ localStorage.setItem("ss2:dayev",JSON.stringify({v:1,d:__dayEvStore})); }catch(e){ if(typeof noteErr==="function") noteErr("dayev",e); } }
+  try{ localStorage.setItem("ss2:dayev",JSON.stringify({v:2,d:__dayEvStore})); }catch(e){ if(typeof noteErr==="function") noteErr("dayev",e); } }
 addEventListener("pagehide",()=>{ if(__dayEvT) __dayEvSave(); });
 function __dayEventsRaw(v,ymd){
   // remembered per instant: the four sun scans share their 145 step positions (they were each worked out four times;

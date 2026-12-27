@@ -38,6 +38,8 @@ CASES = [
  ("Hood River sunrise: views lead, not wildlife spots", (45.709, -121.521), {"maxDrive": 45}, "all", "sunrise", "max_life", [3, 1]),
  ("Grand Canyon sunrise: nothing beyond the travel limit", (36.0, -112.12), {"maxDrive": 45}, "all", "sunrise", "none_far", 10),
  ("Jackson wildlife morning: nothing behind a closed seasonal gate in the top 5 (Nov 19: Jenny Lake led, Teton Park Road shut)", (43.48, -110.762), {"maxDrive": 60}, "life", "morning", "none_closed", 5),
+ ("Pacific phone, Washougal then Bar Harbor: sunrise in Eastern time (testers saw +3 h; roadmap 7.4)", (45.582, -122.353), {}, "all", "sunrise", "tz", (44.388, -68.204, "Bar Harbor", "America/New_York")),
+ ("Pacific phone, Washougal then Moab: sunrise in Mountain time (testers saw -3 h; roadmap 7.4)", (45.582, -122.353), {}, "all", "sunrise", "tz", (38.573, -109.55, "Moab", "America/Denver")),
  ("Washougal: no script errors on load (Nov 19: depth.js 'ns is not defined')", (45.582, -122.353), {"maxDrive": 60}, "all", "sunrise", "no_errors", 0),
  ("Washougal -> Santa Monica without a reload: no Gorge panels left (Dec 11-12 user tests: Mt. Hood and fresh-snow cards stayed)", (45.582, -122.353), {"maxDrive": 60}, "all", "sunrise", "switch",
   [(34.0195, -118.4912, "Santa Monica"), ["Mt. Hood", "Mt. Adams", "St. Helens", "Rainier", "Multnomah", "Fruit Valley"]]),
@@ -64,6 +66,27 @@ SWITCH = """(async ([lat, lon, label, words]) => {
   const txt = document.querySelector("main").innerText, seen = words.filter(w => txt.includes(w));
   return { stale, seen, loc: k };
 })"""
+
+TZJS = """(async ([lat, lon, label]) => {
+  const t0 = Date.now(); while (!WX && Date.now() - t0 < 30000) await new Promise(r => setTimeout(r, 500));
+  setLoc({ lat, lon, label, src: "search", at: Date.now() }, true); await new Promise(r => setTimeout(r, 3000));
+  const ymd = laYMD(new Date(Date.now() + 864e5)), ev = dayEvents({ lat, lon }, ymd);
+  return { tz: TZ, ymd, sunrise: ev.sunrise ? ev.sunrise.toISOString() : null, shown: fmtT(ev.sunrise) };
+})"""
+
+
+def _noaa_sunrise(lat, lon, ymd):
+    """Independent sunrise (UTC) by the NOAA solar equations, for the time-zone check (roadmap 7.4)."""
+    import math, datetime as dt
+    d = dt.date.fromisoformat(ymd); n = d.timetuple().tm_yday
+    for _ in range(2):
+        g = 2 * math.pi / 365 * (n - 1 + (6 - 12) / 24)
+        eq = 229.18 * (0.000075 + 0.001868 * math.cos(g) - 0.032077 * math.sin(g) - 0.014615 * math.cos(2 * g) - 0.040849 * math.sin(2 * g))
+        de = 0.006918 - 0.399912 * math.cos(g) + 0.070257 * math.sin(g) - 0.006758 * math.cos(2 * g) + 0.000907 * math.sin(2 * g) - 0.002697 * math.cos(3 * g) + 0.00148 * math.sin(3 * g)
+        ha = math.degrees(math.acos(math.cos(math.radians(90.833)) / (math.cos(math.radians(lat)) * math.cos(de)) - math.tan(math.radians(lat)) * math.tan(de)))
+        mins = 720 - 4 * (lon + ha) - eq
+    return dt.datetime(d.year, d.month, d.day, tzinfo=dt.timezone.utc) + dt.timedelta(minutes=mins)
+
 
 NOWX = r"""(() => { const v = document.querySelector("#v-now"), bad = [];
   const sc = [...v.querySelectorAll(".pick .score, .winchip .score, .daytab small")].map(x => x.textContent.trim()).filter(t => /\d/.test(t));
@@ -121,6 +144,16 @@ async def main():
                 await pg.goto(URL); await pg.wait_for_timeout(12000)
                 if rule == "no_wx":
                     bad = await pg.evaluate(NOWX); ok, why = judge(rule, arg, bad)
+                    res.append({"case": name, "ok": ok, "why": why, "top3": []}); await c.close()
+                    print(("PASS " if ok else "FAIL ") + name, "|", "; ".join(why), flush=True); continue
+                if rule == "tz":   # switch from the start place to another zone; sunrise shown must match that zone
+                    import datetime as dt
+                    from zoneinfo import ZoneInfo
+                    la2, lo2, lab, zone = arg
+                    r = await pg.evaluate(TZJS, [la2, lo2, lab]); why = [f"zone {r['tz']}", f"shown {r['shown']}"]
+                    exp = _noaa_sunrise(la2, lo2, r["ymd"]); got = dt.datetime.fromisoformat(r["sunrise"].replace("Z", "+00:00")) if r.get("sunrise") else None
+                    want = exp.astimezone(ZoneInfo(zone)).strftime("%-I:%M"); why.append(f"expected ~{want} {zone.split('/')[-1]}")
+                    ok = r["tz"] == zone and got is not None and abs((got - exp).total_seconds()) < 600 and abs(int(r["shown"].split(":")[0]) - int(want.split(":")[0])) % 12 <= 0
                     res.append({"case": name, "ok": ok, "why": why, "top3": []}); await c.close()
                     print(("PASS " if ok else "FAIL ") + name, "|", "; ".join(why), flush=True); continue
                 if rule == "switch":
