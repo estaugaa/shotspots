@@ -176,7 +176,7 @@ trip planner, Chicago/NYC first-timer. Caveats: 6 shared one browser profile (sa
   the weather service down", tests/test_missing_data.py.
 - 7.4 Time-zone safety: the persisted sun-time cache (ss2:dayev) and laDate's offset/base/step caches are keyed by place
   and date, not zone; key them by TZ too. Reported +3 h at Bar Harbor and -3 h at Moab; not reproduced clean (likely
-  shared-profile), so hardening plus a test: Eastern place on a Pacific-zone phone. todo
+  shared-profile), so hardening plus a test: Eastern place on a Pacific-zone phone. doing (main, Dec 27)
 - 7.5 First open and travel: ask where you are (or GPS) instead of opening on Washougal; welcome line names the current
   place (app/forms.js:80 is fixed text); quick picks = recent places + near the current place; zone label when the place's
   zone differs from the phone's; search results labelled by type ("Chicago" showed "South Chicago Township"; two identical
