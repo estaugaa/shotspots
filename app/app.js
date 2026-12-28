@@ -802,10 +802,27 @@ function skyBars(sk) {
   return `<div class="sky">${row("High cloud", sk.high)}${row("Mid cloud", sk.mid)}${row("Low cloud", sk.low, "low")}${sk.block != null ? row("Horizon", sk.block, "low") : ""}</div>`;
 }
 function scoreCls(n) { return n >= 70 ? "s-hi" : n >= 45 ? "s-mid" : "s-lo"; }
+// Night list essentials on the card itself (roadmap 7.9; was only on the spot page): darkness class and the Milky Way
+// core window at this spot (above 10 deg in full darkness; field.js), remembered per spot and night.
+const __mwMemo = new Map();
+function mwText(s, w) {
+  if (typeof coreWindow !== "function") return "";
+  const ymd = laYMD(w.start), k = s.id + "|" + ymd + "|" + TZ; if (__mwMemo.has(k)) return __mwMemo.get(k);
+  let t = ""; try { const cw = coreWindow(s, ymd, dayEvents(s, ymd)); t = cw.none ? "Milky Way core not up in the dark" : `Milky Way core ${fmtT(cw.a)}–${fmtT(cw.b)}`; } catch (e) { noteErr("mw window", e); }
+  if (__mwMemo.size > 2000) __mwMemo.clear(); __mwMemo.set(k, t); return t;
+}
+function nightEssentials(x, w) { return [x.f.sqm != null && typeof bortleLabel === "function" ? bortleLabel(x.f.sqm) + " sky" : "", mwText(x.s, w)].filter(Boolean).join(" · "); }
+// aurora at your latitude from the Kp forecast: a rule of thumb (ESTIMATED), the aurora's edge moving ~2.2 deg of
+// latitude per Kp step (about 55 N at Kp 5, 46 N at Kp 9 in the US); seen low on the north horizon ~5 deg beyond it
+function auroraAtLat(lat) {
+  const kp = Math.max((typeof LIVE !== "undefined" && LIVE.kpNow && Date.now() - LIVE.kpNow.at < 3 * 36e5) ? LIVE.kpNow.kp : 0, KP && KP.max || 0);
+  if (!kp) return ""; const edge = 66 - 2.2 * kp;
+  return `Aurora: Kp ${kp.toFixed(1)} forecast; ${lat >= edge ? "likely visible here" : lat >= edge - 5 ? "possible low on the northern horizon" : "not at your latitude"} (estimate)`;
+}
 function pickRow(x, w) {
   const nw = !haveWx(), leave = x.leave, soon = !nw && leave - Date.now() < 3 * 36e5;
   return `<button class="pick" data-spot="${x.s.id}">${nw ? `<span class="score s-none" title="No score until the forecast is in" aria-label="no score yet">–</span>` : `<span class="score ${scoreCls(x.f.n)}">${x.f.n}</span>`}
-    <span><b>${esc(x.s.name)}</b><small class="cat">${esc(((D.CATS || {})[primaryCat(x.s)] || {}).label || "")}</small><small>${esc(x.f.why.slice(0, 2).join("; ") || x.s.region)}</small></span>
+    <span><b>${esc(x.s.name)}</b><small class="cat">${esc(((D.CATS || {})[primaryCat(x.s)] || {}).label || "")}</small><small>${esc(x.f.why.slice(0, 2).join("; ") || x.s.region)}</small>${w && w.kind === "night" ? `<small class="nightess">${esc(nightEssentials(x, w))}</small>` : ""}</span>
     <span class="drive">${fmtDur(x.d)}<small>${soon ? (leave < Date.now() ? "leave now" : "leave " + fmtT(leave)) : esc(x.s.region.split(" · ")[0])}</small></span></button>`;
 }
 
@@ -921,6 +938,7 @@ function renderNow() {
     <p class="muted wtime">${timeTxt}</p>`;
   if (v) h += `<p class="verdict ${v.cls}">${v.txt}</p><p class="why">${esc(sk ? sk.why.join(", ") : (WX ? "No forecast for this place." : loadWx.retry ? "The forecast service is busy; trying again in a few seconds…" : "Loading the forecast…"))}</p>${skyLine(sk)}`;
   else { const c = hourAt(nearestPt(LOC, 60), w.peak); h += `<p class="verdict ${c && c.cc <= 20 ? "good" : "mid"}">${c ? (c.cc <= 20 ? "Clear and dark enough for stars" : c.cc <= 50 ? "Partly cloudy: gaps for stars" : "Cloudy: skip the stars") : "Forecast doesn't reach this far yet"}</p>
+    <p class="muted">${esc([mwText({ id: "loc", lat: LOC.lat, lon: LOC.lon }, w) + (mwText({ id: "loc", lat: LOC.lat, lon: LOC.lon }, w) ? " here" : ""), auroraAtLat(LOC.lat)].filter(Boolean).join(". "))}</p>
     <button class="chip" data-v="sky" style="margin:4px 0 8px">Night sky details: Milky Way, moon, planets ›</button>`; }
   // the headline is for where you are; say so (under the picks, so it can't push them down when it appears late)
   let forHere = "";
