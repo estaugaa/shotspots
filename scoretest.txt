@@ -1,0 +1,8 @@
+captured Washougal sunrise: 10 ranked
+captured Washougal sunset: 10 ranked
+captured Washougal night: 10 ranked
+captured Washougal wildlife morning: 10 ranked
+captured Grand Canyon sunrise: 10 ranked
+captured Yosemite sunset: 10 ranked
+471 responses, 9.0 MB
+expected.json updated (6 cases)
