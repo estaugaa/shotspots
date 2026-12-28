@@ -1,0 +1,7 @@
+PASS Washougal sunrise | 49 Willamette Falls overlook (Hwy 99E, Oregon City); 48 Kelley Point Park (Columbia–Willamette confluence vista); 48 Multnomah Falls
+PASS Washougal sunset | 48 Willamette Falls overlook (Hwy 99E, Oregon City); 33 Hathaway & Schmid Family Parks (Washougal River bend); 35 Multnomah Falls
+PASS Washougal night | 56 Steamboat Landing Park dock (Washougal); 61 Fort Vancouver (reconstructed stockade); 56 Moonset down NE 4th Ave into the Camas mill (lunar standstill)
+PASS Washougal wildlife morning | 90 Crystal Springs Rhododendron Garden; 81 Whitaker Ponds Nature Park; 83 Koll Center Wetlands Area
+PASS Grand Canyon sunrise | 64 Yavapai Point; 63 Trailview Overlook; 63 Powell Point
+PASS Yosemite sunset | 31 Bridalveil Fall; 28 Lower Yosemite Fall; 28 Upper Yosemite Fall
+6/6 match. If the change is intended: run scoretest.yml with mode=update (or on a branch, push a commit whose message contains [scoretest:update]).
