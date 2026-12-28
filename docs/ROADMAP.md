@@ -194,7 +194,10 @@ trip planner, Chicago/NYC first-timer. Caveats: 6 shared one browser profile (sa
 - 7.7 Spot data: seasonal road closures (Tioga Rd, Glacier Point Rd: NPS status or a hand list) drop or mark spots; types
   (Mather Point typed as a birding hotspot, a cave #1 for a light window, Union Station "out of season"); subtropical
   seasons (Anhinga Trail "out of season" in December) and duplicate spots; boat-only spots (Boca Chita) not given drive
-  times; rare birds by true distance, no private locations, no duplicates. todo
+  times; rare birds by true distance, no private locations, no duplicates. partly done (Dec 27: seasonal closures for
+  Tioga, Glacier Point, Trail Ridge, North Rim, Going-to-the-Sun, Crater Lake rim, Rainier Sunrise (always-closed windows
+  from NPS); boat-only spots off lists (7.10); bird hotspots duplicating a mapped view hidden outside Wildlife (48);
+  caves already halved in light windows. Left: Union Station season, subtropical seasons, rare-bird distance/privacy.)
 - 7.8 Event rules: wet-sand reflections only at low tide <= ~2 ft (claimed at 4.3 ft); bird-gathering normal from visits
   that reported the species (Samish Flats swans/eagles "usually none": a median over non-reports) before it is graded;
   moments respect the travel range (Rainier snow under a 2 h limit). todo

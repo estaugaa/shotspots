@@ -45,6 +45,10 @@ async function loadSeed() {
   setTimeout(() => want.filter(k => seedHas("seedhours", k)).forEach(k => fetch(`feed/seedhours/${k}.json`).then(r => r.ok ? r.json() : null).then(j => { if (j && typeof SEEDHOURS !== "undefined") Object.assign(SEEDHOURS, j); }).catch(e => noteErr("spot tiles", e))), 2500);   // photos & sightings per spot (pipeline/seedpop.py)
   let added = 0;
   got.forEach((t, i) => { if (!t) return; SEED.tiles.add(want[i]);
+    // a bird hotspot within 400 m of a mapped view is the same place ("Grand Canyon NP: Mather Point" 60 m from Mather
+    // Point): kept for the Wildlife filter, hidden from the other lists so the view stands alone (roadmap 7.7; 48 nationally)
+    const views = t.spots.filter(v => v.kind === "viewpoint" || v.kind === "peak" || v.kind === "lookout");
+    t.spots.forEach(x => { if (x.kind === "hotspot") { const v = views.find(v => km(x, v) < 0.4); if (v) x.dupOf = v.id; } });
     for (const x of t.spots) { if (byId[x.id] || real.some(s => Math.abs(s.lat - x.lat) < 0.004 && Math.abs(s.lon - x.lon) < 0.006)) continue;
       const ps = ((fd("photostats") || {}).spots || {})[x.id];   // learned from when people photograph it
       if (/bridge|landmark/.test(x.kind) && x.cats) x.cats = x.cats.map(c => c === "historic" ? "landmark" : c);
@@ -126,3 +130,7 @@ fetch("feed/icons.json").then(r => r.ok ? r.json() : null).then(j => {
     SPOTS.push(s); byId[s.id] = s; c++; }
   if (c && typeof render === "function" && typeof BOOT !== "undefined" && !BOOT.core) { clearTimeout(SEED._it); SEED._it = setTimeout(render, 600); }   // after the first screen: next redraw
 }).catch(e => noteErr("spot tiles", e));
+
+// duplicates of a mapped view (see loadSeed) stay out of every list but Wildlife
+const _rankDup = rankFor;
+rankFor = function (w, filter) { return UI.group === "life" ? _rankDup(w, filter) : _rankDup(w, s => !s.dupOf && (!filter || filter(s))); };
