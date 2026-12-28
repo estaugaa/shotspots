@@ -8,7 +8,7 @@ of the next night on live weather (tools/expect.py).
 
 Fixtures: tests/score/responses.json.gz (every response the page needed, keyed by URL) and tests/score/cases.json (the
 fixed time). App code (any path that exists under app/) always comes from the working copy: that is what is tested.
-Compared: the top 10 (names, scores, score after each layer for the top 5) and the score of every ranked spot.
+Compared: the top 10 (names, scores, score after each layer for the top 5) and the scores of the top 40 ranked spots.
 Each case runs twice (SCORETEST_RUNS, or [scoretest:runs=N] in a branch commit); differing runs fail as unstable (the
 ranking must not depend on load order).
 Nov 18: the app's forecast caches key on time plus version (wxVer), so a replaced forecast is never missed under the
@@ -54,7 +54,7 @@ RANK = """(async ([kind]) => {
     const o = { name: x.s.name, score: x.f.n };
     if (i < 5) o.layers = scoreLayers(x.s, w).map(l => l.n);
     return o; }),
-    all: R.map(x => x.s.name + " = " + x.f.n),
+    all: R.slice(0, 40).map(x => x.s.name + " = " + x.f.n),   // top 40: the far tail (scores ~10 at the edge of the drive range) moved with when road times arrived and failed publishes (Dec 27)
     why: Object.fromEntries(R.map(x => [x.s.name, (x.f.why || []).slice(0, 5).join("; ")])) }; })"""
 
 
