@@ -1,0 +1,21 @@
+........................................................................ [ 60%]
+........F......................................                          [100%]
+=================================== FAILURES ===================================
+________________________ test_place_droppers_registered ________________________
+
+    def test_place_droppers_registered():
+>       assert "function dropStale()" in js("app.js") and re.search(r"function setLoc\([^)]*\) \{\s*LOC = [^\n]*dropStale\(\)", js("app.js"))
+E       AssertionError: assert ('function dropStale()' in '/* ShotSpots 2 — a personal field app for landscape & wildlife photography around Washougal.\n   Everything runs on t....observe(t); }\n{ const _rnF = renderNow; renderNow = function () { _rnF.apply(this, arguments); addFiltNote(); }; }\n' and None)
+E        +  where '/* ShotSpots 2 — a personal field app for landscape & wildlife photography around Washougal.\n   Everything runs on t....observe(t); }\n{ const _rnF = renderNow; renderNow = function () { _rnF.apply(this, arguments); addFiltNote(); }; }\n' = js('app.js')
+E        +  and   None = <function search at 0x7faea53ef1a0>('function setLoc\\([^)]*\\) \\{\\s*LOC = [^\\n]*dropStale\\(\\)', '/* ShotSpots 2 — a personal field app for landscape & wildlife photography around Washougal.\n   Everything runs on t....observe(t); }\n{ const _rnF = renderNow; renderNow = function () { _rnF.apply(this, arguments); addFiltNote(); }; }\n')
+E        +    where <function search at 0x7faea53ef1a0> = re.search
+E        +    and   '/* ShotSpots 2 — a personal field app for landscape & wildlife photography around Washougal.\n   Everything runs on t....observe(t); }\n{ const _rnF = renderNow; renderNow = function () { _rnF.apply(this, arguments); addFiltNote(); }; }\n' = js('app.js')
+
+tests/test_place_caches.py:19: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_place_caches.py::test_place_droppers_registered - AssertionError: assert ('function dropStale()' in '/* ShotSpots 2 — a personal field app for landscape & wildlife photography around Washougal.\n   Everything runs on t....observe(t); }\n{ const _rnF = renderNow; renderNow = function () { _rnF.apply(this, arguments); addFiltNote(); }; }\n' and None)
+ +  where '/* ShotSpots 2 — a personal field app for landscape & wildlife photography around Washougal.\n   Everything runs on t....observe(t); }\n{ const _rnF = renderNow; renderNow = function () { _rnF.apply(this, arguments); addFiltNote(); }; }\n' = js('app.js')
+ +  and   None = <function search at 0x7faea53ef1a0>('function setLoc\\([^)]*\\) \\{\\s*LOC = [^\\n]*dropStale\\(\\)', '/* ShotSpots 2 — a personal field app for landscape & wildlife photography around Washougal.\n   Everything runs on t....observe(t); }\n{ const _rnF = renderNow; renderNow = function () { _rnF.apply(this, arguments); addFiltNote(); }; }\n')
+ +    where <function search at 0x7faea53ef1a0> = re.search
+ +    and   '/* ShotSpots 2 — a personal field app for landscape & wildlife photography around Washougal.\n   Everything runs on t....observe(t); }\n{ const _rnF = renderNow; renderNow = function () { _rnF.apply(this, arguments); addFiltNote(); }; }\n' = js('app.js')
+1 failed, 118 passed in 8.22s
