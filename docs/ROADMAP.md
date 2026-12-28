@@ -202,7 +202,10 @@ trip planner, Chicago/NYC first-timer. Caveats: 6 shared one browser profile (sa
   that reported the species (Samish Flats swans/eagles "usually none": a median over non-reports) before it is graded;
   moments respect the travel range (Rainier snow under a 2 h limit). todo
 - 7.9 Night list essentials: darkness class, moon-free window and Milky Way core window per spot, Kp as "visible at your
-  latitude?" on the list, not behind "Night sky details". todo
+  latitude?" on the list, not behind "Night sky details". done (Dec 27: each night card shows Bortle and the Milky Way
+  core window; the header adds the core window here and aurora likely / possible low north / not at your latitude from
+  Kp (estimate); checked live at Little Rock with tools/nightcheck.py. 7.11: the "sure" label no longer runs into the
+  next word.)
 - 7.10 Ranking checks at national parks: Acadia sunrise top 6 tied at 67 with a birding reason leading, Cadillac #11, Bass
   Harbor Head Light and Jordan Pond missing; re-check in a clean context with the All filter (may be a leftover filter),
   then tie-break on facing and horizon. done (Dec 24: Bear, Baker and Egg Rock lights led as 8-20 min 'drives' (OSRM routes to

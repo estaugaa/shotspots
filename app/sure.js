@@ -98,7 +98,7 @@ function deckChance(s, w) { const k = typeof skyAt === "function" ? skyAt(s, w) 
 function sureTag(s, w, f) {
   const c = sureFor(s, w, f); if (!c) return "";
   const tip = `How sure: ${c.word}. ${c.basis[0].toUpperCase() + c.basis.slice(1)}${c.down.length ? "; less sure because it " + c.down.join(" and ") : ""}.`;
-  return `<span class="sure sure-${c.lvl}" title="${esc(tip)}" aria-label="${esc(tip)}">${c.word}${c.measured ? "" : "<sup>est</sup>"}</span>`;
+  return `<span class="sure sure-${c.lvl}" title="${esc(tip)}" aria-label="${esc(tip)}">${c.word}${c.measured ? "" : " <sup>est</sup>"}</span> `;   // spaces: the label ran into the next word ("sureestCoast", roadmap 7.11)
 }
 const _pickRowS = pickRow;
 pickRow = function (x, w) {
