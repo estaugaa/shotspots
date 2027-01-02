@@ -1,0 +1,1 @@
+{"ok":true,"kind":"MEASURED","note":"279 moments measured from 77 GOES scans; 0 left; graded: align 78% of 2735/8623 shown, aurora 61% of 273/336 shown, birds 33% of 174/242, fog 0% of 13/13, meteors 68% of 277/366 shown, snow 18% of 2009/2946","at":"2027-01-01T19:22:16Z","secs":486.5,"soft":{"birds: grading":{"n":35,"first":"HTTPError: HTTP 429"}}}

@@ -1,0 +1,92 @@
+[
+ {
+  "id": "r-yacolt-falls-big-tree-creek-moulton-falls-park",
+  "name": "Yacolt Falls (Big Tree Creek, Moulton Falls Park)",
+  "region": "Clark County \u00b7 East Fork Lewis",
+  "cats": [
+   "waterfall",
+   "fallcolor"
+  ],
+  "lat": 45.83399,
+  "lon": -122.38586,
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   10,
+   11,
+   12
+  ],
+  "effort": "short",
+  "light": "overcast",
+  "tip": "A near-vertical plunge on Big Tree Creek (about 22-28 ft depending on the survey) just above its meeting with the East Fork Lewis, with a second small drop under a footbridge. It is a separate subject from the arched bridge at Moulton Falls a few minutes' walk away, so the two make one overcast morning. Shoot on soft grey days after rain for even light on the dark basalt; stairs lead down toward the base when the footbridge is open.",
+  "lens": "16-50 at 16-24 mm from the stairs for the whole drop and bridge; 27 mm for a clean frame of the plunge; 70-300 for abstracts of the curtain from the road side. Polarizer helps on wet rock.",
+  "alert": "The footbridge at the falls is closed in winter; the winter view is from the main parking lot side on NE Lucia Falls Road.",
+  "park": [
+   45.832194,
+   -122.391372
+  ],
+  "sources": [
+   [
+    "The Reflector: Moulton Falls Regional Park has many features",
+    "https://thereflector.com/stories/from-an-iconic-bridge-to-swift-waters-to-waterfalls-moulton-falls-regional-park-has-many-features,329200"
+   ],
+   [
+    "Northwest Waterfall Survey: Waterfalls in Clark County",
+    "https://www.waterfallsnorthwest.com/Washington/County/Clark"
+   ],
+   [
+    "Clark County: Moulton Falls Regional Park",
+    "https://clark.wa.gov/public-works/moulton-falls-regional-park"
+   ]
+  ],
+  "confidence": "medium",
+  "researched": "2026-12-27",
+  "reviewed": false
+ },
+ {
+  "id": "r-yale-bridge-1932-suspension-bridge-over-lake-mer",
+  "name": "Yale Bridge (1932 suspension bridge over Lake Merwin)",
+  "region": "Clark/Cowlitz \u00b7 Lewis River reservoirs",
+  "cats": [
+   "historic",
+   "birds",
+   "reflection"
+  ],
+  "lat": 45.9611,
+  "lon": -122.372,
+  "months": [
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "effort": "road",
+  "light": "both",
+  "tip": "Washington's only short-span steel suspension bridge (c.1932, National Register 1982): a 300 ft clear span carrying SR 503 about 50 ft above the flooded Lewis River at the head of Lake Merwin. Shoot from the free Yale Bridge water-access point for the towers and cables over still water at sunrise or sunset. Ospreys nest on the brackets supporting the towers, so spring and summer add a wildlife frame to a historic one.",
+  "lens": "16-50 at 16-20 mm from the shoreline for the full span and reflection; 70-300 at 200-300 mm for ospreys on the tower nests (stay well back).",
+  "alert": "Active state highway bridge: shoot from the shore access, not from the deck or roadway. Give nesting ospreys space.",
+  "sources": [
+   [
+    "Clark County: Yale Bridge",
+    "https://clark.wa.gov/community-planning/yale-bridge"
+   ],
+   [
+    "Yale Bridge (Wikipedia via Wikiwand)",
+    "https://wikiwand.com/en/Yale_Bridge"
+   ],
+   [
+    "Islands: Lake Merwin getaway (Yale Bridge access point)",
+    "https://www.islands.com/2187628/lake-merwin-between-portland-seattle-washington-best-fishing-lake-mountain-getaway-camping-recreation/"
+   ]
+  ],
+  "confidence": "high",
+  "researched": "2026-12-27",
+  "reviewed": false
+ }
+]

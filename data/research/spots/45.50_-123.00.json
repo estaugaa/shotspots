@@ -1,0 +1,51 @@
+[
+ {
+  "id": "r-kelley-point-park-columbia-willamette-confluence",
+  "name": "Kelley Point Park (Columbia\u2013Willamette confluence vista)",
+  "region": "Portland \u00b7 North Portland",
+  "cats": [
+   "vista",
+   "coast",
+   "birds",
+   "wildlife"
+  ],
+  "lat": 45.65,
+  "lon": -122.764,
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "effort": "short",
+  "light": "sunset",
+  "tip": "The vista point at the tip of the peninsula looks out where the Willamette pours into the Columbia, with ocean-going ships passing on both rivers. From the point you face west and north-west down the Columbia, so sunset and the half hour after it are the time; a big freighter crossing the glow is the shot worth waiting for. Osprey and bald eagles work the cottonwoods along the shore. Walk from the main lot on the paved path through the cottonwood forest, about 500 m.",
+  "lens": "70-300 for ships and eagles against the sunset; 16-50 for the wide confluence with the sky; 27 for a handheld walk-around.",
+  "alert": "Trail construction ran from May to late fall 2026; the gravel canoe-launch lot near the entrance may still be closed or limited. No entering the water (unsafe currents). Park hours 7am\u201310pm.",
+  "park": [
+   45.64626,
+   -122.76185
+  ],
+  "sources": [
+   [
+    "Kelley Point Park | Portland.gov",
+    "https://www.portland.gov/parks/kelley-point-park"
+   ],
+   [
+    "Kelley Point Park - Wikipedia",
+    "https://en.wikipedia.org/wiki/Kelley_Point_Park"
+   ]
+  ],
+  "confidence": "medium",
+  "researched": "2026-12-13",
+  "reviewed": false
+ }
+]

@@ -1,0 +1,182 @@
+{
+ "gen": "2026-12-28T15:55:57Z",
+ "week_from": "2026-12-21",
+ "sources": [
+  {
+   "id": "webcams",
+   "title": "Webcams at sunrise/sunset",
+   "kind": "MEASURED",
+   "value": 0.272,
+   "unit": "Spearman, sky formula vs webcam colour",
+   "n": 13860,
+   "extra": "sun-facing cameras 0.288 (n=4409)",
+   "prev": 0.248
+  },
+  {
+   "id": "rated_photos",
+   "title": "Rated sky photos (CLIP)",
+   "kind": "MODELED",
+   "value": 0.183,
+   "unit": "Spearman, sky formula vs 'vivid sky'",
+   "n": 16600,
+   "extra": "webcam frames 0.27 (n=8423)",
+   "prev": 0.187
+  },
+  {
+   "id": "outcomes",
+   "title": "Your outing logs",
+   "kind": "MEASURED",
+   "value": 0,
+   "unit": "logged this week (1 in all)",
+   "n": null,
+   "extra": "1 logs with colour; the forecast is scored from 10",
+   "prev": 0
+  },
+  {
+   "id": "fog_lowcloud",
+   "title": "Fog and low cloud vs airports (day ahead)",
+   "kind": "MEASURED",
+   "value": 0.59,
+   "unit": "low cloud: share of cloudy mornings/evenings forecast",
+   "n": 2928,
+   "extra": "low cloud right 62% of the time vs 64% always guessing the usual; fog: 24% of 268 foggy mornings/evenings forecast, 63% of fog forecasts wrong; shadow so far: 848 dawns, fog 0.12, Brier model 0.094 vs climatology 0.111",
+   "prev": 0.6
+  },
+  {
+   "id": "scoretest",
+   "title": "Publish checks (tests + scoring test)",
+   "kind": "MEASURED",
+   "value": "5/11",
+   "unit": "passed this week",
+   "n": 11,
+   "extra": "last: 6/6 places with the expected top picks; failed: d10a1f75, 9338ed4c, 98b04df2, a373b338, 30b50225, 30b50225",
+   "prev": null
+  },
+  {
+   "id": "expectations",
+   "title": "Nightly expectations",
+   "kind": "MEASURED",
+   "value": "25/25",
+   "unit": "passed last night",
+   "n": 18,
+   "extra": "Acadia sunrise: Cadillac Mountain near the top (failed 8 of 18 runs); Denver sunset: no airport control tower near the top (Nov 16-23: 'Former Stapleton Airport Control Tower' led, on the airport's Wikidata fame) (failed 1 of 18 runs); Acadia sunrise: no boat-only island spot in the top 5 (Dec 23: Bear, Baker and Egg Rock lights led as 8-20 min drives) (failed 1 of 18 runs); Cannon Beach sunset: Haystack Rock in the top 4 (Nov 18-23: #5-19 or unlisted on 12 of 16 runs; the hourly cloud model docked only hand spots) (failed 1 of 18 runs)",
+   "prev": "19/21"
+  }
+ ],
+ "decisions": [
+  {
+   "date": "2026-12-27",
+   "text": "Night essentials on the list (roadmap 7.9): each night card shows the spot's sky darkness (Bortle) and its Milky Way core window (above 10 deg in full darkness); the night header adds the core window here and an aurora line 'likely / possible low on the northern horizon / not at your latitude' from the Kp forecast (rule of thumb: edge ~66 - 2.2 x Kp deg N; labelled an estimate)."
+  },
+  {
+   "date": "2026-12-27",
+   "text": "Seasonal roads (roadmap 7.7): area rules for Tioga Rd, Glacier Point Rd (two boxes that leave Yosemite Valley out), Trail Ridge Rd, Grand Canyon North Rim, Going-to-the-Sun alpine section, Crater Lake Rim Drive (Rim Village left out) and Mount Rainier's Sunrise Rd. Each window is the part closed every year (latest usual close to earliest usual open, from NPS pages), so an open road is never shown \u2026"
+  },
+  {
+   "date": "2026-12-27",
+   "text": "Duplicate hotspots (7.7): an eBird hotspot within 400 m of a mapped viewpoint, summit or lookout is the same place; it stays in the Wildlife filter and is hidden from the other lists (48 nationally, e.g. 'Grand Canyon NP: Mather Point'). View-named hotspots away from a mapped view (435, often lakeshore points) are left alone. Caves in light windows were already halved."
+  },
+  {
+   "date": "2026-12-27",
+   "text": "Time zones (roadmap 7.4): the day-offset, day-base and step-time caches were keyed by date only, so a Pacific offset cached first was reused after moving to Bar Harbor or Moab (every time shifted by the zone difference: the +3 h / -1 h testers saw). All are keyed by zone now; the saved sun-time store is v2 (keyed by place and zone; v1 rows dropped); the zone is set the moment the place changes \u2026"
+  },
+  {
+   "date": "2026-12-24",
+   "text": "Parks vs refuges (roadmap 7.15): a starter spot from an OSM nature reserve is a wildlife refuge only if its name or protection title says wildlife/refuge/bird/WMA/sanctuary/marsh/game/habitat/wetland; otherwise, if it is a state or national unit (state park/forest, recreation area, national park/monument/seashore, wilderness), kind 'park', cats vista then wildlife; city parks stay as they were \u2026"
+  },
+  {
+   "date": "2026-12-24",
+   "text": "Calendar (roadmap 7.14): Northwest wildlife seasons show only within 200 km of one of their spots; the Gorge monthly field guide only within 400 km of the Gorge; full and new moon are the brightest and darkest day (two tests both fired for one full moon; the new-moon threshold ran ~2 days early); no 'over the Gorge' wording. Elsewhere the calendar shows alignments, meteor showers and moon phases \u2026"
+  },
+  {
+   "date": "2026-12-23",
+   "text": "Boat-only spots (roadmap 7.10): a starter spot on an OpenStreetMap island with no road reaching it (none crossing the shore, no proper road on it) is kept off the ranked lists; on the map and spot page it is halved and says \"boat access, or a distant view from shore\" (halving alone left them leading at 20-25 on a storm-surf morning) (pipeline/boatonly.py monthly, app/boatonly.js). OSRM routes to \u2026"
+  },
+  {
+   "date": "2026-12-23",
+   "text": "Ties: spots whose scores round to the same number are ordered by fit to this light (spot made for sunrise/sunset), then photographers, then exact score; was spot id (testers: Acadia's top 6 at 67). Horizon not used: the hz field means different things in different files."
+  },
+  {
+   "date": "2026-12-23",
+   "text": "'Cadillac near the top' fails on overcast mornings by design (flat light: summit inside the cloud scores low); it stays as a check but is weather-dependent."
+  }
+ ],
+ "tuner": [
+  {
+   "at": "2026-12-21",
+   "change": "shadow no change: best fit {'canvasFloor': 0.6, 'lowBroken': 0.7, 'lowDeck': 0.4} better held-out on photos, colour (1 truth family); needs cameras and photos; webcams 0.133 vs 0.125 (31 days); camvivid 0.281 vs 0.276 (31 days); photos 0.206 vs 0.185 (2579 days); colour 0.232 vs 0.178 (707 days)",
+   "rollback": false
+  }
+ ],
+ "tuner_note": null,
+ "stale": [
+  {
+   "job": "leadgrade",
+   "problem": "soft",
+   "runs": 3,
+   "rerun": null,
+   "note": "leadgrade: forecast request: ReadTimeout: HTTPSConnectionPool(host='api.open-meteo.com', port=443): Read timed out. (read timeout=90) (3 runs in a row)"
+  },
+  {
+   "job": "leadgrade",
+   "problem": "soft",
+   "runs": 3,
+   "rerun": null,
+   "note": "ensemble: request: ReadTimeout: HTTPSConnectionPool(host='ensemble-api.open-meteo.com', port=443): Read timed out. (read timeout=60) (3 runs in a row)"
+  },
+  {
+   "job": "moments",
+   "problem": "soft",
+   "runs": 16,
+   "rerun": null,
+   "note": "moments: cloud forecast: HTTPError: 429 Client Error: Too Many Requests for url: https://api.open-meteo.com/v1/forecast?latitude=33.783%2C33.959%2C33.500%2C33.481%2C33.616%2C33.621%2C33.612%2C33.5 (16 runs in a row)"
+  },
+  {
+   "job": "moments",
+   "problem": "soft",
+   "runs": 16,
+   "rerun": null,
+   "note": "winter: summit snow forecast: HTTPError: HTTP 429 (16 runs in a row)"
+  },
+  {
+   "job": "moments",
+   "problem": "soft",
+   "runs": 16,
+   "rerun": null,
+   "note": "birds: history: HTTPError: HTTP 429 (16 runs in a row)"
+  },
+  {
+   "job": "moments",
+   "problem": "soft",
+   "runs": 11,
+   "rerun": null,
+   "note": "birds: grading: HTTPError: HTTP 429 (11 runs in a row)"
+  },
+  {
+   "job": "momsat",
+   "problem": "soft",
+   "runs": 11,
+   "rerun": null,
+   "note": "birds: grading: HTTPError: HTTP 429 (11 runs in a row)"
+  },
+  {
+   "job": "wildscore",
+   "problem": "soft",
+   "runs": 11,
+   "rerun": null,
+   "note": "wildscore: recent-week hotspot: HTTPError: HTTP 429 (11 runs in a row)"
+  }
+ ],
+ "attention": [
+  "leadgrade: soft (leadgrade: forecast request: ReadTimeout: HTTPSConnectionPool(host='api.open-meteo.com', port=443): Read timed out. (read timeout=90) (3 runs in a row))",
+  "leadgrade: soft (ensemble: request: ReadTimeout: HTTPSConnectionPool(host='ensemble-api.open-meteo.com', port=443): Read timed out. (read timeout=60) (3 runs in a row))",
+  "moments: soft (moments: cloud forecast: HTTPError: 429 Client Error: Too Many Requests for url: https://api.open-meteo.com/v1/forecast?latitude=33.783%2C33.959%2C33.500%2C33.481%2C33.616%2C33.621%2C33.612%2C33.5 (16 runs in a row))",
+  "moments: soft (winter: summit snow forecast: HTTPError: HTTP 429 (16 runs in a row))",
+  "moments: soft (birds: history: HTTPError: HTTP 429 (16 runs in a row))",
+  "moments: soft (birds: grading: HTTPError: HTTP 429 (11 runs in a row))",
+  "momsat: soft (birds: grading: HTTPError: HTTP 429 (11 runs in a row))",
+  "wildscore: soft (wildscore: recent-week hotspot: HTTPError: HTTP 429 (11 runs in a row))",
+  "Publish checks 5/11 passed: last: 6/6 places with the expected top picks; failed: d10a1f75, 9338ed4c, 98b04df2, a373b338, 30b50225, 30b50225",
+  "Nightly expectations: Acadia sunrise: Cadillac Mountain near the top (failed 8 of 18 runs); Denver sunset: no airport control tower near the top (Nov 16-23: 'Former Stapleton Airport Control Tower' led, on the airport's Wikidata fame) (failed 1 of 18 runs); Acadia sunrise: no boat-only island spot in the top 5 (Dec 23: Bear, Baker and Egg Rock lights led as 8-20 min drives) (failed 1 of 18 runs); Cannon Beach sunset: Haystack Rock in the top 4 (Nov 18-23: #5-19 or unlisted on 12 of 16 runs; the hourly cloud model docked only hand spots) (failed 1 of 18 runs)"
+ ]
+}

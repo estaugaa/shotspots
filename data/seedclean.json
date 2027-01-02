@@ -1,0 +1,113 @@
+{
+"at": "2026-12-24T17:49:54Z",
+"spots": 75314,
+"with_wikidata": 36021,
+"fame_removed": 4,
+"by_reason": {
+"Wikidata item is an amusement ride": 1,
+"Wikidata item has no location (a model, animal, person or organisation)": 1,
+"Wikidata item is a roller coaster": 1,
+"Wikidata item is N km away": 1
+},
+"dropped_lookouts": [
+{
+"id": "seed-w1379412531",
+"name": "Marietta Fire Training Tower",
+"state": "GA",
+"score": 4.0
+},
+{
+"id": "seed-w486208157",
+"name": "SFFD Training Tower",
+"state": "NM",
+"score": 5.0
+},
+{
+"id": "seed-w1069462749",
+"name": "Fire Training Tower",
+"state": "NM",
+"score": 4.0
+},
+{
+"id": "seed-w1299570769",
+"name": "Drill Tower",
+"state": "CA",
+"score": 4.0
+},
+{
+"id": "seed-w78334498",
+"name": "Fire Drill Tower",
+"state": "NC",
+"score": 4.0
+},
+{
+"id": "seed-w232715856",
+"name": "Fire Training Tower (09-210)",
+"state": "CA",
+"score": 4.0
+},
+{
+"id": "seed-w736604973",
+"name": "Maysville Fire Department Training Facility",
+"state": "KY",
+"score": 4.0
+},
+{
+"id": "seed-w658670704",
+"name": "Loveland\u2013Symmes Fire Training Center",
+"state": "OH",
+"score": 4.0
+},
+{
+"id": "seed-w710265351",
+"name": "WCCC Fire Training Center",
+"state": "OH",
+"score": 4.0
+},
+{
+"id": "seed-n3340603299",
+"name": "Training Tower",
+"state": "CO",
+"score": 4.0
+}
+],
+"rides": 0,
+"fame_removed_top": [
+{
+"id": "seed-w107280556",
+"name": "Matterhorn Bobsleds",
+"kind": "landmark",
+"state": "CA",
+"score": 16.5,
+"now": 3.0,
+"why": "Wikidata item is a roller coaster"
+},
+{
+"id": "seed-w296032245",
+"name": "Kali River Rapids",
+"kind": "landmark",
+"state": "FL",
+"score": 12.4,
+"now": 2.0,
+"why": "Wikidata item is an amusement ride"
+},
+{
+"id": "seed-n4101050142",
+"name": "Devil's Punchbowl",
+"kind": "landmark",
+"state": "CA",
+"score": 10.8,
+"now": 2.0,
+"why": "Wikidata item is 56 km away"
+},
+{
+"id": "seed-n13425505262",
+"name": "Douglas A-4C Skyhawk",
+"kind": "landmark",
+"state": "SC",
+"score": 7.0,
+"now": 2.0,
+"why": "Wikidata item has no location (a model, animal, person or organisation)"
+}
+]
+}

@@ -1,0 +1,34 @@
+[
+ {
+  "id": "r-cedar-creek-wildlife-area-mineral-springs",
+  "name": "Cedar Creek Wildlife Area (mineral springs)",
+  "region": "Clark County \u00b7 Cedar Creek",
+  "cats": [
+   "birds",
+   "wildlife"
+  ],
+  "lat": 45.93087,
+  "lon": -122.52811,
+  "months": [
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "effort": "short",
+  "light": "sunrise",
+  "tip": "A small (121 acre) WDFW unit on Cedar Creek whose mineral springs draw band-tailed pigeons, a bird that is hard to photograph well almost anywhere else nearby; riparian edges along the creek add songbirds and deer. Go at first light and wait quietly near the springs rather than walking the creek. Pairs with the Cedar Creek Grist Mill a few minutes west.",
+  "lens": "70-300 at 300 mm (450 mm equivalent) for pigeons at the springs; use the X-T5's high resolution to crop rather than pushing closer.",
+  "alert": "Discover Pass required. Hunting unit (shotgun/bow only): wear orange in fall seasons. No vehicles past the gate, no camping or overnight parking; surrounded by private land, stay on the unit. Small pullout by the gate, no restroom.",
+  "sources": [
+   [
+    "WDFW: Cedar Creek Wildlife Area Unit",
+    "https://wdfw.wa.gov/places-to-go/wildlife-areas/cedar-creek-wildlife-area-unit"
+   ]
+  ],
+  "confidence": "high",
+  "researched": "2026-12-27",
+  "reviewed": false
+ }
+]

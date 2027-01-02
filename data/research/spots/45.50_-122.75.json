@@ -1,0 +1,190 @@
+[
+ {
+  "id": "r-government-island-state-recreation-area-boat-in",
+  "name": "Government Island State Recreation Area (boat-in)",
+  "region": "Columbia River \u00b7 Government Island",
+  "cats": [
+   "birds",
+   "wildlife",
+   "mountain"
+  ],
+  "lat": 45.58239,
+  "lon": -122.5292,
+  "months": [
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "effort": "hike",
+  "light": "both",
+  "tip": "A boat-only chain of Columbia River islands, with about 15 miles of shoreline, Mt. Hood views, and wildlife including threatened Columbia white-tailed deer, wading birds, bald eagles and buffleheads. Land at Government Island Landing (west) or Bartlett Landing (east), or the north-side floating tie-up, and walk the shoreline trails on the north sides of Lemon and Government Islands. The beaches give low, clean foregrounds for Hood at sunrise and for the river at sunset. Camping below the vegetation line lets you stay for both light windows.",
+  "lens": "70-300 for deer and eagles from the beach edge; 16-50 for beach-and-Hood frames; 27 for camp scenes at dusk.",
+  "alert": "Boat or paddle only; the nearest Metro ramp is M. James Gleason (by Broughton Beach). The interior is closed without a Port of Portland permit. No potable water, only pit toilets, fire restrictions apply, and secure your valuables. Big-river wind and boat wakes are a real hazard for paddlers.",
+  "sources": [
+   [
+    "Travel Oregon: Government Island State Recreation Area",
+    "https://traveloregon.com/things-to-do/destinations/parks-forests-wildlife-areas/government-island-state-recreation-area"
+   ],
+   [
+    "Islands.com: Columbia River island with paddle-in beach camping",
+    "https://www.islands.com/2199169/just-minutes-from-portland-columbia-river-scenic-island-paddle-beach-camping-postcard-mountain-views/"
+   ]
+  ],
+  "confidence": "medium",
+  "researched": "2026-11-05",
+  "reviewed": false
+ },
+ {
+  "id": "r-vancouver-land-bridge-confluence-project",
+  "name": "Vancouver Land Bridge (Confluence Project)",
+  "region": "Vancouver \u00b7 Fort Vancouver",
+  "cats": [
+   "historic",
+   "vista",
+   "garden"
+  ],
+  "lat": 45.62068,
+  "lon": -122.66671,
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "effort": "short",
+  "light": "both",
+  "tip": "A 40-ft-wide, earth-covered footbridge (about 1/3 mile) arcs over SR-14 from Fort Vancouver to the Columbia waterfront, designed by Johnpaul Jones with Maya Lin. The subjects are Lillian Pitt's Welcome Gate (cedar logs topped with crossed canoe paddles and cast-glass faces) at the south end and her Spirit Baskets on the River, Prairie and Village overlooks, set among native-plant beds. Low side light at either end of the day brings out the cast glass and the curve of the path; the River overlook is the one for the water. Combine with Old Apple Tree Park and the fort stockade, both a few minutes' walk.",
+  "lens": "16-50 for the curving path and the gate; 27 for the glass faces and steel language panels; 70-300 to compress the bridge curve from the north end.",
+  "sources": [
+   [
+    "Vancouver Land Bridge | Confluence Project",
+    "https://confluenceproject.org/?p=253"
+   ],
+   [
+    "Vancouver Land Bridge - Wikipedia",
+    "https://en.wikipedia.org/wiki/Vancouver_Land_Bridge"
+   ]
+  ],
+  "confidence": "high",
+  "researched": "2026-12-13",
+  "reviewed": false
+ },
+ {
+  "id": "r-the-grotto-national-sanctuary-christmas-festival",
+  "name": "The Grotto (National Sanctuary), Christmas Festival of Lights",
+  "region": "Portland \u00b7 Madison South",
+  "cats": [
+   "historic",
+   "garden",
+   "city"
+  ],
+  "lat": 45.5535,
+  "lon": -122.5757,
+  "months": [
+   11,
+   12
+  ],
+  "effort": "short",
+  "light": "night",
+  "tip": "The Grotto's lower plaza and gardens are lit nightly for the Christmas Festival of Lights, a quarter-mile walk-through with choirs in the Chapel of Mary and carolers in the plaza. Be there at the 5pm opening: in mid-December the sky stays deep blue until about 5:40, so the first half hour gives lights against colour rather than black, and go on a weeknight or value night to avoid crowds in the frame. The X-T5's IBIS lets you handhold at 1/8\u20131/15 s with the 27 if tripods aren't welcome. Free parking in the main lot; on busy nights use the Parkrose/Sumner Park & Ride shuttle.",
+  "lens": "27 f/2.8 handheld for the lit paths and chapel; 16-50 for the plaza; 70-300 for bokeh-heavy light details.",
+  "alert": "2026 festival: Nov 27\u2013Dec 30, 5\u20139:30pm (closed Christmas Day), ticketed ($17.95 online, $19.95 at gate, no cash at gate). Tripod policy not published: ask events@thegrotto.org or 503-254-7371.",
+  "sources": [
+   [
+    "Christmas Festival of Lights | The Grotto",
+    "https://thegrotto.org/christmas"
+   ]
+  ],
+  "confidence": "high",
+  "researched": "2026-12-13",
+  "reviewed": false
+ },
+ {
+  "id": "r-peninsula-park-rose-garden-sunken-garden-bandsta",
+  "name": "Peninsula Park Rose Garden (sunken garden & bandstand)",
+  "region": "Portland \u00b7 North Portland",
+  "cats": [
+   "garden",
+   "historic",
+   "wildflowers"
+  ],
+  "lat": 45.56712,
+  "lon": -122.67361,
+  "months": [
+   6,
+   7,
+   8,
+   9,
+   10
+  ],
+  "effort": "road",
+  "light": "sunrise",
+  "tip": "Portland's oldest formal rose garden (designed 1912 by Emanuel Mische) is sunk below street level, so you can shoot down on the symmetrical beds, about 5,000 roses of some 60 varieties, around a wide central fountain. The octagonal bandstand, a historic landmark, overlooks the garden and makes the anchor for a wide frame. Go at opening (7:30am) for soft light and an empty garden, or on a bright overcast day for saturated petals; bloom runs mid-June through October, peaking in summer. Far quieter than the Washington Park test garden.",
+  "lens": "16-50 from the upper edge for the full geometric layout; 70-300 to stack rows of blooms toward the bandstand; 27 for close single roses.",
+  "sources": [
+   [
+    "Peninsula Park Rose Garden | Portland.gov",
+    "https://www.portland.gov/parks/peninsula-park-rose-garden"
+   ],
+   [
+    "Peninsula Park & Rose Garden | Travel Portland",
+    "https://travelportland.com/attractions/peninsula-park-rose-garden"
+   ]
+  ],
+  "confidence": "high",
+  "researched": "2026-12-13",
+  "reviewed": false
+ },
+ {
+  "id": "r-uss-blueback-at-omsi-eastbank-esplanade",
+  "name": "USS Blueback at OMSI (Eastbank Esplanade)",
+  "region": "Portland \u00b7 Central Eastside",
+  "cats": [
+   "historic",
+   "city"
+  ],
+  "lat": 45.50789,
+  "lon": -122.66689,
+  "months": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "effort": "road",
+  "light": "sunset",
+  "tip": "The US Navy's last diesel-electric submarine (decommissioned 1990, seen in The Hunt for Red October) sits half-submerged in the Willamette right beside OMSI, and the riverbank path gives a free view of the hull with the downtown skyline across the water. Facing west, sunset and blue hour put the skyline behind the black hull. Inside tours (45 min, 16 people, Tue\u2013Sun while the museum is open) give the periscope, torpedo room and crew quarters in tight, low light.",
+  "lens": "16-50 for hull plus skyline; 70-300 to compress the sail against downtown towers; 27 f/2.8 for the tour interior.",
+  "sources": [
+   [
+    "USS Blueback | OMSI",
+    "https://omsi.edu/submarine"
+   ],
+   [
+    "USS Blueback | Atlas Obscura",
+    "https://atlasobscura.com/places/uss-blueback"
+   ]
+  ],
+  "confidence": "high",
+  "researched": "2026-12-13",
+  "reviewed": false
+ }
+]

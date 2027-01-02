@@ -1,0 +1,120 @@
+{
+ "at": "2026-12-28T19:20:50Z",
+ "shadow": true,
+ "current": {
+  "canvasFloor": 0.32,
+  "lowBroken": 0.85,
+  "lowDeck": 0.4
+ },
+ "proposal": null,
+ "why": "best fit {'canvasFloor': 0.6, 'lowBroken': 0.7, 'lowDeck': 0.4} better held-out on photos, colour (1 truth family); needs cameras and photos",
+ "forward": null,
+ "rollback": false,
+ "outcomes": {
+  "n": 1,
+  "n_with_score": 0,
+  "spearman_score_colour": null
+ },
+ "sources": {
+  "webcams": {
+   "n": 15124,
+   "days": 38,
+   "heldout": 0.119,
+   "current": 0.108,
+   "gain": 0.011,
+   "gain_p05": 0.0
+  },
+  "camvivid": {
+   "n": 8694,
+   "days": 38,
+   "heldout": 0.267,
+   "current": 0.258,
+   "gain": 0.009,
+   "gain_p05": -0.013
+  },
+  "photos": {
+   "n": 16890,
+   "days": 2699,
+   "heldout": 0.207,
+   "current": 0.182,
+   "gain": 0.025,
+   "gain_p05": 0.008
+  },
+  "colour": {
+   "n": 5195,
+   "days": 788,
+   "heldout": 0.228,
+   "current": 0.175,
+   "gain": 0.053,
+   "gain_p05": 0.011
+  }
+ },
+ "fold_params": {
+  "0": {
+   "canvasFloor": 0.6,
+   "lowBroken": 0.7,
+   "lowDeck": 0.2
+  },
+  "1": {
+   "canvasFloor": 0.6,
+   "lowBroken": 0.5,
+   "lowDeck": 0.4
+  },
+  "2": {
+   "canvasFloor": 0.6,
+   "lowBroken": 0.5,
+   "lowDeck": 0.4
+  },
+  "3": {
+   "canvasFloor": 0.6,
+   "lowBroken": 0.5,
+   "lowDeck": 0.4
+  },
+  "4": {
+   "canvasFloor": 0.6,
+   "lowBroken": 0.5,
+   "lowDeck": 0.4
+  }
+ },
+ "better_on": [
+  "photos",
+  "colour"
+ ],
+ "candidate": {
+  "canvasFloor": 0.6,
+  "lowBroken": 0.7,
+  "lowDeck": 0.4
+ },
+ "webcam_regions": {
+  "ac": {
+   "n": 4923,
+   "fitted": 0.232,
+   "current": 0.197,
+   "params": {
+    "canvasFloor": 0.6,
+    "lowBroken": 0.5,
+    "lowDeck": 0.4
+   }
+  },
+  "ca": {
+   "n": 3553,
+   "fitted": 0.112,
+   "current": 0.084,
+   "params": {
+    "canvasFloor": 0.6,
+    "lowBroken": 0.5,
+    "lowDeck": 0.6
+   }
+  },
+  "or": {
+   "n": 6648,
+   "fitted": 0.115,
+   "current": 0.101,
+   "params": {
+    "canvasFloor": 0.6,
+    "lowBroken": 0.5,
+    "lowDeck": 0.4
+   }
+  }
+ }
+}

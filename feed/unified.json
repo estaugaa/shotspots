@@ -1,0 +1,121 @@
+{
+ "at": "2026-12-28T19:21:27Z",
+ "shadow": true,
+ "verdict": "keep the formula (model better held-out on camvivid: 1 truth family; needs cameras and photos)",
+ "formula_weights": {
+  "canvasFloor": 0.32,
+  "lowBroken": 0.85,
+  "lowDeck": 0.4
+ },
+ "missing": [
+  "fog vs spot height",
+  "fresh snow on the ground",
+  "wind (reflections)",
+  "spot facing",
+  "water",
+  "spot height",
+  "forest/waterfall"
+ ],
+ "outcomes": {
+  "n": 1,
+  "n_with_score": 0,
+  "spearman_score_colour": null
+ },
+ "sources": {
+  "webcams": {
+   "n": 15124,
+   "days": 38,
+   "heldout": 0.139,
+   "formula": 0.108,
+   "gain": 0.031,
+   "gain_p05": -0.001
+  },
+  "camvivid": {
+   "n": 8694,
+   "days": 38,
+   "heldout": 0.391,
+   "formula": 0.258,
+   "gain": 0.133,
+   "gain_p05": 0.103
+  },
+  "photos": {
+   "n": 16890,
+   "days": 2699,
+   "heldout": 0.136,
+   "formula": 0.182,
+   "gain": -0.046,
+   "gain_p05": -0.089
+  },
+  "colour": {
+   "n": 5195,
+   "days": 788,
+   "heldout": 0.25,
+   "formula": 0.175,
+   "gain": 0.075,
+   "gain_p05": -0.01
+  }
+ },
+ "better_on": [
+  "camvivid"
+ ],
+ "webcam_regions": {
+  "ac": {
+   "n": 4923,
+   "model": 0.084,
+   "formula": 0.197
+  },
+  "ca": {
+   "n": 3553,
+   "model": 0.16,
+   "formula": 0.084
+  },
+  "or": {
+   "n": 6648,
+   "model": 0.131,
+   "formula": 0.101
+  }
+ },
+ "model": {
+  "canvas0": -0.0096,
+  "canvas1": -0.0004,
+  "canvas2": -0.0061,
+  "canvas3": -0.018,
+  "canvas4": 0.0091,
+  "canvas5": 0.0203,
+  "canvas6": 0.0048,
+  "cirrus": 0.0237,
+  "clearing": 0.0031,
+  "deck_under_canvas": -0.0234,
+  "gap0": 0.037,
+  "gap1": 0.0132,
+  "gap2": -0.0183,
+  "gap3": -0.0123,
+  "gap4": -0.0089,
+  "gap5": -0.0107,
+  "gap_unknown": 0.0,
+  "high0": 0.0259,
+  "high1": 0.008,
+  "high2": -0.004,
+  "high3": 0.0011,
+  "high4": -0.0413,
+  "high5": 0.0104,
+  "low0": 0.0513,
+  "low1": 0.0158,
+  "low2": 0.0233,
+  "low3": -0.0261,
+  "low4": -0.0075,
+  "low5": -0.0188,
+  "low6": -0.0379,
+  "mid0": 0.0167,
+  "mid1": 0.0153,
+  "mid2": 0.0386,
+  "mid3": -0.0203,
+  "mid4": -0.0185,
+  "mid5": -0.0318,
+  "rain": -0.0196,
+  "rain_after_rain": -0.1238,
+  "snowing": -0.1286,
+  "sun_facing": -0.0919,
+  "sunrise": -0.0806
+ }
+}
